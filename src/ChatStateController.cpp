@@ -104,13 +104,7 @@ void ChatStateController::sendChatState(QXmppMessage::State chatState)
         m_composingTimer->stop();
     }
 
-    const auto encryption = m_chatController->activeEncryption();
-
-    if (const auto isGroupChat = m_chatController->rosterItem().isGroupChat()) {
-        m_messageController->sendChatState(m_chatController->jid(), isGroupChat, chatState, encryption, m_chatController->groupChatUserJids());
-    } else {
-        m_messageController->sendChatState(m_chatController->jid(), isGroupChat, chatState, encryption);
-    }
+    m_messageController->sendChatState(m_chatController->jid(), m_chatController->rosterItem().isGroupChat(), chatState);
 }
 
 void ChatStateController::addChatStateResetLogoutTask()

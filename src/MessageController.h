@@ -11,6 +11,7 @@
 
 // QXmpp
 #include <QXmppMessageReceiptManager.h>
+#include <QXmppMessages.h>
 // Kaidan
 #include "Message.h"
 
@@ -32,11 +33,6 @@ class MessageController : public QObject
     Q_OBJECT
 
 public:
-    struct UsableEncryption {
-        Encryption::Enum encryption = Encryption::NoEncryption;
-        QList<QString> jids;
-    };
-
     MessageController(AccountSettings *accountSettings,
                       Connection *connection,
                       EncryptionController *encryptionController,
@@ -47,37 +43,33 @@ public:
                       QXmppMessageReceiptManager *messageReceiptManager,
                       QObject *parent = nullptr);
 
-    QFuture<QXmpp::SendResult> send(QXmppMessage &&message, Encryption::Enum encryption, const QList<QString> &encryptionGroupChatUserJids = {});
+    /**
+     * Sends a message.
+     *
+     * It is end-to-end encrypted if the encryption is enabled for the chat and there are usable
+     * devices, see selectEncryption().
+     */
+    QFuture<QXmpp::SendResult> send(QXmppMessage &&message);
 
     void sendMessageWithUndecidedEncryption(Message message);
 
     void sendPendingData();
 
-    void sendChatState(const QString &chatJid,
-                       bool isGroupChat,
-                       const QXmppMessage::State state,
-                       Encryption::Enum encryption,
-                       const QList<QString> &encryptionJids = {});
+    void sendChatState(const QString &chatJid, bool isGroupChat, const QXmppMessage::State state);
     Q_SIGNAL void chatStateReceived(const QString &senderJid, QXmppMessage::State state);
 
-    void markMessageAsRead(const RosterItem &rosterItem, const QString &messageId, Encryption::Enum encryption, const QList<QString> &encryptionJids);
-    void markMessageAsReadWithUndecidedEncryption(const RosterItem &rosterItem, const QString &messageId);
+    void markMessageAsRead(const RosterItem &rosterItem, const QString &messageId);
 
     Q_SIGNAL void contactMessageRead(const QString &accountJid, const QString &chatJid);
 
-    QFuture<QXmpp::SendResult> sendMessageReaction(const QString &chatJid,
-                                                   const QString &messageId,
-                                                   bool isGroupChatMessage,
-                                                   const QList<QString> &emojis,
-                                                   Encryption::Enum encryption,
-                                                   const QList<QString> &encryptionJids);
+    QFuture<QXmpp::SendResult> sendMessageReaction(const QString &chatJid, const QString &messageId, bool isGroupChatMessage, const QList<QString> &emojis);
 
     void updateMessageReactionsAfterSending(const QString &chatJid, const QString &messageId, const QString &senderJid);
 
     void sendPendingMessage(Message message);
     void sendPendingMessageWithUploadedFiles(Message message);
 
-    void retractMessage(const Message &message, Encryption::Enum encryption, const QList<QString> &encryptionJids);
+    void retractMessage(const Message &message);
 
     QFuture<bool> retrieveBacklogMessages(const QString &jid, bool isGroupChat, const QString &oldestMessageStanzaId = QLatin1String(""));
 
@@ -96,9 +88,17 @@ private:
     void retrieveCatchUpMessages(const QString &latestMessageStanzaId, const QString &groupChatJid = {});
 
     /**
+     * Returns the namespace of the encryption used for messages to the chat with rosterItem, or an
+     * empty string if the encryption is disabled or there are no usable devices.
+     */
+    QXmppTask<QString> usableEncryption(RosterItem rosterItem);
+    QXmppTask<void> selectEncryption(QXmpp::Messages::EncryptionSelection &selection);
+    QXmpp::HookResult handleReceivedMessage(QXmpp::Messages::Context &context);
+
+    /**
      * Handles incoming messages from the server.
      */
-    void handleMessage(const QXmppMessage &msg, MessageOrigin origin);
+    void handleMessage(const QXmppMessage &msg, MessageOrigin origin, QXmpp::Messages::DecryptionState decryptionState);
 
     void updateLatestMessage(const QString &chatJid, const QString &stanzaId, const QDateTime &timestamp, bool receivedFromGroupChat);
 
@@ -132,18 +132,12 @@ private:
     static void parseSharedFiles(const QXmppMessage &message, Message &messageToEdit);
     static std::optional<File> parseOobUrl(const QXmppOutOfBandUrl &url, qint64 fileGroupId);
 
-    void markMessageAsRead(const RosterItem &rosterItem, const QString &messageId, std::function<void()> sendReadMarkerFunction);
-
     void sendPendingMessages();
     void sendPendingMessageReactions();
     void sendPendingMessageRetractions();
     void sendPendingReadMarkers();
 
-    void sendReadMarker(const RosterItem &rosterItem,
-                        const QString &messageId,
-                        Encryption::Enum encryption = Encryption::NoEncryption,
-                        const QList<QString> &encryptionJids = {});
-    void sendReadMarkerWithUndecidedEncryption(const RosterItem &rosterItem, const QString &messageId);
+    void sendReadMarker(const RosterItem &rosterItem, const QString &messageId);
 
     /**
      * Sends the retraction of an own message and removes the message once it has been sent.
@@ -151,11 +145,9 @@ private:
      * If the message cannot be retracted anymore, the retraction is not sent and an error is stored
      * instead.
      */
-    void sendMessageRetraction(const Message &message, Encryption::Enum encryption = Encryption::NoEncryption, const QList<QString> &encryptionJids = {});
-    void sendMessageRetractionWithinLimits(const Message &message, Encryption::Enum encryption, const QList<QString> &encryptionJids);
+    void sendMessageRetraction(const Message &message);
+    void sendMessageRetractionWithinLimits(const Message &message);
     void handleMessageRetractionError(const Message &message, const QString &errorText);
-
-    QFuture<std::optional<UsableEncryption>> determineUsableEncryption(const RosterItem &rosterItem);
 
     AccountSettings *const m_accountSettings;
     Connection *const m_connection;

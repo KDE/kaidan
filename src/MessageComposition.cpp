@@ -243,32 +243,24 @@ void MessageComposition::correct()
 
                 QMetaObject::invokeMethod(this, [this, message]() mutable {
                     if (m_connection->state() == Enums::ConnectionState::StateConnected) {
-                        auto sendMessage = [this](Message &&message, const QList<QString> &encryptionJids = {}) {
-                            m_messageController->send(message.toQXmpp(), message.encryption, encryptionJids)
-                                .then([accountJid = message.accountJid, chatJid = message.chatJid, messageId = message.id](QXmpp::SendResult &&result) {
-                                    if (std::holds_alternative<QXmppError>(result)) {
-                                        // TODO store in the database only error codes, assign text messages right in the
-                                        // QML
-                                        Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message correction was not successful"));
+                        m_messageController->send(message.toQXmpp())
+                            .then([accountJid = message.accountJid, chatJid = message.chatJid, messageId = message.id](QXmpp::SendResult &&result) {
+                                if (std::holds_alternative<QXmppError>(result)) {
+                                    // TODO store in the database only error codes, assign text messages right in the
+                                    // QML
+                                    Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message correction was not successful"));
 
-                                        MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &message) {
-                                            message.deliveryState = DeliveryState::Error;
-                                            message.errorText = QStringLiteral("Message correction was not successful");
-                                        });
-                                    } else {
-                                        MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &message) {
-                                            message.deliveryState = DeliveryState::Sent;
-                                            message.errorText.clear();
-                                        });
-                                    }
-                                });
-                        };
-
-                        if (message.encryption != Encryption::NoEncryption && message.isGroupChatMessage()) {
-                            sendMessage(std::move(message), m_chatController->groupChatUserJids());
-                        } else {
-                            sendMessage(std::move(message));
-                        }
+                                    MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &message) {
+                                        message.deliveryState = DeliveryState::Error;
+                                        message.errorText = QStringLiteral("Message correction was not successful");
+                                    });
+                                } else {
+                                    MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &message) {
+                                        message.deliveryState = DeliveryState::Sent;
+                                        message.errorText.clear();
+                                    });
+                                }
+                            });
                     }
                 });
             }

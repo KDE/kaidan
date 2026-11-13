@@ -449,11 +449,7 @@ void NotificationController::reply(const QString &chatJid, const QString &messag
 
 void NotificationController::markAsRead(const RosterItem &rosterItem, const QString &messageId)
 {
-    if (checkChatActive(rosterItem.jid)) {
-        m_messageController->markMessageAsRead(rosterItem, messageId, m_chatController->activeEncryption(), m_chatController->groupChatUserJids());
-    } else {
-        m_messageController->markMessageAsReadWithUndecidedEncryption(rosterItem, messageId);
-    }
+    m_messageController->markMessageAsRead(rosterItem, messageId);
 }
 
 #else

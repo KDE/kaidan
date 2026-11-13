@@ -22,6 +22,7 @@
 #include <QXmppHash.h>
 #include <QXmppHttpFileSource.h>
 #include <QXmppMamManager.h>
+#include <QXmppMessageContext.h>
 #include <QXmppMessageReaction.h>
 #include <QXmppMessageRetraction.h>
 #include <QXmppMixInvitation.h>
@@ -50,6 +51,7 @@
 constexpr int MAM_BACKLOG_FETCH_COUNT = 40;
 
 using namespace std::placeholders;
+using QXmpp::Messages::DecryptionState;
 
 MessageController::MessageController(AccountSettings *accountSettings,
                                      Connection *connection,
@@ -74,9 +76,9 @@ MessageController::MessageController(AccountSettings *accountSettings,
 
     connect(m_fileSharingController, &FileSharingController::filesUploadedForPendingMessage, this, &MessageController::sendPendingMessageWithUploadedFiles);
 
-    connect(m_client, &QXmppClient::messageReceived, this, [this](const QXmppMessage &msg) {
-        handleMessage(msg, MessageOrigin::Stream);
-    });
+    auto hooks = m_client->hooks(this);
+    hooks.add<QXmpp::Messages::SelectEncryption>(this, &MessageController::selectEncryption);
+    hooks.add<QXmpp::Messages::Received>(this, &MessageController::handleReceivedMessage);
 
     connect(m_messageReceiptManager, &QXmppMessageReceiptManager::messageDelivered, this, [this](const QString &jid, const QString &messageId) {
         const auto accountJid = m_accountSettings->jid();
@@ -92,39 +94,20 @@ MessageController::MessageController(AccountSettings *accountSettings,
     });
 }
 
-QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message, Encryption::Enum encryption, const QList<QString> &encryptionJids)
+QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message)
 {
+    // Ensure that a message containing files but without a body is stored/archived via MAM by the
+    // server.
+    if (!message.sharedFiles().isEmpty() && message.body().isEmpty()) {
+        message.addHint(QXmppMessage::Store);
+    }
+
     auto promise = std::make_shared<QPromise<QXmpp::SendResult>>();
     promise->start();
 
-    const auto recipientJid = message.to();
-
-    if (encryption == Encryption::NoEncryption) {
-        // Ensure that a message containing files but without a body is stored/archived via MAM by
-        // the server.
-        // That is not needed if the message is encrypted because that is handled by the
-        // corresponding encryption manager.
-        if (!message.sharedFiles().isEmpty() && message.body().isEmpty()) {
-            message.addHint(QXmppMessage::Store);
-        }
-
-        m_client->send(std::move(message)).then(this, [=](QXmpp::SendResult &&result) mutable {
-            reportFinishedResult(*promise, result);
-        });
-    } else {
-        if (encryptionJids.isEmpty()) {
-            m_client->sendSensitive(std::move(message)).then(this, [=](QXmpp::SendResult &&result) mutable {
-                reportFinishedResult(*promise, result);
-            });
-        } else {
-            QXmppSendStanzaParams params;
-            params.setEncryptionJids(encryptionJids);
-
-            m_client->sendSensitive(std::move(message), params).then(this, [=](QXmpp::SendResult &&result) mutable {
-                reportFinishedResult(*promise, result);
-            });
-        }
-    }
+    m_client->send(std::move(message)).then(this, [promise](QXmpp::SendResult &&result) mutable {
+        reportFinishedResult(*promise, result);
+    });
 
     return promise->future();
 }
@@ -136,10 +119,8 @@ void MessageController::sendMessageWithUndecidedEncryption(Message message)
     const auto chatJid = message.chatJid;
     const auto rosterItem = RosterModel::instance()->item(accountJid, chatJid);
 
-    determineUsableEncryption(*rosterItem).then([this, message, chatJid](std::optional<MessageController::UsableEncryption> usableEncryption) mutable {
-        if (usableEncryption) {
-            message.encryption = usableEncryption->encryption;
-        }
+    usableEncryption(*rosterItem).then(this, [this, message](QString &&encryption) mutable {
+        message.encryption = Encryption::fromNamespace(encryption);
 
         MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
         sendPendingMessage(std::move(message));
@@ -154,11 +135,7 @@ void MessageController::sendPendingData()
     sendPendingReadMarkers();
 }
 
-void MessageController::sendChatState(const QString &chatJid,
-                                      bool isGroupChat,
-                                      const QXmppMessage::State state,
-                                      Encryption::Enum encryption,
-                                      const QList<QString> &encryptionJids)
+void MessageController::sendChatState(const QString &chatJid, bool isGroupChat, const QXmppMessage::State state)
 {
     QXmppMessage message;
 
@@ -168,15 +145,11 @@ void MessageController::sendChatState(const QString &chatJid,
 
     message.setTo(chatJid);
     message.setState(state);
-    send(std::move(message), encryption, encryptionJids);
+    send(std::move(message));
 }
 
-QFuture<QXmpp::SendResult> MessageController::sendMessageReaction(const QString &chatJid,
-                                                                  const QString &messageId,
-                                                                  bool isGroupChatMessage,
-                                                                  const QList<QString> &emojis,
-                                                                  Encryption::Enum encryption,
-                                                                  const QList<QString> &encryptionJids)
+QFuture<QXmpp::SendResult>
+MessageController::sendMessageReaction(const QString &chatJid, const QString &messageId, bool isGroupChatMessage, const QList<QString> &emojis)
 {
     QXmppMessageReaction reaction;
     reaction.setMessageId(messageId);
@@ -194,7 +167,7 @@ QFuture<QXmpp::SendResult> MessageController::sendMessageReaction(const QString 
     message.setReaction(reaction);
     message.setReceiptRequested(!isGroupChatMessage);
 
-    return send(std::move(message), encryption, encryptionJids);
+    return send(std::move(message));
 }
 
 void MessageController::updateMessageReactionsAfterSending(const QString &chatJid, const QString &messageId, const QString &senderId)
@@ -247,53 +220,40 @@ void MessageController::sendPendingMessage(Message message)
 
 void MessageController::sendPendingMessageWithUploadedFiles(Message message)
 {
-    auto sendMessage = [this](Message &&message, const QList<QString> &encryptionJids = {}) {
-        send(message.toQXmpp(), message.encryption, encryptionJids)
-            .then([this,
-                   accountJid = m_accountSettings->jid(),
-                   chatJid = message.chatJid,
-                   messageId = message.id,
-                   fileFallbackMessages = message.fileFallbackMessages(),
-                   encryption = message.encryption,
-                   encryptionJids](QXmpp::SendResult result) mutable {
-                if (const auto error = std::get_if<QXmppError>(&result)) {
-                    qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
-                    Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be sent"));
+    message.receiptRequested = !message.isGroupChatMessage();
 
-                    MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
-                        msg.deliveryState = Enums::DeliveryState::Error;
-                        msg.errorText = tr("Message could not be sent.");
-                    });
-                } else {
-                    MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
-                        msg.deliveryState = Enums::DeliveryState::Sent;
-                        msg.errorText.clear();
-                    });
+    send(message.toQXmpp())
+        .then(this,
+              [this,
+               accountJid = m_accountSettings->jid(),
+               chatJid = message.chatJid,
+               messageId = message.id,
+               fileFallbackMessages = message.fileFallbackMessages()](QXmpp::SendResult result) mutable {
+                  if (const auto error = std::get_if<QXmppError>(&result)) {
+                      qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
+                      Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be sent"));
 
-                    for (auto &fileFallbackMessage : fileFallbackMessages) {
-                        // TODO: Track sending of fallback messages individually
-                        // Needed for the case when the success differs between the main message
-                        // and the fallback messages.
-                        send(std::move(fileFallbackMessage), encryption, encryptionJids);
-                    }
-                }
-            });
-    };
+                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
+                          msg.deliveryState = Enums::DeliveryState::Error;
+                          msg.errorText = tr("Message could not be sent.");
+                      });
+                  } else {
+                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
+                          msg.deliveryState = Enums::DeliveryState::Sent;
+                          msg.errorText.clear();
+                      });
 
-    const auto isGroupChatMessage = message.isGroupChatMessage();
-
-    message.receiptRequested = !isGroupChatMessage;
-
-    if (isGroupChatMessage) {
-        GroupChatUserDb::instance()->userJids(message.accountJid, message.chatJid).then(this, [sendMessage, message](QList<QString> &&encryptionJids) mutable {
-            sendMessage(std::move(message), encryptionJids);
-        });
-    } else {
-        sendMessage(std::move(message));
-    }
+                      for (auto &fileFallbackMessage : fileFallbackMessages) {
+                          // TODO: Track sending of fallback messages individually
+                          // Needed for the case when the success differs between the main message
+                          // and the fallback messages.
+                          send(std::move(fileFallbackMessage));
+                      }
+                  }
+              });
 }
 
-void MessageController::retractMessage(const Message &message, Encryption::Enum encryption, const QList<QString> &encryptionJids)
+void MessageController::retractMessage(const Message &message)
 {
     // The message is kept until the retraction has been sent.
     MessageDb::instance()->updateMessage(message.accountJid, message.chatJid, message.referenceId(), [](Message &message) {
@@ -302,8 +262,16 @@ void MessageController::retractMessage(const Message &message, Encryption::Enum 
     });
 
     if (ConnectionState(m_connection->state()) == Enums::ConnectionState::StateConnected) {
-        sendMessageRetraction(message, encryption, encryptionJids);
+        sendMessageRetraction(message);
     }
+}
+
+// A query for the messages of the chat with jid in the own archive, or in the archive of the group
+// chat.
+static QXmpp::Mam::Query mamQuery(const QString &jid, bool isGroupChat, const QXmppResultSetQuery &resultSetQuery)
+{
+    return isGroupChat ? QXmpp::Mam::Query{.to = QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()), .resultSetQuery = resultSetQuery}
+                       : QXmpp::Mam::Query{.with = QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()), .resultSetQuery = resultSetQuery};
 }
 
 QFuture<bool> MessageController::retrieveBacklogMessages(const QString &jid, bool isGroupChat, const QString &oldestMessageStanzaId)
@@ -316,41 +284,34 @@ QFuture<bool> MessageController::retrieveBacklogMessages(const QString &jid, boo
     queryLimit.setBefore(oldestMessageStanzaId);
 
     // TODO: Find out why sometimes messages are not correctly retrieved (maybe not even correctly parsed, at least with Tigase)
-    m_mamManager->retrieveMessages(isGroupChat ? jid : QString{}, {}, isGroupChat ? QString{} : jid, {}, {}, queryLimit)
-        .then(this, [this, promise, jid](QXmppMamManager::RetrieveResult &&result) mutable {
-            if (auto error = std::get_if<QXmppError>(&result)) {
-                qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve backlog messages:" << error->description;
-                reportFinishedResult(*promise, false);
-            } else {
-                const auto retrievedMessages = std::get<QXmppMamManager::RetrievedMessages>(std::move(result));
-                const auto messages = retrievedMessages.messages;
+    m_mamManager->retrieve(mamQuery(jid, isGroupChat, queryLimit)).then(this, [this, promise](QXmpp::Mam::RetrieveResult &&result) mutable {
+        if (auto error = std::get_if<QXmppError>(&result)) {
+            qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve backlog messages:" << error->description;
+            reportFinishedResult(*promise, false);
+        } else {
+            const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
-                for (const auto &message : messages) {
-                    handleMessage(message, MessageOrigin::MamBacklog);
-                }
-
-                reportFinishedResult(*promise, retrievedMessages.result.complete());
+            for (const auto &context : page.messages) {
+                handleMessage(context.message(), MessageOrigin::MamBacklog, context.decryptionState());
             }
-        });
+
+            reportFinishedResult(*promise, page.result.complete);
+        }
+    });
 
     return promise->future();
 }
 
-void MessageController::markMessageAsRead(const RosterItem &rosterItem,
-                                          const QString &messageId,
-                                          Encryption::Enum encryption,
-                                          const QList<QString> &encryptionJids)
+void MessageController::markMessageAsRead(const RosterItem &rosterItem, const QString &messageId)
 {
-    markMessageAsRead(rosterItem, messageId, [this, rosterItem, messageId, encryption, encryptionJids]() {
-        sendReadMarker(rosterItem, messageId, encryption, encryptionJids);
+    RosterDb::instance()->updateItem(rosterItem.accountJid, rosterItem.jid, [messageId](RosterItem &item) {
+        item.lastReadContactMessageId = messageId;
+        item.readMarkerPending = true;
     });
-}
 
-void MessageController::markMessageAsReadWithUndecidedEncryption(const RosterItem &rosterItem, const QString &messageId)
-{
-    markMessageAsRead(rosterItem, messageId, [this, rosterItem, messageId]() {
-        sendReadMarkerWithUndecidedEncryption(rosterItem, messageId);
-    });
+    if (rosterItem.readMarkerSendingEnabled && m_connection->state() == Enums::ConnectionState::StateConnected) {
+        sendReadMarker(rosterItem, messageId);
+    }
 }
 
 void MessageController::handleRosterReceived(const QString &accountJid)
@@ -404,39 +365,39 @@ void MessageController::retrieveInitialMessage(const QString &jid, bool isGroupC
     queryLimit.setMax(1);
     queryLimit.setBefore(offsetMessageId);
 
-    m_mamManager->retrieveMessages(isGroupChat ? jid : QString{}, {}, isGroupChat ? QString{} : jid, {}, {}, queryLimit)
-        .then(this, [this, jid, isGroupChat](QXmppMamManager::RetrieveResult &&result) mutable {
-            if (auto error = std::get_if<QXmppError>(&result)) {
-                qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve initial message:" << error->description;
-            } else {
-                const auto retrievedMessages = std::get<QXmppMamManager::RetrievedMessages>(std::move(result));
+    m_mamManager->retrieve(mamQuery(jid, isGroupChat, queryLimit)).then(this, [this, jid, isGroupChat](QXmpp::Mam::RetrieveResult &&result) mutable {
+        if (auto error = std::get_if<QXmppError>(&result)) {
+            qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve initial message:" << error->description;
+        } else {
+            const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
-                if (const auto messages = retrievedMessages.messages; !messages.empty()) {
-                    const auto message = messages.constFirst();
+            if (!page.messages.empty()) {
+                const auto &context = page.messages.front();
+                const auto &message = context.message();
 
-                    if (message.body().isEmpty() && message.sharedFiles().isEmpty()) {
-                        retrieveInitialMessage(jid, isGroupChat, retrievedMessages.result.resultSetReply().first());
-                    } else {
-                        handleMessage(message, MessageOrigin::MamInitial);
-                    }
+                if (message.body().isEmpty() && message.sharedFiles().isEmpty()) {
+                    retrieveInitialMessage(jid, isGroupChat, page.result.resultSetReply.first());
+                } else {
+                    handleMessage(message, MessageOrigin::MamInitial, context.decryptionState());
                 }
             }
-        });
+        }
+    });
 }
 
 void MessageController::retrieveAllMessages(const QString &groupChatJid)
 {
-    m_mamManager->retrieveMessages(groupChatJid).then(this, [this, groupChatJid](QXmppMamManager::RetrieveResult &&result) mutable {
+    m_mamManager->retrieve({.to = QXmpp::Jid::fromString(groupChatJid).value_or(QXmpp::Jid())}).then(this, [this](QXmpp::Mam::RetrieveResult &&result) mutable {
         if (auto error = std::get_if<QXmppError>(&result)) {
             qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve all messages:" << error->description;
         } else {
-            const auto retrievedMessages = std::get<QXmppMamManager::RetrievedMessages>(std::move(result));
+            const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
-            for (const auto &message : std::as_const(retrievedMessages.messages)) {
-                handleMessage(message, MessageOrigin::MamCatchUp);
+            for (const auto &context : page.messages) {
+                handleMessage(context.message(), MessageOrigin::MamCatchUp, context.decryptionState());
 
                 // Send delivery receipts for the retrieved message.
-                m_messageReceiptManager->handleMessage(message);
+                m_messageReceiptManager->handleMessage(context.message());
             }
         }
     });
@@ -447,23 +408,24 @@ void MessageController::retrieveCatchUpMessages(const QString &latestMessageStan
     QXmppResultSetQuery queryLimit;
     queryLimit.setAfter(latestMessageStanzaId);
 
-    m_mamManager->retrieveMessages(groupChatJid, {}, {}, {}, {}, queryLimit).then(this, [this, groupChatJid](QXmppMamManager::RetrieveResult &&result) mutable {
-        if (auto error = std::get_if<QXmppError>(&result)) {
-            qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve catch-up messages:" << error->description;
-        } else {
-            const auto retrievedMessages = std::get<QXmppMamManager::RetrievedMessages>(std::move(result));
+    m_mamManager->retrieve({.to = QXmpp::Jid::fromString(groupChatJid).value_or(QXmpp::Jid()), .resultSetQuery = queryLimit})
+        .then(this, [this](QXmpp::Mam::RetrieveResult &&result) mutable {
+            if (auto error = std::get_if<QXmppError>(&result)) {
+                qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve catch-up messages:" << error->description;
+            } else {
+                const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
-            for (const auto &message : std::as_const(retrievedMessages.messages)) {
-                handleMessage(message, MessageOrigin::MamCatchUp);
+                for (const auto &context : page.messages) {
+                    handleMessage(context.message(), MessageOrigin::MamCatchUp, context.decryptionState());
 
-                // Send delivery receipts for the retrieved message.
-                m_messageReceiptManager->handleMessage(message);
+                    // Send delivery receipts for the retrieved message.
+                    m_messageReceiptManager->handleMessage(context.message());
+                }
             }
-        }
-    });
+        });
 }
 
-void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin origin)
+void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin origin, QXmpp::Messages::DecryptionState decryptionState)
 {
     const auto accountJid = m_accountSettings->jid();
     const auto senderJid = QXmppUtils::jidToBareJid(msg.from());
@@ -546,15 +508,11 @@ void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin ori
 
     const auto qxmppReply = msg.reply();
     const auto messageBody = qxmppReply ? msg.readFallbackRemovedText(QXmppFallback::Element::Body, {XMLNS_MESSAGE_REPLIES.toString()}) : msg.body();
-    const auto encryptionName = msg.encryptionName();
-
-    // Determine whether the message could be encrypted for a group chat or the chat with oneself
-    // and reflected by the server.
-    // In that case, the message cannot be decrypted by this device because a sending device does
-    // not encrypt for itself.
+    // A message encrypted by this device and reflected by a group chat or the chat with oneself
+    // contains no envelope for this device, because a sending device does not encrypt for itself.
     // Thus, there is no decrypted body (except a possible fallback body, e2eeFallbackBody()).
     // That is needed for marking the sent message as delivered.
-    const auto possiblyReflectedEncrypted = isOwn && !encryptionName.isEmpty();
+    const auto possiblyReflectedEncrypted = isOwn && (decryptionState == DecryptionState::NoEnvelope || decryptionState == DecryptionState::Failed);
 
     if (!possiblyReflectedEncrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
         return;
@@ -606,9 +564,9 @@ void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin ori
 
     parseSharedFiles(msg, message);
 
-    if (!encryptionName.isEmpty() && message.encryption == Encryption::NoEncryption) {
+    if (decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted) {
         message.setPreparedBody(
-            tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(encryptionName));
+            tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(msg.encryptionName()));
     } else {
         // Do not use the file sharing fallback body.
         if (messageBody != msg.outOfBandUrl()) {
@@ -998,18 +956,6 @@ std::optional<File> MessageController::parseOobUrl(const QXmppOutOfBandUrl &url,
     return file;
 }
 
-void MessageController::markMessageAsRead(const RosterItem &rosterItem, const QString &messageId, std::function<void()> sendReadMarkerFunction)
-{
-    RosterDb::instance()->updateItem(rosterItem.accountJid, rosterItem.jid, [messageId](RosterItem &item) {
-        item.lastReadContactMessageId = messageId;
-        item.readMarkerPending = true;
-    });
-
-    if (rosterItem.readMarkerSendingEnabled && m_connection->state() == Enums::ConnectionState::StateConnected) {
-        sendReadMarkerFunction();
-    }
-}
-
 void MessageController::sendPendingMessages()
 {
     MessageDb::instance()->fetchPendingMessages(m_accountSettings->jid()).then(this, [this](QList<Message> &&messages) {
@@ -1041,57 +987,36 @@ void MessageController::sendPendingMessageReactions()
                 const auto chatJid = reactionItr.key();
                 const auto rosterItem = RosterModel::instance()->item(m_accountSettings->jid(), chatJid);
 
-                auto sendReaction = [this, chatJid, messageId, emojis](bool isGroupChat,
-                                                                       Encryption::Enum encryption = Encryption::NoEncryption,
-                                                                       const QList<QString> &encryptionJids = {}) {
-                    sendMessageReaction(chatJid, messageId, isGroupChat, emojis, encryption, encryptionJids)
-                        .then([this, chatJid, messageId, accountJid = m_accountSettings->jid()](QXmpp::SendResult &&result) {
-                            if (const auto error = std::get_if<QXmppError>(&result)) {
-                                Q_EMIT MainController::instance()->passiveNotificationRequested(
-                                    tr("Reaction could not be sent: %1", "%1 is an error message").arg(error->description));
+                sendMessageReaction(chatJid, messageId, rosterItem->isGroupChat(), emojis)
+                    .then([this, chatJid, messageId, accountJid = m_accountSettings->jid()](QXmpp::SendResult &&result) {
+                        if (const auto error = std::get_if<QXmppError>(&result)) {
+                            Q_EMIT MainController::instance()->passiveNotificationRequested(
+                                tr("Reaction could not be sent: %1", "%1 is an error message").arg(error->description));
 
-                                MessageDb::instance()->updateMessage(m_accountSettings->jid(), chatJid, messageId, [accountJid](Message &message) {
-                                    auto &reactionSender = message.reactionSenders[accountJid];
-                                    reactionSender.latestTimestamp = QDateTime::currentDateTimeUtc();
+                            MessageDb::instance()->updateMessage(m_accountSettings->jid(), chatJid, messageId, [accountJid](Message &message) {
+                                auto &reactionSender = message.reactionSenders[accountJid];
+                                reactionSender.latestTimestamp = QDateTime::currentDateTimeUtc();
 
-                                    for (auto &reaction : reactionSender.reactions) {
-                                        switch (auto &deliveryState = reaction.deliveryState) {
-                                        case MessageReactionDeliveryState::PendingAddition:
-                                            deliveryState = MessageReactionDeliveryState::ErrorOnAddition;
-                                            break;
-                                        case MessageReactionDeliveryState::PendingRemovalAfterSent:
-                                            deliveryState = MessageReactionDeliveryState::ErrorOnRemovalAfterSent;
-                                            break;
-                                        case MessageReactionDeliveryState::PendingRemovalAfterDelivered:
-                                            deliveryState = MessageReactionDeliveryState::ErrorOnRemovalAfterDelivered;
-                                            break;
-                                        default:
-                                            break;
-                                        }
+                                for (auto &reaction : reactionSender.reactions) {
+                                    switch (auto &deliveryState = reaction.deliveryState) {
+                                    case MessageReactionDeliveryState::PendingAddition:
+                                        deliveryState = MessageReactionDeliveryState::ErrorOnAddition;
+                                        break;
+                                    case MessageReactionDeliveryState::PendingRemovalAfterSent:
+                                        deliveryState = MessageReactionDeliveryState::ErrorOnRemovalAfterSent;
+                                        break;
+                                    case MessageReactionDeliveryState::PendingRemovalAfterDelivered:
+                                        deliveryState = MessageReactionDeliveryState::ErrorOnRemovalAfterDelivered;
+                                        break;
+                                    default:
+                                        break;
                                     }
-                                });
-                            } else {
-                                updateMessageReactionsAfterSending(chatJid, messageId, accountJid);
-                            }
-                        });
-                };
-
-                determineUsableEncryption(*rosterItem)
-                    .then(
-                        [chatJid, isGroupChat = rosterItem->isGroupChat(), sendReaction](std::optional<MessageController::UsableEncryption> usableEncryption) {
-                            if (usableEncryption) {
-                                const auto encryption = usableEncryption->encryption;
-                                const auto encryptionJids = usableEncryption->jids;
-
-                                if (encryptionJids.isEmpty()) {
-                                    sendReaction(isGroupChat, encryption);
-                                } else {
-                                    sendReaction(isGroupChat, encryption, encryptionJids);
                                 }
-                            } else {
-                                sendReaction(isGroupChat);
-                            }
-                        });
+                            });
+                        } else {
+                            updateMessageReactionsAfterSending(chatJid, messageId, accountJid);
+                        }
+                    });
             }
         }
     });
@@ -1101,15 +1026,7 @@ void MessageController::sendPendingMessageRetractions()
 {
     MessageDb::instance()->fetchPendingMessageRetractions(m_accountSettings->jid()).then(this, [this](QList<Message> &&messages) {
         for (const auto &message : messages) {
-            const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid);
-
-            determineUsableEncryption(*rosterItem).then(this, [this, message](std::optional<UsableEncryption> usableEncryption) {
-                if (usableEncryption) {
-                    sendMessageRetraction(message, usableEncryption->encryption, usableEncryption->jids);
-                } else {
-                    sendMessageRetraction(message);
-                }
-            });
+            sendMessageRetraction(message);
         }
     });
 }
@@ -1121,15 +1038,12 @@ void MessageController::sendPendingReadMarkers()
     for (const auto &rosterItem : rosterItems) {
         if (const auto messageId = rosterItem.lastReadContactMessageId;
             rosterItem.readMarkerPending && !messageId.isEmpty() && rosterItem.readMarkerSendingEnabled) {
-            sendReadMarkerWithUndecidedEncryption(rosterItem, messageId);
+            sendReadMarker(rosterItem, messageId);
         }
     }
 }
 
-void MessageController::sendReadMarker(const RosterItem &rosterItem,
-                                       const QString &messageId,
-                                       Encryption::Enum encryption,
-                                       const QList<QString> &encryptionJids)
+void MessageController::sendReadMarker(const RosterItem &rosterItem, const QString &messageId)
 {
     const auto chatJid = rosterItem.jid;
 
@@ -1144,7 +1058,7 @@ void MessageController::sendReadMarker(const RosterItem &rosterItem,
     message.setMarkerId(messageId);
     message.addHint(QXmppMessage::Store);
 
-    send(std::move(message), encryption, encryptionJids).then([accountJid = rosterItem.accountJid, chatJid, messageId](QXmpp::SendResult &&result) {
+    send(std::move(message)).then([accountJid = rosterItem.accountJid, chatJid, messageId](QXmpp::SendResult &&result) {
         if (std::holds_alternative<QXmpp::SendSuccess>(result)) {
             RosterDb::instance()->updateItem(accountJid, chatJid, [messageId](RosterItem &item) {
                 item.readMarkerPending = false;
@@ -1153,40 +1067,20 @@ void MessageController::sendReadMarker(const RosterItem &rosterItem,
     });
 }
 
-void MessageController::sendReadMarkerWithUndecidedEncryption(const RosterItem &rosterItem, const QString &messageId)
+void MessageController::sendMessageRetraction(const Message &message)
 {
-    determineUsableEncryption(rosterItem).then([this, rosterItem, messageId](std::optional<MessageController::UsableEncryption> usableEncryption) {
-        if (usableEncryption) {
-            const auto encryption = usableEncryption->encryption;
-            const auto encryptionJids = usableEncryption->jids;
-
-            if (encryptionJids.isEmpty()) {
-                sendReadMarker(rosterItem, messageId, encryption);
-            } else {
-                sendReadMarker(rosterItem, messageId, encryption, encryptionJids);
-            }
+    // The limits may have been exceeded in the meantime, e.g., while the retraction was pending.
+    // The other chat participants would ignore the retraction in that case.
+    MessageDb::instance()->isMessageModifiable(message, true, QDateTime::currentDateTimeUtc()).then(this, [this, message](bool modifiable) {
+        if (modifiable) {
+            sendMessageRetractionWithinLimits(message);
         } else {
-            sendReadMarker(rosterItem, messageId);
+            handleMessageRetractionError(message, tr("Too old to be removed for everyone"));
         }
     });
 }
 
-void MessageController::sendMessageRetraction(const Message &message, Encryption::Enum encryption, const QList<QString> &encryptionJids)
-{
-    // The limits may have been exceeded in the meantime, e.g., while the retraction was pending.
-    // The other chat participants would ignore the retraction in that case.
-    MessageDb::instance()
-        ->isMessageModifiable(message, true, QDateTime::currentDateTimeUtc())
-        .then(this, [this, message, encryption, encryptionJids](bool modifiable) {
-            if (modifiable) {
-                sendMessageRetractionWithinLimits(message, encryption, encryptionJids);
-            } else {
-                handleMessageRetractionError(message, tr("Too old to be removed for everyone"));
-            }
-        });
-}
-
-void MessageController::sendMessageRetractionWithinLimits(const Message &message, Encryption::Enum encryption, const QList<QString> &encryptionJids)
+void MessageController::sendMessageRetractionWithinLimits(const Message &message)
 {
     const auto chatJid = message.chatJid;
     const auto messageId = message.referenceId();
@@ -1207,7 +1101,7 @@ void MessageController::sendMessageRetractionWithinLimits(const Message &message
     retraction.setFallbackMarkers({QXmppFallback{XMLNS_MESSAGE_RETRACTION.toString(), {QXmppFallback::Reference{QXmppFallback::Body, {}}}}});
 
     // The message itself is updated or removed instead of any message with the same ID.
-    send(std::move(retraction), encryption, encryptionJids).then(this, [this, message](QXmpp::SendResult &&result) {
+    send(std::move(retraction)).then(this, [this, message](QXmpp::SendResult &&result) {
         if (const auto error = std::get_if<QXmppError>(&result)) {
             handleMessageRetractionError(message, error->description);
         } else {
@@ -1228,42 +1122,39 @@ void MessageController::handleMessageRetractionError(const Message &message, con
     Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be removed: %1", "%1 is an error message").arg(errorText));
 }
 
-QFuture<std::optional<MessageController::UsableEncryption>> MessageController::determineUsableEncryption(const RosterItem &rosterItem)
+QXmppTask<QString> MessageController::usableEncryption(RosterItem rosterItem)
 {
-    const auto encryption = rosterItem.encryption;
-
-    if (encryption == Encryption::NoEncryption) {
-        return QtFuture::makeReadyValueFuture<std::optional<UsableEncryption>>({});
+    if (rosterItem.encryption == Encryption::NoEncryption) {
+        co_return {};
     }
 
-    auto promise = std::make_shared<QPromise<std::optional<UsableEncryption>>>();
-    promise->start();
-
-    const auto chatJid = rosterItem.jid;
+    const auto accountJid = m_accountSettings->jid();
+    QList<QString> jids;
 
     if (rosterItem.isGroupChat()) {
-        GroupChatUserDb::instance()
-            ->userJids(m_accountSettings->jid(), chatJid)
-            .then(this, [this, promise, encryption](QList<QString> &&encryptionJids) mutable {
-                m_encryptionController->hasUsableDevices(encryptionJids).then([promise, encryption, encryptionJids](bool hasUsableDevices) mutable {
-                    if (hasUsableDevices) {
-                        reportFinishedResult(*promise, std::make_optional<UsableEncryption>(encryption, encryptionJids));
-                    } else {
-                        reportFinishedResult(*promise, {});
-                    }
-                });
-            });
+        jids = co_await toXmppTask(GroupChatUserDb::instance()->userJids(accountJid, rosterItem.jid), this);
+        jids.removeOne(accountJid);
     } else {
-        m_encryptionController->hasUsableDevices({chatJid}).then([promise, encryption](bool hasUsableDevices) mutable {
-            if (hasUsableDevices) {
-                reportFinishedResult(*promise, std::make_optional<UsableEncryption>(encryption));
-            } else {
-                reportFinishedResult(*promise, {});
-            }
-        });
+        jids = {rosterItem.jid};
     }
 
-    return promise->future();
+    co_return co_await m_encryptionController->usableEncryption(jids).withContext(this);
+}
+
+QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionSelection &selection)
+{
+    // Without a chat, e.g., for a receipt to a stranger, the encryption of the message being
+    // replied to is kept.
+    if (const auto rosterItem = RosterModel::instance()->item(m_accountSettings->jid(), selection.to().bare())) {
+        selection.setEncryption(co_await usableEncryption(*rosterItem).withContext(this));
+    }
+}
+
+QXmpp::HookResult MessageController::handleReceivedMessage(QXmpp::Messages::Context &context)
+{
+    // Messages from MAM are only returned to the retrieving functions.
+    handleMessage(context.message(), MessageOrigin::Stream, context.decryptionState());
+    return QXmpp::HookResult::Continue;
 }
 
 #include "moc_MessageController.cpp"

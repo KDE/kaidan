@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
+#include <QXmppTask.h>
 #include <QXmppTrustLevel.h>
 
 class AccountSettings;
@@ -66,6 +67,12 @@ public:
     Q_SIGNAL void allDevicesChanged();
 
     QFuture<bool> hasUsableDevices(const QList<QString> &jids);
+
+    /**
+     * Returns the namespace of the encryption that can be used, or an empty
+     * string if there is no usable device.
+     */
+    QXmppTask<QString> usableEncryption(const QList<QString> &jids);
     void removeContactDevices(const QString &jid);
 
     QFuture<void> unsubscribeFromDeviceLists();

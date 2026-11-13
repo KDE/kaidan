@@ -545,10 +545,7 @@ void MessageModel::handleMessageRead(int readMessageIndex)
 
     if (lastReadContactMessageId != readMessageId && isApplicationActive) {
         m_notificationController->closeMessageNotification(m_chatController->jid());
-        m_messageController->markMessageAsRead(m_chatController->rosterItem(),
-                                               readMessageId,
-                                               m_chatController->activeEncryption(),
-                                               m_chatController->groupChatUserJids());
+        m_messageController->markMessageAsRead(m_chatController->rosterItem(), readMessageId);
     }
 }
 
@@ -616,13 +613,7 @@ void MessageModel::addMessageReaction(const QString &messageId, const QString &e
 
                 emojis.append(emoji);
 
-                m_messageController
-                    ->sendMessageReaction(chatJid,
-                                          messageId,
-                                          m_chatController->rosterItem().isGroupChat(),
-                                          emojis,
-                                          m_chatController->activeEncryption(),
-                                          m_chatController->groupChatUserJids())
+                m_messageController->sendMessageReaction(chatJid, messageId, m_chatController->rosterItem().isGroupChat(), emojis)
                     .then([this, addReaction, messageId, senderId, emoji](QXmpp::SendResult &&result) {
                         if (const auto error = std::get_if<QXmppError>(&result)) {
                             Q_EMIT MainController::instance()->passiveNotificationRequested(
@@ -713,13 +704,7 @@ void MessageModel::removeMessageReaction(const QString &messageId, const QString
                     }
                 }
 
-                m_messageController
-                    ->sendMessageReaction(chatJid,
-                                          messageId,
-                                          m_chatController->rosterItem().isGroupChat(),
-                                          emojis,
-                                          m_chatController->activeEncryption(),
-                                          m_chatController->groupChatUserJids())
+                m_messageController->sendMessageReaction(chatJid, messageId, m_chatController->rosterItem().isGroupChat(), emojis)
                     .then([this, messageId, senderId, emoji](QXmpp::SendResult &&result) {
                         if (const auto error = std::get_if<QXmppError>(&result)) {
                             Q_EMIT MainController::instance()->passiveNotificationRequested(
@@ -798,13 +783,7 @@ void MessageModel::resendMessageReactions(const QString &messageId)
                 }
             }
 
-            m_messageController
-                ->sendMessageReaction(m_chatController->jid(),
-                                      messageId,
-                                      m_chatController->rosterItem().isGroupChat(),
-                                      emojis,
-                                      m_chatController->activeEncryption(),
-                                      m_chatController->groupChatUserJids())
+            m_messageController->sendMessageReaction(m_chatController->jid(), messageId, m_chatController->rosterItem().isGroupChat(), emojis)
                 .then([this, messageId, senderId](QXmpp::SendResult &&result) {
                     if (const auto error = std::get_if<QXmppError>(&result)) {
                         Q_EMIT MainController::instance()->passiveNotificationRequested(
@@ -938,7 +917,7 @@ void MessageModel::retryMessageRetraction(int index)
         return;
     }
 
-    m_messageController->retractMessage(m_messages.at(index), m_chatController->activeEncryption(), m_chatController->groupChatUserJids());
+    m_messageController->retractMessage(m_messages.at(index));
 }
 
 void MessageModel::removeMessage(const QString &messageId)
@@ -950,7 +929,7 @@ void MessageModel::removeMessage(const QString &messageId)
     }
 
     if (canRetractMessage(std::ranges::distance(m_messages.cbegin(), itr))) {
-        m_messageController->retractMessage(*itr, m_chatController->activeEncryption(), m_chatController->groupChatUserJids());
+        m_messageController->retractMessage(*itr);
         return;
     }
 

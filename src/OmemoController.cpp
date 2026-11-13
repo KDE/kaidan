@@ -262,7 +262,7 @@ QFuture<QList<EncryptionController::Device>> OmemoController::devices(const QLis
 
 void OmemoController::removeContactDevices(const QString &jid)
 {
-    m_manager->removeContactDevices(jid);
+    m_manager->removeContactDevices(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()));
 }
 
 QFuture<void> OmemoController::unsubscribeFromDeviceLists()

@@ -5,6 +5,7 @@
 #include "EncryptionController.h"
 
 // Kaidan
+#include "FutureUtils.h"
 #include "OmemoController.h"
 
 EncryptionController::EncryptionController(AccountSettings *accountSettings, PresenceCache *presenceCache, QXmppOmemoManager *omemoManager, QObject *parent)
@@ -56,6 +57,11 @@ QFuture<QList<EncryptionController::Device>> EncryptionController::devices(const
 QFuture<bool> EncryptionController::hasUsableDevices(const QList<QString> &jids)
 {
     return m_omemoController->hasUsableDevices(jids);
+}
+
+QXmppTask<QString> EncryptionController::usableEncryption(const QList<QString> &jids)
+{
+    co_return co_await toXmppTask(hasUsableDevices(jids), this) ? QXmpp::E2ee::Omemo2.toString() : QString();
 }
 
 void EncryptionController::removeContactDevices(const QString &jid)

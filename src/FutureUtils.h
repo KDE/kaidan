@@ -71,6 +71,20 @@ auto runAsyncTask(QObject *callerObject, QObject *targetObject, Function functio
     return task;
 }
 
+/**
+ * Returns a task finished with the result of a future, e.g., for awaiting it in a coroutine.
+ */
+template<typename T>
+QXmppTask<T> toXmppTask(QFuture<T> future, QObject *context)
+{
+    QXmppPromise<T> promise;
+    auto task = promise.task();
+    future.then(context, [promise = std::move(promise)](T result) mutable {
+        promise.finish(std::move(result));
+    });
+    return task;
+}
+
 // Creates a future with the results from all given futures (preserving order).
 template<typename T>
 QFuture<QList<T>> join(QList<QFuture<T>> &&futures)
