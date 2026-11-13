@@ -1883,12 +1883,13 @@ void MessageDb::_fetchTrustLevels(QList<Message> &messages)
 
 void MessageDb::_fetchTrustLevel(Message &message)
 {
-    if (message.encryption == Encryption::Omemo2) {
+    if (message.encryption != Encryption::NoEncryption) {
         if (const auto senderKey = message.senderKey; senderKey.isEmpty()) {
             // The message is sent from this device.
             message.preciseTrustLevel = QXmpp::TrustLevel::Authenticated;
         } else {
-            message.preciseTrustLevel = TrustDb::_trustLevel(database(), message.accountJid, XMLNS_OMEMO_2, message.senderJid(), senderKey);
+            message.preciseTrustLevel =
+                TrustDb::_trustLevel(database(), message.accountJid, Encryption::toNamespace(message.encryption), message.senderJid(), senderKey);
         }
     }
 }

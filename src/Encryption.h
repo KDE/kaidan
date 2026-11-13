@@ -18,6 +18,7 @@ class Encryption
 public:
     enum Enum {
         NoEncryption = QXmpp::NoEncryption, ///< No encryption
+        Omemo0 = QXmpp::Omemo0, ///< XEP-0384 OMEMO Encryption until version 0.3
         Omemo2 = QXmpp::Omemo2 ///< XEP-0384 OMEMO Encryption since version 0.8
     };
     Q_ENUM(Enum)
@@ -27,10 +28,26 @@ public:
      */
     static Enum fromNamespace(QStringView encryption)
     {
+        if (encryption == QXmpp::E2ee::Omemo0) {
+            return Omemo0;
+        }
         if (encryption == QXmpp::E2ee::Omemo2) {
             return Omemo2;
         }
         return NoEncryption;
+    }
+
+    static QString toNamespace(Enum encryption)
+    {
+        switch (encryption) {
+        case Omemo0:
+            return QXmpp::E2ee::Omemo0.toString();
+        case Omemo2:
+            return QXmpp::E2ee::Omemo2.toString();
+        case NoEncryption:
+            break;
+        }
+        return {};
     }
 };
 

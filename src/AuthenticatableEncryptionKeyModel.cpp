@@ -17,35 +17,6 @@ AuthenticatableEncryptionKeyModel::~AuthenticatableEncryptionKeyModel()
 {
 }
 
-int AuthenticatableEncryptionKeyModel::rowCount(const QModelIndex &parent) const
-{
-    if (parent.isValid()) {
-        return 0;
-    }
-
-    return m_keys.size();
-}
-
-QVariant AuthenticatableEncryptionKeyModel::data(const QModelIndex &index, int role) const
-{
-    const auto row = index.row();
-
-    if (!hasIndex(row, index.column(), index.parent())) {
-        return {};
-    }
-
-    Key key = m_keys.at(row);
-
-    switch (static_cast<EncryptionKeyModel::Role>(role)) {
-    case EncryptionKeyModel::Role::Label:
-        return key.deviceLabel;
-    case EncryptionKeyModel::Role::KeyId:
-        return key.id;
-    }
-
-    return {};
-}
-
 const QString &AuthenticatableEncryptionKeyModel::chatJid() const
 {
     return m_chatJid;
@@ -61,49 +32,27 @@ void AuthenticatableEncryptionKeyModel::setChatJid(const QString &newChatJid)
     }
 }
 
-bool AuthenticatableEncryptionKeyModel::contains(const QString &keyId)
-{
-    return std::ranges::any_of(m_keys, [keyId](const Key &key) {
-        return key.id == keyId;
-    });
-}
-
 void AuthenticatableEncryptionKeyModel::setUp()
 {
     // Avoid setup when EncryptionKeyModel::setAccountJid() or EncryptionKeyModel::setEncryptionController() are called before setChatJid() is called
     // once.
     if (!accountJid().isEmpty() && !m_chatJid.isEmpty() && encryptionController()) {
-        connect(encryptionController(),
-                &EncryptionController::devicesChanged,
-                this,
-                &AuthenticatableEncryptionKeyModel::handleDevicesChanged,
-                Qt::UniqueConnection);
-        updateKeys();
-    }
-}
-
-void AuthenticatableEncryptionKeyModel::handleDevicesChanged(const QList<QString> &jids)
-{
-    if (jids.contains(m_chatJid)) {
-        updateKeys();
+        watchDevices(m_chatJid);
     }
 }
 
 void AuthenticatableEncryptionKeyModel::updateKeys()
 {
-    encryptionController()->devices({m_chatJid}).then([this](QList<EncryptionController::Device> &&devices) {
-        beginResetModel();
+    // Devices using only OMEMO 0 are included: Their keys cannot be authenticated via trust
+    // messages, which exist only for OMEMO 2, but via QR codes (e.g., of Conversations) and by
+    // entering their key IDs.
+    setKeys(transformFilter<QList<Key>>(devices(), [this](const QXmpp::Omemo::Device &device) -> std::optional<Key> {
+        if (device.isAuthenticatable()) {
+            return key(device);
+        }
 
-        m_keys = transformFilter<QList<Key>>(devices, [](const EncryptionController::Device &device) -> std::optional<Key> {
-            if ((~(QXmpp::TrustLevel::Authenticated | QXmpp::TrustLevel::Undecided)).testFlag(device.trustLevel)) {
-                return Key{device.label, device.keyId};
-            }
-
-            return {};
-        });
-
-        endResetModel();
-    });
+        return {};
+    }));
 }
 
 #include "moc_AuthenticatableEncryptionKeyModel.cpp"

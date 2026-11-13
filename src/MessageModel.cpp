@@ -17,7 +17,6 @@
 #include <QXmppUtils.h>
 // Kaidan
 #include "Account.h"
-#include "AtmController.h"
 #include "ChatController.h"
 #include "EncryptionController.h"
 #include "Globals.h"
@@ -42,7 +41,6 @@ bool DetailedMessageReaction::operator<(const DetailedMessageReaction &other) co
 
 MessageModel::MessageModel(AccountSettings *accountSettings,
                            Connection *connection,
-                           AtmController *atmController,
                            ChatController *chatController,
                            EncryptionController *encryptionController,
                            MessageController *messageController,
@@ -51,8 +49,8 @@ MessageModel::MessageModel(AccountSettings *accountSettings,
     : QAbstractListModel(parent)
     , m_accountSettings(accountSettings)
     , m_connection(connection)
-    , m_atmController(atmController)
     , m_chatController(chatController)
+    , m_encryptionController(encryptionController)
     , m_messageController(messageController)
     , m_notificationController(notificationController)
 {
@@ -67,7 +65,8 @@ MessageModel::MessageModel(AccountSettings *accountSettings,
         }
     });
 
-    connect(encryptionController, &EncryptionController::devicesChanged, this, &MessageModel::handleDevicesChanged);
+    connect(m_chatController, &ChatController::groupChatUserJidsChanged, this, &MessageModel::watchDevices);
+    watchDevices();
 }
 
 int MessageModel::rowCount(const QModelIndex &) const
@@ -1158,27 +1157,47 @@ void MessageModel::handleMessageUpdated(Message message)
     }
 }
 
-void MessageModel::handleDevicesChanged(const QList<QString> &jids)
+void MessageModel::watchDevices()
 {
-    // TODO: Search through all messages and only fetch trust levels for relevant keys, set those collected trust levels afterwards via another loop through all
-    // messages
+    // The own JID is watched for the messages from other own devices.
+    auto jids = m_chatController->rosterItem().isGroupChat() ? m_chatController->groupChatUserJids() : QList{m_chatController->jid()};
+    if (const auto ownJid = m_accountSettings->jid(); !jids.contains(ownJid)) {
+        jids.append(ownJid);
+    }
 
-    for (auto itr = m_messages.begin(); itr != m_messages.end(); ++itr) {
-        if (const auto senderJid = itr->senderJid(); jids.contains(senderJid)) {
-            // Do not retrieve the trust level of this device and for unencrypted messages.
-            if (const auto senderKey = itr->senderKey; senderKey.isEmpty()) {
-                continue;
-            }
+    m_deviceWatchNotifiers.clear();
+    m_deviceWatches = m_encryptionController->watchDevices(jids);
 
-            m_atmController->trustLevel(XMLNS_OMEMO_2, senderJid, itr->senderKey).then([this, itr](QXmpp::TrustLevel trustLevel) {
-                // TODO: Search message again here because itr may not be up-to-date
+    for (const auto &watch : std::as_const(m_deviceWatches)) {
+        m_deviceWatchNotifiers.push_back(watch.devices().addNotifier([this, devices = watch.devices()] {
+            updateTrustLevels(devices.value());
+        }));
+    }
+}
 
-                itr->preciseTrustLevel = trustLevel;
+void MessageModel::updateTrustLevels(const QList<QXmpp::Omemo::Device> &devices)
+{
+    using QXmpp::Omemo::Device;
 
-                const auto i = std::distance(m_messages.begin(), itr);
-                const auto modelIndex = index(i);
-                Q_EMIT dataChanged(modelIndex, modelIndex, {TrustLevel});
-            });
+    for (auto i = 0; i < m_messages.size(); ++i) {
+        auto &message = m_messages[i];
+
+        // Messages sent by this device have no sender key.
+        if (message.encryption == Encryption::NoEncryption || message.senderKey.isEmpty()) {
+            continue;
+        }
+
+        // A device using both OMEMO versions is listed once with the keys of both versions.
+        const auto device = std::ranges::find_if(devices, [&message](const Device &device) {
+            return device.hasKey(message.senderKey) && device.jid == message.senderJid();
+        });
+
+        // The trust levels of messages from removed devices are kept.
+        if (device != devices.cend() && device->trustLevel != message.preciseTrustLevel) {
+            message.preciseTrustLevel = device->trustLevel;
+
+            const auto modelIndex = index(i);
+            Q_EMIT dataChanged(modelIndex, modelIndex, {TrustLevel});
         }
     }
 }

@@ -156,7 +156,6 @@ DetailsContent {
 				onClicked: root.openKeyAuthenticationPage(accountDetailsKeyAuthenticationPage)
 			}
 		]
-		Component.onCompleted: root.account.encryptionController.initializeAccount()
 	}
 	rosterGoupListView {
 		enabled: accountRemovalArea.enabled
@@ -1034,7 +1033,7 @@ DetailsContent {
 		}
 	}
 
-	AccountTrustMessageUriGenerator {
+	TrustMessageUriGenerator {
 		id: trustMessageUriGenerator
 		encryptionController: root.account.encryptionController
 		jid: root.account.settings.jid

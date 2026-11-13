@@ -7,62 +7,38 @@
 
 // Qt
 #include <QFuture>
+#include <QProperty>
 // QXmpp
-#include <QXmppTask.h>
-#include <QXmppTrustLevel.h>
+#include <QXmppOmemoManager.h>
 // Kaidan
 #include "EncryptionController.h"
 
-class AccountSettings;
-class PresenceCache;
-class QXmppOmemoManager;
-
+/**
+ * Provides the devices and keys of OMEMO.
+ *
+ * QXmpp::OmemoManager sets up the own device, keeps the device lists up to date and encrypts
+ * and decrypts the messages.
+ */
 class OmemoController : public QObject
 {
     Q_OBJECT
 
 public:
-    OmemoController(AccountSettings *accountSettings,
-                    EncryptionController *encryptionController,
-                    PresenceCache *presenceCache,
-                    QXmppOmemoManager *manager,
-                    QObject *parent = nullptr);
+    OmemoController(EncryptionController *encryptionController, QXmpp::OmemoManager *manager, QObject *parent = nullptr);
 
-    QFuture<void> load();
-    QFuture<void> setUp();
-
-    void initializeAccount();
-    void initializeChat(const QList<QString> &jids);
-
-    QFuture<bool> hasUsableDevices(const QList<QString> &jids);
-
-    QFuture<void> requestDeviceLists(const QList<QString> &jids);
-    QFuture<void> subscribeToDeviceLists(const QList<QString> &jids);
-
-    QFuture<QString> ownKey();
-    QFuture<QHash<QString, QHash<QString, QXmpp::TrustLevel>>> keys(const QList<QString> &jids, QXmpp::TrustLevels trustLevels = {});
+    QList<QXmpp::Omemo::DeviceWatch> watchDevices(const QList<QString> &jids);
 
     EncryptionController::OwnDevice ownDevice();
-    QFuture<QList<EncryptionController::Device>> devices(const QList<QString> &jids);
+
+    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids);
 
     void removeContactDevices(const QString &jid);
-
-    QFuture<void> unsubscribeFromDeviceLists();
 
     QFuture<void> reset();
     QFuture<void> resetLocally();
 
 private:
-    void buildMissingSessions(const QList<QString> &jids);
-
-    /**
-     * Enables session building for new devices even before sending a message.
-     */
-    void enableSessionBuildingForNewDevices();
-
-    AccountSettings *const m_accountSettings;
-    PresenceCache *const m_presenceCache;
-    QXmppOmemoManager *const m_manager;
-
-    bool m_isLoaded = false;
+    EncryptionController *const m_encryptionController;
+    QXmpp::OmemoManager *const m_manager;
+    QPropertyNotifier m_ownKeyNotifier;
 };

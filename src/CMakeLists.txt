@@ -45,8 +45,6 @@ target_sources(libkaidancore PRIVATE
     AccountMigrationController.h
     AccountMigrationData.cpp
     AccountMigrationData.h
-    AccountTrustMessageUriGenerator.cpp
-    AccountTrustMessageUriGenerator.h
     Algorithms.h
     AtmController.cpp
     AtmController.h
@@ -74,8 +72,6 @@ target_sources(libkaidancore PRIVATE
     ChatStateController.h
     ClientController.cpp
     ClientController.h
-    ContactTrustMessageUriGenerator.cpp
-    ContactTrustMessageUriGenerator.h
     CredentialsGenerator.cpp
     CredentialsGenerator.h
     DatabaseComponent.cpp

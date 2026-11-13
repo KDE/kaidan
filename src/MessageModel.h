@@ -10,16 +10,19 @@
 
 #pragma once
 
+// std
+#include <vector>
 // Qt
 #include <QAbstractListModel>
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
+#include <QXmppOmemoManager.h>
 #include <QXmppStanzaId.h>
 // Kaidan
 #include "Message.h"
 
 class AccountSettings;
-class AtmController;
 class ChatController;
 class Connection;
 class EncryptionController;
@@ -102,7 +105,6 @@ public:
 
     MessageModel(AccountSettings *accountSettings,
                  Connection *connection,
-                 AtmController *atmController,
                  ChatController *chatController,
                  EncryptionController *encryptionController,
                  MessageController *messageController,
@@ -242,7 +244,9 @@ private:
     void handleMessageUpdated(Message message);
     void handleMessageRemoved(const Message &message, const Message &newLastMessage);
 
-    void handleDevicesChanged(const QList<QString> &jids);
+    // Keeps the trust levels of the messages up to date.
+    void watchDevices();
+    void updateTrustLevels(const QList<QXmpp::Omemo::Device> &devices);
 
     void addMessage(const Message &msg);
     void insertMessage(int i, const Message &msg);
@@ -312,8 +316,8 @@ private:
     AccountSettings *const m_accountSettings;
     Connection *const m_connection;
 
-    AtmController *const m_atmController;
     ChatController *const m_chatController;
+    EncryptionController *const m_encryptionController;
     MessageController *const m_messageController;
     NotificationController *const m_notificationController;
 
@@ -323,4 +327,7 @@ private:
     bool m_fetchedAllFromDb = false;
     bool m_fetchedAllFromMam = false;
     bool m_mamLoading = false;
+
+    QList<QXmpp::Omemo::DeviceWatch> m_deviceWatches;
+    std::vector<QPropertyNotifier> m_deviceWatchNotifiers;
 };

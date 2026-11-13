@@ -4,8 +4,11 @@
 
 #pragma once
 
+// std
+#include <optional>
 // Qt
 #include <QAbstractListModel>
+#include <QProperty>
 // Kaidan
 #include "EncryptionController.h"
 
@@ -31,6 +34,8 @@ public:
     ~EncryptionKeyModel() override;
 
     [[nodiscard]] QHash<int, QByteArray> roleNames() const override;
+    [[nodiscard]] int rowCount(const QModelIndex &parent = {}) const override;
+    [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
 
     EncryptionController *encryptionController() const;
     void setEncryptionController(EncryptionController *newEncryptionController);
@@ -42,9 +47,33 @@ public:
 protected:
     virtual void setUp() = 0;
 
-    QList<Key> m_keys;
+    /**
+     * Keeps the devices of jid up to date and calls updateKeys() when they or the trust levels
+     * of their keys change.
+     */
+    void watchDevices(const QString &jid);
+
+    /**
+     * Returns the devices of the watched JID, a device using both OMEMO versions once.
+     */
+    QList<QXmpp::Omemo::Device> devices() const;
+
+    /**
+     * Sets m_keys, e.g., from devices().
+     */
+    virtual void updateKeys() = 0;
+
+    /**
+     * Returns the key of device with its key ID as shown to users.
+     */
+    Key key(const QXmpp::Omemo::Device &device) const;
+
+    void setKeys(const QList<Key> &keys);
 
 private:
     EncryptionController *m_encryptionController = nullptr;
     QString m_accountJid;
+    QList<Key> m_keys;
+    std::optional<QXmpp::Omemo::DeviceWatch> m_deviceWatch;
+    QPropertyNotifier m_devicesNotifier;
 };

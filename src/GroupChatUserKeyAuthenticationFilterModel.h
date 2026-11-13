@@ -4,9 +4,14 @@
 
 #pragma once
 
+// std
+#include <vector>
 // Qt
+#include <QProperty>
 #include <QSortFilterProxyModel>
 #include <QtQml/qqmlregistration.h>
+// QXmpp
+#include <QXmppOmemoManager.h>
 
 class EncryptionController;
 
@@ -22,9 +27,12 @@ public:
 
 private:
     void setUp();
-    void handleDevicesChanged(const QList<QString> &jids);
+    void watchDevices();
     void updateJids();
 
+    // JIDs of the users with keys that can be authenticated
     QList<QString> m_jids;
-    EncryptionController *m_encryptionController;
+    EncryptionController *m_encryptionController = nullptr;
+    QList<QXmpp::Omemo::DeviceWatch> m_deviceWatches;
+    std::vector<QPropertyNotifier> m_deviceWatchNotifiers;
 };

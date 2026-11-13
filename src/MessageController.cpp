@@ -79,6 +79,13 @@ MessageController::MessageController(AccountSettings *accountSettings,
     auto hooks = m_client->hooks(this);
     hooks.add<QXmpp::Messages::SelectEncryption>(this, &MessageController::selectEncryption);
     hooks.add<QXmpp::Messages::Received>(this, &MessageController::handleReceivedMessage);
+    // OMEMO 0 encrypts only the body. Devices supporting only OMEMO 0 get chat states, the
+    // markers of corrections and replies, receipts, read markers, retractions and reactions in
+    // the clear, as other clients send them. Thus, the server can see the emojis of reactions.
+    hooks.add<QXmpp::Messages::PrepareBodyOnly>([](QXmpp::Messages::BodyOnlyMessage &message) {
+        message.allowLowRiskElements();
+        message.unprotectedNamespaces().append(XMLNS_MESSAGE_REACTIONS.toString());
+    });
 
     connect(m_messageReceiptManager, &QXmppMessageReceiptManager::messageDelivered, this, [this](const QString &jid, const QString &messageId) {
         const auto accountJid = m_accountSettings->jid();
@@ -119,8 +126,8 @@ void MessageController::sendMessageWithUndecidedEncryption(Message message)
     const auto chatJid = message.chatJid;
     const auto rosterItem = RosterModel::instance()->item(accountJid, chatJid);
 
-    usableEncryption(*rosterItem).then(this, [this, message](QString &&encryption) mutable {
-        message.encryption = Encryption::fromNamespace(encryption);
+    usableEncryption(*rosterItem).then(this, [this, message](Encryption::Enum encryption) mutable {
+        message.encryption = encryption;
 
         MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
         sendPendingMessage(std::move(message));
@@ -509,12 +516,11 @@ void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin ori
     const auto qxmppReply = msg.reply();
     const auto messageBody = qxmppReply ? msg.readFallbackRemovedText(QXmppFallback::Element::Body, {XMLNS_MESSAGE_REPLIES.toString()}) : msg.body();
     // A message encrypted by this device and reflected by a group chat or the chat with oneself
-    // contains no envelope for this device, because a sending device does not encrypt for itself.
-    // Thus, there is no decrypted body (except a possible fallback body, e2eeFallbackBody()).
-    // That is needed for marking the sent message as delivered.
-    const auto possiblyReflectedEncrypted = isOwn && (decryptionState == DecryptionState::NoEnvelope || decryptionState == DecryptionState::Failed);
+    // has no decrypted body, because a sending device does not encrypt for itself.
+    // It is needed for marking the sent message as delivered.
+    const auto reflectedEncrypted = decryptionState == DecryptionState::SentByThisDevice;
 
-    if (!possiblyReflectedEncrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
+    if (!reflectedEncrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
         return;
     }
 
@@ -1122,10 +1128,10 @@ void MessageController::handleMessageRetractionError(const Message &message, con
     Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be removed: %1", "%1 is an error message").arg(errorText));
 }
 
-QXmppTask<QString> MessageController::usableEncryption(RosterItem rosterItem)
+QXmppTask<Encryption::Enum> MessageController::usableEncryption(RosterItem rosterItem)
 {
     if (rosterItem.encryption == Encryption::NoEncryption) {
-        co_return {};
+        co_return Encryption::NoEncryption;
     }
 
     const auto accountJid = m_accountSettings->jid();
@@ -1138,7 +1144,8 @@ QXmppTask<QString> MessageController::usableEncryption(RosterItem rosterItem)
         jids = {rosterItem.jid};
     }
 
-    co_return co_await m_encryptionController->usableEncryption(jids).withContext(this);
+    const auto hasUsableDevices = co_await m_encryptionController->hasUsableDevices(jids).withContext(this);
+    co_return hasUsableDevices ? rosterItem.encryption : Encryption::NoEncryption;
 }
 
 QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionSelection &selection)
@@ -1146,7 +1153,9 @@ QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionS
     // Without a chat, e.g., for a receipt to a stranger, the encryption of the message being
     // replied to is kept.
     if (const auto rosterItem = RosterModel::instance()->item(m_accountSettings->jid(), selection.to().bare())) {
-        selection.setEncryption(co_await usableEncryption(*rosterItem).withContext(this));
+        // Each device is encrypted for with the latest OMEMO version it supports.
+        const auto encryption = co_await usableEncryption(*rosterItem).withContext(this);
+        selection.setEncryption(encryption == Encryption::NoEncryption ? QString() : QXmpp::Omemo::Automatic.toString());
     }
 }
 

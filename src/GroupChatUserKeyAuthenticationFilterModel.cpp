@@ -44,50 +44,42 @@ void GroupChatUserKeyAuthenticationFilterModel::setUp()
 
         m_encryptionController = AccountController::instance()->account(accountJid)->encryptionController();
 
-        connect(model, &GroupChatUserModel::userJidsChanged, this, &GroupChatUserKeyAuthenticationFilterModel::updateJids);
-        connect(m_encryptionController,
-                &EncryptionController::devicesChanged,
-                this,
-                &GroupChatUserKeyAuthenticationFilterModel::handleDevicesChanged,
-                Qt::UniqueConnection);
+        connect(model, &GroupChatUserModel::userJidsChanged, this, &GroupChatUserKeyAuthenticationFilterModel::watchDevices, Qt::UniqueConnection);
+        watchDevices();
     });
 }
 
-void GroupChatUserKeyAuthenticationFilterModel::handleDevicesChanged(const QList<QString> &jids)
+void GroupChatUserKeyAuthenticationFilterModel::watchDevices()
 {
     const auto *model = static_cast<const GroupChatUserModel *>(sourceModel());
-    const auto userJids = model->userJids();
 
-    if (containCommonElement(userJids, jids)) {
-        updateJids();
+    m_deviceWatchNotifiers.clear();
+    m_deviceWatches = m_encryptionController->watchDevices(model->userJids());
+
+    for (const auto &watch : std::as_const(m_deviceWatches)) {
+        m_deviceWatchNotifiers.push_back(watch.devices().addNotifier([this] {
+            updateJids();
+        }));
     }
+
+    updateJids();
 }
 
 void GroupChatUserKeyAuthenticationFilterModel::updateJids()
 {
-    const auto *model = static_cast<const GroupChatUserModel *>(sourceModel());
-    const auto userJids = model->userJids();
-
-    if (userJids.isEmpty()) {
-        m_jids.clear();
-        invalidateFilter();
-        return;
-    }
-
-    m_encryptionController->devices(model->userJids()).then([this](QList<EncryptionController::Device> &&devices) {
-        const auto jids = transformFilter<QList<QString>>(std::as_const(devices), [](const EncryptionController::Device &device) -> std::optional<QString> {
-            if (TRUST_LEVEL_AUTHENTICATABLE.testFlag(device.trustLevel)) {
-                return device.jid;
-            }
-
-            return {};
-        });
-
-        if (m_jids != jids) {
-            m_jids = jids;
-            invalidateFilter();
+    // The keys of both OMEMO versions can be authenticated via QR codes.
+    const auto jids = transformFilter<QList<QString>>(std::as_const(m_deviceWatches), [](const QXmpp::Omemo::DeviceWatch &watch) -> std::optional<QString> {
+        if (std::ranges::any_of(watch.devices().value(), &QXmpp::Omemo::Device::isAuthenticatable)) {
+            return watch.jid();
         }
+
+        return {};
     });
+
+    if (m_jids != jids) {
+        m_jids = jids;
+        invalidateFilter();
+    }
 }
 
 #include "moc_GroupChatUserKeyAuthenticationFilterModel.cpp"

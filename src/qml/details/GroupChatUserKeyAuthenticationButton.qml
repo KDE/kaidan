@@ -22,7 +22,7 @@ UserKeyAuthenticationButton {
 		case DetailsContent.EncryptionKeyAuthenticationState.DistrustedKeysOnly:
 			return qsTr("No participant has a trusted device to encrypt for")
 		case DetailsContent.EncryptionKeyAuthenticationState.NoKeys:
-			return qsTr("No participant has a known device using OMEMO 2")
+			return qsTr("No participant has a known device using OMEMO")
 		case DetailsContent.EncryptionKeyAuthenticationState.AuthenticatableDistrustedKeys:
 			return qsTr("Some participants have devices that need to be verified to encrypt for them")
 		case DetailsContent.EncryptionKeyAuthenticationState.AuthenticatableTrustedKeysOnly:

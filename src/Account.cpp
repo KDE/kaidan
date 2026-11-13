@@ -569,9 +569,9 @@ Account::Account(AccountSettings::Data accountSettingsData, QObject *parent)
     , m_connection(new Connection(m_clientController, this))
     , m_avatarCache(new AvatarCache(m_settings, this))
     , m_presenceCache(new PresenceCache(this))
-    , m_atmController(new AtmController(m_clientController->atmManager(), this))
+    , m_atmController(new AtmController(m_clientController->omemoManager(), this))
     , m_blockingController(new BlockingController(m_settings, m_connection, m_clientController, this))
-    , m_encryptionController(new EncryptionController(m_settings, m_presenceCache, m_clientController->omemoManager(), this))
+    , m_encryptionController(new EncryptionController(m_clientController->omemoManager(), this))
     , m_rosterController(new RosterController(m_settings, m_connection, m_encryptionController, m_clientController->rosterManager(), this))
     , m_fileSharingController(new FileSharingController(m_settings, m_connection, m_clientController, this))
     , m_messageController(new MessageController(m_settings,
@@ -601,7 +601,7 @@ Account::Account(AccountSettings::Data accountSettingsData, QObject *parent)
     new LogHandler(m_settings, m_clientController->xmppClient(), this);
     new DiscoveryController(m_settings, m_connection, m_clientController->discoveryManager(), this);
 
-    m_clientController->initialize(m_atmController, m_encryptionController, m_messageController, m_registrationController, m_presenceCache);
+    m_clientController->initialize(m_messageController, m_registrationController, m_presenceCache);
 }
 
 AccountSettings *Account::settings() const

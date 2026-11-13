@@ -110,8 +110,6 @@ private:
     void initializeChatStateHandling();
     void handleChatStateChanged(const QString &changedJid);
 
-    void executeOnceConnected(std::function<void()> &&function);
-
     void addConnection(const QMetaObject::Connection &connection);
     void removeConnections();
 

@@ -4,14 +4,28 @@
 
 #pragma once
 
+// std
+#include <optional>
 // Qt
 #include <QObject>
+#include <QProperty>
+#include <QtQml/qqmlregistration.h>
+// QXmpp
+#include <QXmppOmemoManager.h>
 
 class EncryptionController;
 
+/**
+ * Provides the URI for authenticating the keys of a JID via a QR code, see
+ * QXmpp::Omemo::DeviceWatch::authenticationUri().
+ *
+ * For the own JID, it contains the keys of this device and of the authenticated own devices,
+ * otherwise, the keys the user has authenticated or distrusted.
+ */
 class TrustMessageUriGenerator : public QObject
 {
     Q_OBJECT
+    QML_ELEMENT
 
     Q_PROPERTY(EncryptionController *encryptionController MEMBER m_encryptionController WRITE setEncryptionController)
     Q_PROPERTY(QString jid MEMBER m_jid WRITE setJid)
@@ -20,26 +34,17 @@ class TrustMessageUriGenerator : public QObject
 public:
     explicit TrustMessageUriGenerator(QObject *parent = nullptr);
 
-    EncryptionController *encryptionController() const;
     void setEncryptionController(EncryptionController *newEncryptionController);
-
-    const QString &jid() const;
     void setJid(const QString &newJid);
 
     QString uri() const;
     Q_SIGNAL void uriChanged();
 
-protected:
-    void setKeys(const QList<QString> &authenticatedKeys, const QList<QString> &distrustedKeys);
-    void setUp();
-
 private:
-    void handleKeysChanged(const QList<QString> &jids);
-    virtual void updateKeys() = 0;
+    void setUp();
 
     EncryptionController *m_encryptionController = nullptr;
     QString m_jid;
-
-    QList<QString> m_authenticatedKeys;
-    QList<QString> m_distrustedKeys;
+    std::optional<QXmpp::Omemo::DeviceWatch> m_deviceWatch;
+    QPropertyNotifier m_uriNotifier;
 };

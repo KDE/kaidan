@@ -44,9 +44,7 @@
 #include <QXmppVersionManager.h>
 // Kaidan
 #include "Account.h"
-#include "AtmController.h"
 #include "DiscoveryController.h"
-#include "EncryptionController.h"
 #include "KaidanCoreLog.h"
 #include "MediaUtils.h"
 #include "MessageController.h"
@@ -92,7 +90,7 @@ ClientController::ClientController(AccountSettings *accountSettings, QObject *pa
     , m_mixManager(m_client->addNewExtension<QXmppMixManager>())
     , m_movedManager(m_client->addNewExtension<QXmppMovedManager>())
     , m_mucManager(m_client->addNewExtension<QXmppMucManagerV2>())
-    , m_omemoManager(m_client->addNewExtension<QXmppOmemoManager>(new OmemoDb(m_accountSettings, this)))
+    , m_omemoManager(m_client->addNewExtension<QXmpp::OmemoManager>(std::make_shared<OmemoDb>(m_accountSettings)))
     , m_registrationManager(m_client->addNewExtension<QXmppRegistrationManager>())
     , m_uploadManager(m_client->addNewExtension<QXmppHttpUploadManager>(m_networkAccessManager))
     , m_vCardManager(m_client->addNewExtension<QXmppVCardManager>())
@@ -128,22 +126,14 @@ ClientController::ClientController(AccountSettings *accountSettings, QObject *pa
     });
 }
 
-void ClientController::initialize(AtmController *atmController,
-                                  EncryptionController *encryptionController,
-                                  MessageController *messageController,
-                                  RegistrationController *registrationController,
-                                  PresenceCache *presenceCache)
+void ClientController::initialize(MessageController *messageController, RegistrationController *registrationController, PresenceCache *presenceCache)
 {
-    m_atmController = atmController;
-    m_encryptionController = encryptionController;
     m_messageController = messageController;
     m_registrationController = registrationController;
     m_presenceCache = presenceCache;
 
     connect(m_client, &QXmppClient::presenceReceived, m_presenceCache, &PresenceCache::updatePresence);
     connect(m_client, &QXmppClient::disconnected, m_presenceCache, &PresenceCache::clear);
-
-    m_encryptionInitialization = m_encryptionController->load();
 }
 
 void ClientController::logIn()
@@ -153,20 +143,18 @@ void ClientController::logIn()
         return;
     }
 
-    m_encryptionInitialization.then([this] {
-        QXmppConfiguration config;
-        config.setCredentials(m_accountSettings->credentials());
-        config.setPassword(m_accountSettings->password());
-        config.setSasl2UserAgent(m_accountSettings->userAgent());
-        config.setAutoAcceptSubscriptions(false);
+    QXmppConfiguration config;
+    config.setCredentials(m_accountSettings->credentials());
+    config.setPassword(m_accountSettings->password());
+    config.setSasl2UserAgent(m_accountSettings->userAgent());
+    config.setAutoAcceptSubscriptions(false);
 
-        // Servers using LDAP need SASL PLAIN authentication.
-        if (m_accountSettings->plainAuthAllowed()) {
-            config.setDisabledSaslMechanisms({});
-        }
+    // Servers using LDAP need SASL PLAIN authentication.
+    if (m_accountSettings->plainAuthAllowed()) {
+        config.setDisabledSaslMechanisms({});
+    }
 
-        connectToServer(std::move(config));
-    });
+    connectToServer(std::move(config));
 }
 
 void ClientController::connectToServer(QXmppConfiguration config)
@@ -235,9 +223,7 @@ void ClientController::logOut(bool isApplicationBeingClosed)
 
         break;
     case QXmppClient::ConnectedState:
-        m_encryptionController->unsubscribeFromDeviceLists().then([this]() {
-            m_client->disconnectFromServer();
-        });
+        m_client->disconnectFromServer();
     }
 }
 
@@ -265,17 +251,11 @@ void ClientController::onConnected()
     // automatically in case of a connection outage.
     m_client->configuration().setAutoReconnectionEnabled(true);
 
-    m_encryptionController->setUp().then([this]() {
-        if (m_uploadManager->support() == QXmppHttpUploadManager::Support::Unknown) {
-            connect(m_uploadManager,
-                    &QXmppHttpUploadManager::supportChanged,
-                    m_messageController,
-                    &MessageController::sendPendingData,
-                    Qt::SingleShotConnection);
-        } else {
-            m_messageController->sendPendingData();
-        }
-    });
+    if (m_uploadManager->support() == QXmppHttpUploadManager::Support::Unknown) {
+        connect(m_uploadManager, &QXmppHttpUploadManager::supportChanged, m_messageController, &MessageController::sendPendingData, Qt::SingleShotConnection);
+    } else {
+        m_messageController->sendPendingData();
+    }
 }
 
 void ClientController::onDisconnected()

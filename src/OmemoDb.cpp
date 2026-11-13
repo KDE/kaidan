@@ -8,397 +8,370 @@
 
 // Kaidan
 #include "Account.h"
+#include "Globals.h"
 #include "SqlUtils.h"
 
 using namespace SqlUtils;
+using QXmpp::Omemo::Version;
 
-constexpr std::initializer_list<QStringView> OMEMO_TABLES = {u"omemoDevicesOwn", u"omemoDevices", u"omemoPreKeyPairs", u"omemoPreKeyPairsSigned"};
+constexpr std::initializer_list<QStringView> OMEMO_TABLES = {
+    u"" DB_TABLE_OMEMO_OWN_DEVICES,
+    u"" DB_TABLE_OMEMO_LATEST_PRE_KEY_IDS,
+    u"" DB_TABLE_OMEMO_SIGNED_PRE_KEY_PAIRS,
+    u"" DB_TABLE_OMEMO_PRE_KEY_PAIRS,
+    u"" DB_TABLE_OMEMO_DEVICES,
+    u"" DB_TABLE_OMEMO_SUBSCRIPTIONS,
+};
 
-OmemoDb::OmemoDb(AccountSettings *accountSettings, QObject *parent)
-    : DatabaseComponent(parent)
-    , m_accountSettings(accountSettings)
+// The OMEMO version is stored as its number.
+static int versionNumber(Version version)
+{
+    return version == Version::Omemo0 ? 0 : 2;
+}
+
+static Version parseVersion(const QVariant &value)
+{
+    return value.toInt() == 0 ? Version::Omemo0 : Version::Omemo2;
+}
+
+OmemoDb::OmemoDb(AccountSettings *accountSettings)
+    : m_accountSettings(accountSettings)
 {
 }
 
-auto OmemoDb::allData() -> QXmppTask<OmemoData>
+QXmppTask<OmemoDb::Data> OmemoDb::allData()
 {
     return runTask([this] {
-        return OmemoData{
+        return Data{
             .ownDevice = _ownDevice(),
-            .signedPreKeyPairs = _signedPreKeyPairs(),
-            .preKeyPairs = _preKeyPairs(),
+            .signedPreKeys = _signedPreKeys(),
+            .preKeys = _preKeys(),
             .devices = _devices(),
+            .subscriptions = _subscriptions(),
         };
     });
 }
 
-auto OmemoDb::resetAll() -> QXmppTask<void>
+QXmppTask<void> OmemoDb::setOwnDevice(const std::optional<OwnDevice> &device)
 {
-    return runTask([this] {
+    return runTask([this, device] {
         auto query = createQuery();
-        for (auto table : OMEMO_TABLES) {
+
+        if (!device) {
+            execQuery(query, QStringLiteral("DELETE FROM " DB_TABLE_OMEMO_OWN_DEVICES " WHERE account = :account"), {{u":account", accountJid()}});
+            execQuery(query, QStringLiteral("DELETE FROM " DB_TABLE_OMEMO_LATEST_PRE_KEY_IDS " WHERE account = :account"), {{u":account", accountJid()}});
+            return;
+        }
+
+        execQuery(query,
+                  QStringLiteral(R"(
+                    INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_OWN_DEVICES R"( (account, id, privateKey, publicKey, latestSignedPreKeyId)
+                    VALUES (:account, :id, :privateKey, :publicKey, :latestSignedPreKeyId)
+                  )"),
+                  {
+                      {u":account", accountJid()},
+                      {u":id", device->id},
+                      {u":privateKey", device->privateIdentityKey},
+                      {u":publicKey", device->publicIdentityKey},
+                      {u":latestSignedPreKeyId", device->latestSignedPreKeyId},
+                  });
+
+        for (const auto &latestPreKeyId : device->latestPreKeyIds) {
             execQuery(query,
                       QStringLiteral(R"(
-					DELETE FROM %1 WHERE account = :accountJid
-				)")
-                          .arg(table),
+                        INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_LATEST_PRE_KEY_IDS R"( (account, version, id)
+                        VALUES (:account, :version, :id)
+                      )"),
                       {
-                          {u":accountJid", accountJid()},
+                          {u":account", accountJid()},
+                          {u":version", versionNumber(latestPreKeyId.version)},
+                          {u":id", latestPreKeyId.id},
                       });
         }
     });
 }
 
-auto OmemoDb::setOwnDevice(const std::optional<OwnDevice> &device) -> QXmppTask<void>
+QXmppTask<void> OmemoDb::addSignedPreKey(const SignedPreKey &key)
 {
-    if (device) {
-        // set new device
-        return runTask([this, device = *device] {
-            auto query = createQuery();
-            execQuery(query,
-                      QStringLiteral(R"(
-					INSERT OR REPLACE INTO omemoDevicesOwn (
-						account,
-						id,
-						label,
-						privateKey,
-						publicKey,
-						latestSignedPreKeyId,
-						latestPreKeyId
-					)
-					VALUES (
-						:account,
-						:id,
-						:label,
-						:privateKey,
-						:publicKey,
-						:latestSignedPreKeyId,
-						:latestPreKeyId
-					)
-				)"),
-                      {
-                          {u":account", accountJid()},
-                          {u":id", device.id},
-                          {u":label", device.label},
-                          {u":privateKey", device.privateIdentityKey},
-                          {u":publicKey", device.publicIdentityKey},
-                          {u":latestSignedPreKeyId", device.latestSignedPreKeyId},
-                          {u":latestPreKeyId", device.latestPreKeyId},
-                      });
-        });
-    }
-    // remove old own device
-    return runTask([this] {
+    return runTask([this, key] {
         auto query = createQuery();
         execQuery(query,
                   QStringLiteral(R"(
-				DELETE FROM omemoDevicesOwn WHERE account = :accountJid
-			)"),
+                    INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_SIGNED_PRE_KEY_PAIRS R"( (account, id, data, creationTimestamp)
+                    VALUES (:account, :id, :data, :creationTimestamp)
+                  )"),
                   {
-                      {u":accountJid", accountJid()},
+                      {u":account", accountJid()},
+                      {u":id", key.id},
+                      {u":data", key.data},
+                      {u":creationTimestamp", SqlUtils::serialize(key.creationDate)},
                   });
     });
 }
 
-auto OmemoDb::_ownDevice() -> std::optional<OwnDevice>
+QXmppTask<void> OmemoDb::removeSignedPreKey(uint32_t id)
 {
-    auto query = createQuery();
-    execQuery(query,
-              QStringLiteral(R"(
-			SELECT id, label, privateKey, publicKey, latestSignedPreKeyId, latestPreKeyId
-			FROM omemoDevicesOwn
-			WHERE account = :accountJid
-		)"),
-              {
-                  {u":accountJid", accountJid()},
-              });
-
-    enum {
-        Id,
-        Label,
-        PrivateKey,
-        PublicKey,
-        LatestSignedPreKeyId,
-        LatestPreKeyId,
-    };
-
-    auto parse = [&query] {
-        return OwnDevice{
-            .id = query.value(Id).toUInt(),
-            .label = query.value(Label).toString(),
-            .privateIdentityKey = query.value(PrivateKey).toByteArray(),
-            .publicIdentityKey = query.value(PublicKey).toByteArray(),
-            .latestSignedPreKeyId = query.value(LatestSignedPreKeyId).toUInt(),
-            .latestPreKeyId = query.value(LatestPreKeyId).toUInt(),
-        };
-    };
-    if (query.next()) {
-        return parse();
-    }
-    return std::nullopt;
-}
-
-auto OmemoDb::addSignedPreKeyPair(uint32_t keyId, const SignedPreKeyPair &keyPair) -> QXmppTask<void>
-{
-    return runTask([this, keyId, keyPair] {
+    return runTask([this, id] {
         auto query = createQuery();
         execQuery(query,
-                  QStringLiteral(R"(
-				INSERT OR REPLACE INTO omemoPreKeyPairsSigned (
-					account,
-					id,
-					data,
-					creationTimestamp
-				)
-				VALUES (
-					:accountJid,
-					:keyId,
-					:data,
-					:creationTimestamp
-				)
-			)"),
+                  QStringLiteral("DELETE FROM " DB_TABLE_OMEMO_SIGNED_PRE_KEY_PAIRS " WHERE account = :account AND id = :id"),
                   {
-                      {u":accountJid", accountJid()},
-                      {u":keyId", keyId},
-                      {u":data", keyPair.data},
-                      {u":creationTimestamp", serialize(keyPair.creationDate)},
+                      {u":account", accountJid()},
+                      {u":id", id},
                   });
     });
 }
 
-auto OmemoDb::removeSignedPreKeyPair(uint32_t keyId) -> QXmppTask<void>
+QXmppTask<void> OmemoDb::addPreKeys(const QList<PreKey> &keys)
 {
-    return runTask([this, keyId] {
-        auto query = createQuery();
-        execQuery(query,
-                  QStringLiteral(R"(
-				DELETE FROM omemoPreKeyPairsSigned WHERE account = :accountJid AND id = :keyId
-			)"),
-                  {
-                      {u":accountJid", accountJid()},
-                      {u":keyId", keyId},
-                  });
-    });
-}
-
-auto OmemoDb::_signedPreKeyPairs() -> QHash<uint32_t, SignedPreKeyPair>
-{
-    auto query = createQuery();
-    execQuery(query,
-              QStringLiteral(R"(
-			SELECT id, data, creationTimestamp
-			FROM omemoPreKeyPairsSigned
-			WHERE account = :accountJid
-		)"),
-              {
-                  {u":accountJid", accountJid()},
-              });
-
-    enum {
-        Id,
-        Data,
-        CreationTimestamp,
-    };
-
-    auto parse = [](auto &query) {
-        return SignedPreKeyPair{
-            .creationDate = parseDateTime(query, CreationTimestamp),
-            .data = query.value(Data).toByteArray(),
-        };
-    };
-
-    QHash<uint32_t, SignedPreKeyPair> output;
-    while (query.next()) {
-        output.insert(query.value(Id).toUInt(), parse(query));
-    }
-    return output;
-}
-
-auto OmemoDb::addPreKeyPairs(const QHash<uint32_t, QByteArray> &keyPairs) -> QXmppTask<void>
-{
-    return runTask([this, keyPairs] {
+    return runTask([this, keys] {
+        transaction();
         auto query = createQuery();
         prepareQuery(query, QStringLiteral(R"(
-				INSERT OR REPLACE INTO omemoPreKeyPairs (
-					account,
-					id,
-					data
-				)
-				VALUES (
-					:account,
-					:id,
-					:data
-				)
-			)"));
+                               INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_PRE_KEY_PAIRS R"( (account, version, id, data)
+                               VALUES (:account, :version, :id, :data)
+                             )"));
 
-        for (auto itr = keyPairs.begin(); itr != keyPairs.end(); itr++) {
+        for (const auto &key : keys) {
             bindValues(query,
                        {
                            {u":account", accountJid()},
-                           {u":id", itr.key()},
-                           {u":data", itr.value()},
+                           {u":version", versionNumber(key.version)},
+                           {u":id", key.id},
+                           {u":data", key.data},
                        });
             execQuery(query);
         }
+        commit();
     });
 }
 
-auto OmemoDb::removePreKeyPair(uint32_t keyId) -> QXmppTask<void>
+QXmppTask<void> OmemoDb::removePreKey(Version version, uint32_t id)
 {
-    return runTask([this, keyId] {
+    return runTask([this, version, id] {
         auto query = createQuery();
         execQuery(query,
-                  QStringLiteral(R"(
-				DELETE FROM omemoPreKeyPairs WHERE account = :accountJid AND id = :keyId
-			)"),
+                  QStringLiteral("DELETE FROM " DB_TABLE_OMEMO_PRE_KEY_PAIRS " WHERE account = :account AND version = :version AND id = :id"),
                   {
-                      {u":accountJid", accountJid()},
-                      {u":keyId", keyId},
+                      {u":account", accountJid()},
+                      {u":version", versionNumber(version)},
+                      {u":id", id},
                   });
     });
 }
 
-auto OmemoDb::_preKeyPairs() -> QHash<uint32_t, QByteArray>
+QXmppTask<void> OmemoDb::addDevice(const Device &device)
 {
-    auto query = createQuery();
-    execQuery(query,
-              QStringLiteral(R"(
-			SELECT id, data
-			FROM omemoPreKeyPairs
-			WHERE account = :accountJid
-		)"),
-              {
-                  {u":accountJid", accountJid()},
-              });
-
-    enum {
-        Id,
-        Data,
-    };
-
-    QHash<uint32_t, QByteArray> output;
-    while (query.next()) {
-        output.insert(query.value(Id).toUInt(), query.value(Data).toByteArray());
-    }
-    return output;
-}
-
-auto OmemoDb::addDevice(const QString &jid, uint32_t deviceId, const Device &dev) -> QXmppTask<void>
-{
-    return runTask([this, jid, deviceId, dev] {
+    return runTask([this, device] {
         auto query = createQuery();
+        const QueryBindValues values = {
+            {u":account", accountJid()},
+            {u":version", versionNumber(device.version)},
+            {u":jid", device.jid},
+            {u":id", device.id},
+            {u":label", device.label},
+            {u":labelSignature", device.labelSignature},
+            {u":keyId", device.keyId},
+            {u":session", device.session},
+            {u":unrespondedStanzasSent", device.unrespondedSentStanzasCount},
+            {u":unrespondedStanzasReceived", device.unrespondedReceivedStanzasCount},
+            {u":removalTimestamp", SqlUtils::serialize(device.removalFromDeviceListDate)},
+        };
+
         execQuery(query,
                   QStringLiteral(R"(
-				INSERT OR REPLACE INTO omemoDevices (
-					account,
-					userJid,
-					id,
-					label,
-					keyId,
-					session,
-					unrespondedStanzasSent,
-					unrespondedStanzasReceived,
-					removalTimestamp
-				)
-				VALUES (
-					:accountJid,
-					:jid,
-					:id,
-					:label,
-					:keyId,
-					:session,
-					:unrespondedStanzasSent,
-					:unrespondedStanzasReceived,
-					:removalTimestamp
-				)
-			)"),
+                    INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_DEVICES R"( (
+                        account, version, userJid, id, label, labelSignature, keyId, session, unrespondedStanzasSent,
+                        unrespondedStanzasReceived, removalTimestamp
+                    )
+                    VALUES (
+                        :account, :version, :jid, :id, :label, :labelSignature, :keyId, :session, :unrespondedStanzasSent,
+                        :unrespondedStanzasReceived, :removalTimestamp
+                    )
+                  )"),
+                  values);
+    });
+}
+
+QXmppTask<void> OmemoDb::removeDevice(Version version, const QString &jid, uint32_t id)
+{
+    return runTask([this, version, jid, id] {
+        auto query = createQuery();
+        execQuery(query,
+                  QStringLiteral("DELETE FROM " DB_TABLE_OMEMO_DEVICES " WHERE account = :account AND version = :version AND userJid = :jid AND id = :id"),
                   {
-                      {u":accountJid", accountJid()},
+                      {u":account", accountJid()},
+                      {u":version", versionNumber(version)},
                       {u":jid", jid},
-                      {u":id", deviceId},
-                      {u":label", dev.label},
-                      {u":keyId", dev.keyId},
-                      {u":session", dev.session},
-                      {u":unrespondedStanzasSent", dev.unrespondedSentStanzasCount},
-                      {u":unrespondedStanzasReceived", dev.unrespondedReceivedStanzasCount},
-                      {u":removalTimestamp", serialize(dev.removalFromDeviceListDate)},
+                      {u":id", id},
                   });
     });
 }
 
-auto OmemoDb::removeDevice(const QString &jid, uint32_t deviceId) -> QXmppTask<void>
-{
-    return runTask([this, jid, deviceId] {
-        auto query = createQuery();
-        execQuery(query,
-                  QStringLiteral(R"(
-				DELETE FROM omemoDevices WHERE account = :accountJid AND userJid = :jid AND id = :deviceId
-			)"),
-                  {
-                      {u":accountJid", accountJid()},
-                      {u":jid", jid},
-                      {u":deviceId", deviceId},
-                  });
-    });
-}
-
-auto OmemoDb::removeDevices(const QString &jid) -> QXmppTask<void>
+QXmppTask<void> OmemoDb::removeDevices(const QString &jid)
 {
     return runTask([this, jid] {
         auto query = createQuery();
         execQuery(query,
-                  QStringLiteral(R"(
-				DELETE FROM omemoDevices WHERE account = :accountJid AND userJid = :jid
-			)"),
+                  QStringLiteral("DELETE FROM " DB_TABLE_OMEMO_DEVICES " WHERE account = :account AND userJid = :jid"),
                   {
-                      {u":accountJid", accountJid()},
+                      {u":account", accountJid()},
                       {u":jid", jid},
                   });
     });
 }
 
-auto OmemoDb::_devices() -> QHash<QString, QHash<uint32_t, Device>>
+QXmppTask<void> OmemoDb::addSubscription(const Subscription &subscription)
+{
+    return runTask([this, subscription] {
+        auto query = createQuery();
+        execQuery(query,
+                  QStringLiteral(R"(
+                    INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_SUBSCRIPTIONS R"( (account, version, jid, subscriberJid)
+                    VALUES (:account, :version, :jid, :subscriberJid)
+                  )"),
+                  {
+                      {u":account", accountJid()},
+                      {u":version", versionNumber(subscription.version)},
+                      {u":jid", subscription.jid},
+                      {u":subscriberJid", subscription.subscriberJid},
+                  });
+    });
+}
+
+QXmppTask<void> OmemoDb::removeSubscription(const Subscription &subscription)
+{
+    return runTask([this, subscription] {
+        auto query = createQuery();
+        execQuery(query,
+                  QStringLiteral(R"(
+                    DELETE FROM )" DB_TABLE_OMEMO_SUBSCRIPTIONS R"(
+                    WHERE account = :account AND version = :version AND jid = :jid AND subscriberJid = :subscriberJid
+                  )"),
+                  {
+                      {u":account", accountJid()},
+                      {u":version", versionNumber(subscription.version)},
+                      {u":jid", subscription.jid},
+                      {u":subscriberJid", subscription.subscriberJid},
+                  });
+    });
+}
+
+QXmppTask<void> OmemoDb::resetAll()
+{
+    return runTask([this] {
+        auto query = createQuery();
+        for (auto table : OMEMO_TABLES) {
+            execQuery(query, QStringLiteral("DELETE FROM %1 WHERE account = :account").arg(table), {{u":account", accountJid()}});
+        }
+    });
+}
+
+std::optional<OmemoDb::OwnDevice> OmemoDb::_ownDevice()
+{
+    auto query = createQuery();
+    execQuery(query,
+              QStringLiteral("SELECT id, privateKey, publicKey, latestSignedPreKeyId FROM " DB_TABLE_OMEMO_OWN_DEVICES " WHERE account = :account"),
+              {{u":account", accountJid()}});
+
+    if (!query.next()) {
+        return std::nullopt;
+    }
+
+    OwnDevice device{
+        .id = query.value(0).toUInt(),
+        .privateIdentityKey = query.value(1).toByteArray(),
+        .publicIdentityKey = query.value(2).toByteArray(),
+        .latestSignedPreKeyId = query.value(3).toUInt(),
+    };
+
+    execQuery(query,
+              QStringLiteral("SELECT version, id FROM " DB_TABLE_OMEMO_LATEST_PRE_KEY_IDS " WHERE account = :account ORDER BY version"),
+              {{u":account", accountJid()}});
+
+    while (query.next()) {
+        device.latestPreKeyIds.append({parseVersion(query.value(0)), query.value(1).toUInt()});
+    }
+
+    return device;
+}
+
+QList<OmemoDb::SignedPreKey> OmemoDb::_signedPreKeys()
+{
+    auto query = createQuery();
+    execQuery(query,
+              QStringLiteral("SELECT id, data, creationTimestamp FROM " DB_TABLE_OMEMO_SIGNED_PRE_KEY_PAIRS " WHERE account = :account ORDER BY id"),
+              {{u":account", accountJid()}});
+
+    QList<SignedPreKey> keys;
+    while (query.next()) {
+        keys.append({query.value(0).toUInt(), query.value(1).toByteArray(), parseDateTime(query, 2)});
+    }
+    return keys;
+}
+
+QList<OmemoDb::PreKey> OmemoDb::_preKeys()
+{
+    auto query = createQuery();
+    execQuery(query,
+              QStringLiteral("SELECT version, id, data FROM " DB_TABLE_OMEMO_PRE_KEY_PAIRS " WHERE account = :account ORDER BY version, id"),
+              {{u":account", accountJid()}});
+
+    QList<PreKey> keys;
+    while (query.next()) {
+        keys.append({parseVersion(query.value(0)), query.value(1).toUInt(), query.value(2).toByteArray()});
+    }
+    return keys;
+}
+
+QList<OmemoDb::Device> OmemoDb::_devices()
 {
     auto query = createQuery();
     execQuery(query,
               QStringLiteral(R"(
-			SELECT userJid, id, label, keyId, session, unrespondedStanzasSent, unrespondedStanzasReceived, removalTimestamp
-			FROM omemoDevices
-			WHERE account = :accountJid
-		)"),
-              {
-                  {u":accountJid", accountJid()},
-              });
+                SELECT version, userJid, id, label, labelSignature, keyId, unrespondedStanzasSent, unrespondedStanzasReceived, removalTimestamp,
+                    session
+                FROM )" DB_TABLE_OMEMO_DEVICES R"(
+                WHERE account = :account
+                ORDER BY version, userJid, id
+              )"),
+              {{u":account", accountJid()}});
 
-    enum {
-        UserJid,
-        Id,
-        Label,
-        KeyId,
-        Session,
-        UnrespondedSent,
-        UnrespondedRecv,
-        RemovalTimestamp,
-    };
-
-    auto parse = [&query] {
-        return Device{
-            .label = query.value(Label).toString(),
-            .keyId = query.value(KeyId).toByteArray(),
-            .session = query.value(Session).toByteArray(),
-            .unrespondedSentStanzasCount = query.value(UnrespondedSent).toInt(),
-            .unrespondedReceivedStanzasCount = query.value(UnrespondedRecv).toInt(),
-            .removalFromDeviceListDate = parseDateTime(query, RemovalTimestamp),
-        };
-    };
-    QHash<QString, QHash<uint32_t, Device>> output;
+    QList<Device> devices;
     while (query.next()) {
-        output[query.value(UserJid).toString()][query.value(Id).toUInt()] = parse();
+        devices.append({
+            .version = parseVersion(query.value(0)),
+            .jid = query.value(1).toString(),
+            .id = query.value(2).toUInt(),
+            .label = query.value(3).toString(),
+            .labelSignature = query.value(4).toByteArray(),
+            .keyId = query.value(5).toByteArray(),
+            .session = query.value(9).toByteArray(),
+            .unrespondedSentStanzasCount = query.value(6).toInt(),
+            .unrespondedReceivedStanzasCount = query.value(7).toInt(),
+            .removalFromDeviceListDate = parseDateTime(query, 8),
+        });
     }
-    return output;
+    return devices;
+}
+
+QList<OmemoDb::Subscription> OmemoDb::_subscriptions()
+{
+    auto query = createQuery();
+    execQuery(query,
+              QStringLiteral("SELECT version, jid, subscriberJid FROM " DB_TABLE_OMEMO_SUBSCRIPTIONS " WHERE account = :account"),
+              {{u":account", accountJid()}});
+
+    QList<Subscription> subscriptions;
+    while (query.next()) {
+        subscriptions.append({parseVersion(query.value(0)), query.value(1).toString(), query.value(2).toString()});
+    }
+    return subscriptions;
 }
 
 QString OmemoDb::accountJid() const
 {
     return m_accountSettings->jid();
 }
+
+#include "moc_OmemoDb.cpp"

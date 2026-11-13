@@ -6,16 +6,15 @@
 #include "AtmController.h"
 
 // QXmpp
-#include <QXmppAtmManager.h>
+#include <QXmppOmemoManager.h>
 #include <QXmppUri.h>
 // Kaidan
-#include "FutureUtils.h"
 #include "Globals.h"
 #include "InputValidator.h"
 
-AtmController::AtmController(QXmppAtmManager *manager, QObject *parent)
+AtmController::AtmController(QXmpp::OmemoManager *omemoManager, QObject *parent)
     : QObject(parent)
-    , m_manager(manager)
+    , m_omemoManager(omemoManager)
 {
 }
 
@@ -23,60 +22,29 @@ AtmController::~AtmController() = default;
 
 AtmController::TrustDecisionWithUriResult AtmController::makeTrustDecisionsWithUri(const QString &uriString, const QString &expectedJid)
 {
-    if (const auto uriParsingResult = QXmppUri::fromString(uriString); std::holds_alternative<QXmppUri>(uriParsingResult)) {
-        const auto uri = std::get<QXmppUri>(uriParsingResult);
-        const auto jid = uri.jid();
-        const auto query = uri.query();
+    const auto uriParsingResult = QXmppUri::fromString(uriString);
+    if (!std::holds_alternative<QXmppUri>(uriParsingResult)) {
+        return TrustDecisionWithUriResult::InvalidUri;
+    }
 
-        if (query.type() != typeid(QXmpp::Uri::TrustMessage) || !InputValidator::isValid(jid, InputValidator::Pattern::Jid)) {
-            return TrustDecisionWithUriResult::InvalidUri;
-        }
+    const auto &uri = std::get<QXmppUri>(uriParsingResult);
+    const auto jid = uri.jid();
 
-        if (expectedJid.isEmpty() || jid == expectedJid) {
-            const auto trustMessageQuery = std::any_cast<QXmpp::Uri::TrustMessage>(query);
+    if (!QXmpp::OmemoManager::isAuthenticationUri(uri) || !InputValidator::isValid(jid, InputValidator::Pattern::Jid)) {
+        return TrustDecisionWithUriResult::InvalidUri;
+    }
 
-            if (trustMessageQuery.encryption != XMLNS_OMEMO_2 || (trustMessageQuery.trustKeyIds.isEmpty() && trustMessageQuery.distrustKeyIds.isEmpty())) {
-                return TrustDecisionWithUriResult::InvalidUri;
-            }
-
-            makeTrustDecisions(uri.jid(), trustMessageQuery.trustKeyIds, trustMessageQuery.distrustKeyIds);
-            return TrustDecisionWithUriResult::MakingTrustDecisions;
-        }
-
+    if (!expectedJid.isEmpty() && jid != expectedJid) {
         return TrustDecisionWithUriResult::JidUnexpected;
     }
 
-    return TrustDecisionWithUriResult::InvalidUri;
+    m_omemoManager->authenticate(uri);
+    return TrustDecisionWithUriResult::MakingTrustDecisions;
 }
 
-void AtmController::makeTrustDecisions(const QString &jid, const QList<QString> &keyIdsForAuthentication, const QList<QString> &keyIdsForDistrusting)
+void AtmController::authenticateKey(const QString &jid, const QString &fingerprint)
 {
-    m_manager->makeTrustDecisions(XMLNS_OMEMO_2, jid, keyIdsFromHex(keyIdsForAuthentication), keyIdsFromHex(keyIdsForDistrusting));
-}
-
-QFuture<QXmpp::TrustLevel> AtmController::trustLevel(const QString &encryption, const QString &keyOwnerJid, const QByteArray &keyId)
-{
-    auto promise = std::make_shared<QPromise<QXmpp::TrustLevel>>();
-    promise->start();
-
-    m_manager->trustLevel(encryption, keyOwnerJid, keyId).then(this, [promise](QXmpp::TrustLevel &&trustLevel) mutable {
-        reportFinishedResult(*promise, std::move(trustLevel));
-    });
-
-    return promise->future();
-}
-
-QList<QByteArray> AtmController::keyIdsFromHex(const QList<QString> &keyIds)
-{
-    QList<QByteArray> byteArrayKeyIds;
-
-    const auto addKeyIdFromHex = [&byteArrayKeyIds](const QString &keyId) {
-        byteArrayKeyIds.append(QByteArray::fromHex(keyId.toUtf8()));
-    };
-
-    std::ranges::for_each(keyIds, addKeyIdFromHex);
-
-    return byteArrayKeyIds;
+    m_omemoManager->authenticate(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()), {QByteArray::fromHex(fingerprint.toLatin1())});
 }
 
 #include "moc_AtmController.cpp"

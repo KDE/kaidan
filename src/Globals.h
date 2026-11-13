@@ -54,9 +54,11 @@ constexpr auto MESSAGE_MAX_CHARS = 1e4;
 #define DB_TABLE_TRUST_KEYS "trustKeys"
 #define DB_TABLE_TRUST_KEYS_UNPROCESSED "trustKeysUnprocessed"
 #define DB_TABLE_OMEMO_DEVICES "omemoDevices"
-#define DB_TABLE_OMEMO_OWN_DEVICES "omemoDevicesOwn"
+#define DB_TABLE_OMEMO_OWN_DEVICES "omemoOwnDevices"
+#define DB_TABLE_OMEMO_LATEST_PRE_KEY_IDS "omemoLatestPreKeyIds"
 #define DB_TABLE_OMEMO_PRE_KEY_PAIRS "omemoPreKeyPairs"
 #define DB_TABLE_OMEMO_SIGNED_PRE_KEY_PAIRS "omemoPreKeyPairsSigned"
+#define DB_TABLE_OMEMO_SUBSCRIPTIONS "omemoSubscriptions"
 #define DB_TABLE_ROSTER_GROUPS "rosterGroups"
 #define DB_QUERY_LIMIT_MESSAGES 20
 #define DB_QUERY_LIMIT_GROUP_CHAT_USERS 80
@@ -136,5 +138,5 @@ constexpr QStringView ENCRYPTION_KEY_ID_CHARACTER_GROUP_SEPARATOR = u" ";
 inline constexpr QStringView XMLNS_SFS = u"urn:xmpp:sfs:0";
 inline constexpr QStringView XMLNS_MESSAGE_REPLIES = u"urn:xmpp:reply:0";
 inline constexpr QStringView XMLNS_MESSAGE_RETRACTION = u"urn:xmpp:message-retract:1";
-const auto XMLNS_OMEMO_2 = QStringLiteral("urn:xmpp:omemo:2");
+inline constexpr QStringView XMLNS_MESSAGE_REACTIONS = u"urn:xmpp:reactions:0";
 const auto XMLNS_BLOCKING_COMMAND_REPORTS = QStringLiteral("urn:xmpp:reporting:1");

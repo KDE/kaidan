@@ -33,15 +33,18 @@ class QXmppMessageReceiptManager;
 class QXmppMixManager;
 class QXmppMovedManager;
 class QXmppMucManagerV2;
-class QXmppOmemoManager;
 class QXmppPepBookmarkManager;
 class QXmppRegistrationManager;
 class QXmppRosterManager;
 class QXmppVCardManager;
 class QXmppVersionManager;
+
+namespace QXmpp
+{
+class OmemoManager;
+}
 // Kaidan
 class AccountSettings;
-class AtmController;
 class EncryptionController;
 class MessageController;
 class PresenceCache;
@@ -147,7 +150,7 @@ public:
         return m_mucManager;
     }
 
-    QXmppOmemoManager *omemoManager() const
+    QXmpp::OmemoManager *omemoManager() const
     {
         return m_omemoManager;
     }
@@ -187,11 +190,7 @@ public:
         return m_encryptedProvider;
     }
 
-    void initialize(AtmController *atmController,
-                    EncryptionController *encryptionController,
-                    MessageController *messageController,
-                    RegistrationController *registrationController,
-                    PresenceCache *presenceCache);
+    void initialize(MessageController *messageController, RegistrationController *registrationController, PresenceCache *presenceCache);
 
     /**
      * Connects to the server and logs in with all needed configuration variables.
@@ -256,8 +255,6 @@ private:
 
     AccountSettings *const m_accountSettings;
 
-    AtmController *m_atmController;
-    EncryptionController *m_encryptionController;
     MessageController *m_messageController;
     RegistrationController *m_registrationController;
     PresenceCache *m_presenceCache;
@@ -280,7 +277,7 @@ private:
     QXmppMixManager *const m_mixManager;
     QXmppMovedManager *const m_movedManager;
     QXmppMucManagerV2 *const m_mucManager;
-    QXmppOmemoManager *const m_omemoManager;
+    QXmpp::OmemoManager *const m_omemoManager;
     QXmppRegistrationManager *const m_registrationManager;
     QXmppHttpUploadManager *const m_uploadManager;
     QXmppVCardManager *const m_vCardManager;
@@ -289,7 +286,6 @@ private:
     std::shared_ptr<QXmppHttpFileSharingProvider> m_httpProvider;
     std::shared_ptr<QXmppEncryptedFileSharingProvider> m_encryptedProvider;
 
-    QFuture<void> m_encryptionInitialization;
     bool m_isReconnecting = false;
     bool m_isDisconnecting = false;
     QXmppConfiguration m_configToBeUsedOnNextConnect;

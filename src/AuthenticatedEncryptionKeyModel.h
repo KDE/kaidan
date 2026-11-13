@@ -19,17 +19,7 @@ public:
     explicit AuthenticatedEncryptionKeyModel(QObject *parent = nullptr);
     ~AuthenticatedEncryptionKeyModel() override;
 
-    [[nodiscard]] int rowCount(const QModelIndex &parent = {}) const override;
-    [[nodiscard]] QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-
 protected:
     void setUp() override;
-
-private:
-    void handleDevicesChanged(const QList<QString> &jids);
-
-    void updateOwnKey();
-    void updateKeys();
-
-    std::optional<Key> m_ownKey;
+    void updateKeys() override;
 };

@@ -115,7 +115,7 @@ GridLayout {
 	}
 
 	AccountQrCode {
-		uriGenerator: AccountTrustMessageUriGenerator {
+		uriGenerator: TrustMessageUriGenerator {
 			encryptionController: root.account.encryptionController
 			jid: root.account.settings.jid
 		}

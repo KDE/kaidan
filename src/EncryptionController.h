@@ -6,23 +6,24 @@
 
 // Qt
 #include <QFuture>
-#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
-#include <QXmppTask.h>
+#include <QXmppOmemoManager.h>
 #include <QXmppTrustLevel.h>
+// Kaidan
+#include "Encryption.h"
 
-class AccountSettings;
 class OmemoController;
-class PresenceCache;
-class QXmppOmemoManager;
 
 constexpr auto TRUST_LEVEL_DISTRUSTED = QXmpp::TrustLevel::AutomaticallyDistrusted | QXmpp::TrustLevel::ManuallyDistrusted;
 constexpr auto TRUST_LEVEL_USABLE = ~TRUST_LEVEL_DISTRUSTED;
-constexpr auto TRUST_LEVEL_AUTHENTICATABLE = ~(QXmpp::TrustLevel::Authenticated | QXmpp::TrustLevel::Undecided);
 
+/**
+ * Provides the devices and keys used for end-to-end encryption via the controllers of the
+ * encryption protocols, currently OmemoController.
+ */
 class EncryptionController : public QObject
 {
     Q_OBJECT
@@ -37,45 +38,26 @@ public:
         bool operator==(const OwnDevice &other) const = default;
     };
 
-    struct Device {
-        QString jid;
-        QString label;
-        QString keyId;
-        QXmpp::TrustLevel trustLevel;
+    EncryptionController(QXmpp::OmemoManager *omemoManager, QObject *parent = nullptr);
 
-        bool operator==(const Device &other) const = default;
-    };
-
-    EncryptionController(AccountSettings *accountSettings, PresenceCache *presenceCache, QXmppOmemoManager *omemoManager, QObject *parent = nullptr);
-
-    QFuture<void> load();
-    QFuture<void> setUp();
-
-    Q_INVOKABLE void initializeAccount();
-    void initializeChat(const QList<QString> &contactJids);
-
-    QFuture<QString> ownKey();
-
-    QFuture<QHash<QString, QHash<QString, QXmpp::TrustLevel>>> keys(const QList<QString> &jids, QXmpp::TrustLevels trustLevels = {});
-    Q_SIGNAL void keysChanged(const QList<QString> &jids);
+    /**
+     * Keeps the devices of jids up to date and builds sessions with them in advance while the
+     * returned watches exist, e.g., while a chat is open.
+     *
+     * The watches provide the devices with their trust levels, whether messages can be encrypted
+     * for them and the URI for authenticating their keys.
+     */
+    QList<QXmpp::Omemo::DeviceWatch> watchDevices(const QList<QString> &jids);
 
     OwnDevice ownDevice();
     Q_SIGNAL void ownDeviceChanged();
 
-    QFuture<QList<EncryptionController::Device>> devices(const QList<QString> &jids);
-    Q_SIGNAL void devicesChanged(const QList<QString> &jids);
-    Q_SIGNAL void allDevicesChanged();
-
-    QFuture<bool> hasUsableDevices(const QList<QString> &jids);
-
     /**
-     * Returns the namespace of the encryption that can be used, or an empty
-     * string if there is no usable device.
+     * Returns whether jids have devices that messages can be encrypted for.
      */
-    QXmppTask<QString> usableEncryption(const QList<QString> &jids);
-    void removeContactDevices(const QString &jid);
+    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids);
 
-    QFuture<void> unsubscribeFromDeviceLists();
+    void removeContactDevices(const QString &jid);
 
     QFuture<void> reset();
     QFuture<void> resetLocally();

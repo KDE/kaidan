@@ -423,8 +423,9 @@ SPDX-License-Identifier: CC0-1.0
       <xmpp:SupportedXep>
         <xmpp:xep rdf:resource='https://xmpp.org/extensions/xep-0384.html'/>
         <xmpp:status>complete</xmpp:status>
-        <xmpp:version>0.8.3</xmpp:version>
+        <xmpp:version>0.9.1</xmpp:version>
         <xmpp:since>0.9</xmpp:since>
+        <xmpp:note>OMEMO 0 (version 0.3.0, eu.siacs.conversations.axolotl) since 0.18</xmpp:note>
       </xmpp:SupportedXep>
     </implements>
     <implements>

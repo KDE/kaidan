@@ -232,7 +232,7 @@ RosterItemDetailsContent {
 		}
 	}
 
-	ContactTrustMessageUriGenerator {
+	TrustMessageUriGenerator {
 		id: trustMessageUriGenerator
 		encryptionController: root.chatController.account.encryptionController
 		jid: root.chatController.jid

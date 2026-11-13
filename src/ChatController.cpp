@@ -17,7 +17,6 @@
 #include "ChatHintModel.h"
 #include "ChatStateCache.h"
 #include "ChatStateController.h"
-#include "EncryptionController.h"
 #include "EncryptionWatcher.h"
 #include "GroupChatController.h"
 #include "GroupChatUserDb.h"
@@ -89,14 +88,8 @@ void ChatController::initialize(Account *newAccount, const QString &newJid)
     m_chatHintModel = new ChatHintModel(newAccount, this, this);
     Q_EMIT chatHintModelChanged();
 
-    m_messageModel = new MessageModel(newAccount->settings(),
-                                      newAccount->connection(),
-                                      newAccount->atmController(),
-                                      this,
-                                      m_encryptionController,
-                                      m_messageController,
-                                      m_notificationController,
-                                      this);
+    m_messageModel =
+        new MessageModel(newAccount->settings(), newAccount->connection(), this, m_encryptionController, m_messageController, m_notificationController, this);
     Q_EMIT messageModelChanged();
 
     initializeChatStateHandling();
@@ -221,17 +214,6 @@ void ChatController::initializeEncryption()
     } else {
         m_chatEncryptionWatcher->setJids({m_jid});
     }
-
-    // The encryption for group chats is initialized by initializeGroupChat().
-    if (m_account->settings()->jid() == m_jid) {
-        executeOnceConnected([this]() {
-            m_encryptionController->initializeAccount();
-        });
-    } else if (!rosterItem().isGroupChat()) {
-        executeOnceConnected([this]() {
-            m_encryptionController->initializeChat({m_jid});
-        });
-    }
 }
 
 bool ChatController::hasUsableEncryptionDevices() const
@@ -301,12 +283,6 @@ void ChatController::updateGroupChatEncryption()
     auto jids = m_groupChatUserJids;
     jids.removeOne(m_account->settings()->jid());
     m_chatEncryptionWatcher->setJids(jids);
-
-    if (!jids.isEmpty()) {
-        executeOnceConnected([this, jids]() {
-            m_encryptionController->initializeChat(jids);
-        });
-    }
 }
 
 void ChatController::setGroupChatUserJids(const QList<QString> &newGroupChatUserJids)
@@ -331,17 +307,6 @@ void ChatController::handleChatStateChanged(const QString &changedJid)
 {
     if (changedJid == m_jid) {
         Q_EMIT chatStateTextChanged();
-    }
-}
-
-void ChatController::executeOnceConnected(std::function<void()> &&function)
-{
-    const auto *connection = m_account->connection();
-
-    if (connection->state() == Enums::ConnectionState::StateConnected) {
-        function();
-    } else {
-        addConnection(connect(connection, &Connection::connected, this, std::move(function), Qt::SingleShotConnection));
     }
 }
 

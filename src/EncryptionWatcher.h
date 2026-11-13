@@ -6,7 +6,10 @@
 
 // Qt
 #include <QObject>
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
+// QXmpp
+#include <QXmppOmemoManager.h>
 
 class EncryptionController;
 
@@ -46,20 +49,19 @@ public:
 
 private:
     void setUp();
-    void handleDevicesChanged(const QList<QString> &changedJids);
-    void update();
     void reset();
 
-    void setHasDistrustedDevices(bool hasDistrustedDevices);
-    void setHasUsableDevices(bool hasUsableDevices);
-    void setHasAuthenticatableDevices(bool hasAuthenticatableDevices);
-    void setHasAuthenticatableDistrustedDevices(bool hasAuthenticatableDistrustedDevices);
+    // devices of all watches, a device using both OMEMO versions once
+    QList<QXmpp::Omemo::Device> devices() const;
 
     EncryptionController *m_encryptionController = nullptr;
     QList<QString> m_jids;
+    // keep the devices of m_jids up to date while this watcher exists
+    QProperty<QList<QXmpp::Omemo::DeviceWatch>> m_deviceWatches;
 
-    bool m_hasDistrustedDevices = false;
-    bool m_hasUsableDevices = false;
-    bool m_hasAuthenticatableDevices = false;
-    bool m_hasAuthenticatableDistrustedDevices = false;
+    // bound to the properties of the watches
+    Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasDistrustedDevices, &EncryptionWatcher::hasDistrustedDevicesChanged)
+    Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasUsableDevices, &EncryptionWatcher::hasUsableDevicesChanged)
+    Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasAuthenticatableDevices, &EncryptionWatcher::hasAuthenticatableDevicesChanged)
+    Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasAuthenticatableDistrustedDevices, &EncryptionWatcher::hasAuthenticatableDistrustedDevicesChanged)
 };

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2022 Linus Jahn <lnj@kaidan.im>
-// SPDX-FileCopyrightText: 2023 Jonah Brüchert <jbb@kaidan.im>
+// SPDX-FileCopyrightText: 2022 Melvin Keskin <melvo@olomono.de>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -12,29 +12,31 @@
 
 class AccountSettings;
 
-class OmemoDb : public DatabaseComponent, public QXmppOmemoStorage
+class OmemoDb : public DatabaseComponent, public QXmpp::OmemoStorage
 {
+    Q_OBJECT
+
 public:
-    using SignedPreKeyPairs = QHash<uint32_t, SignedPreKeyPair>;
-    using PreKeyPairs = QHash<uint32_t, QByteArray>;
-    using Devices = QHash<QString, QHash<uint32_t, Device>>;
+    explicit OmemoDb(AccountSettings *accountSettings);
 
-    explicit OmemoDb(AccountSettings *accountSettings, QObject *parent = nullptr);
+    QXmppTask<Data> allData() override;
 
-    auto allData() -> QXmppTask<OmemoData> override;
-    auto resetAll() -> QXmppTask<void> override;
+    QXmppTask<void> setOwnDevice(const std::optional<OwnDevice> &device) override;
 
-    auto setOwnDevice(const std::optional<OwnDevice> &device) -> QXmppTask<void> override;
+    QXmppTask<void> addSignedPreKey(const SignedPreKey &key) override;
+    QXmppTask<void> removeSignedPreKey(uint32_t id) override;
 
-    auto addSignedPreKeyPair(uint32_t keyId, const SignedPreKeyPair &keyPair) -> QXmppTask<void> override;
-    auto removeSignedPreKeyPair(uint32_t keyId) -> QXmppTask<void> override;
+    QXmppTask<void> addPreKeys(const QList<PreKey> &keys) override;
+    QXmppTask<void> removePreKey(QXmpp::Omemo::Version version, uint32_t id) override;
 
-    auto addPreKeyPairs(const QHash<uint32_t, QByteArray> &keyPairs) -> QXmppTask<void> override;
-    auto removePreKeyPair(uint32_t keyId) -> QXmppTask<void> override;
+    QXmppTask<void> addDevice(const Device &device) override;
+    QXmppTask<void> removeDevice(QXmpp::Omemo::Version version, const QString &jid, uint32_t id) override;
+    QXmppTask<void> removeDevices(const QString &jid) override;
 
-    auto addDevice(const QString &jid, uint32_t deviceId, const Device &device) -> QXmppTask<void> override;
-    auto removeDevice(const QString &jid, uint32_t deviceId) -> QXmppTask<void> override;
-    auto removeDevices(const QString &jid) -> QXmppTask<void> override;
+    QXmppTask<void> addSubscription(const Subscription &subscription) override;
+    QXmppTask<void> removeSubscription(const Subscription &subscription) override;
+
+    QXmppTask<void> resetAll() override;
 
 private:
     template<typename Functor>
@@ -43,12 +45,13 @@ private:
         return runAsyncTask(this, dbWorker(), function);
     }
 
-    auto _ownDevice() -> std::optional<OwnDevice>;
-    auto _signedPreKeyPairs() -> SignedPreKeyPairs;
-    auto _preKeyPairs() -> PreKeyPairs;
-    auto _devices() -> Devices;
+    std::optional<OwnDevice> _ownDevice();
+    QList<SignedPreKey> _signedPreKeys();
+    QList<PreKey> _preKeys();
+    QList<Device> _devices();
+    QList<Subscription> _subscriptions();
 
-    inline QString accountJid() const;
+    QString accountJid() const;
 
     AccountSettings *const m_accountSettings;
 };

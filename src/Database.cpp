@@ -481,27 +481,36 @@ void Database::createNewDatabase()
                                            SQL_ATTRIBUTE(trust, SQL_BOOL_NOT_NULL) "PRIMARY KEY(account, encryption, keyId, ownerJid)"));
 
     // OMEMO data
+    //
+    // "version" is the OMEMO version, i.e., 0 for OMEMO 0 and 2 for OMEMO 2.
     execQuery(query,
               SQL_CREATE_TABLE(DB_TABLE_OMEMO_OWN_DEVICES,
-                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(label, SQL_TEXT)
-                                   SQL_ATTRIBUTE(privateKey, SQL_BLOB) SQL_ATTRIBUTE(publicKey, SQL_BLOB)
-                                       SQL_ATTRIBUTE(latestSignedPreKeyId, SQL_INTEGER_NOT_NULL)
-                                           SQL_ATTRIBUTE(latestPreKeyId, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(account)"));
+                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(privateKey, SQL_BLOB)
+                                   SQL_ATTRIBUTE(publicKey, SQL_BLOB) SQL_ATTRIBUTE(latestSignedPreKeyId, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(account)"));
     execQuery(query,
-              SQL_CREATE_TABLE(DB_TABLE_OMEMO_DEVICES,
-                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(userJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL)
-                                   SQL_ATTRIBUTE(label, SQL_TEXT) SQL_ATTRIBUTE(keyId, SQL_BLOB) SQL_ATTRIBUTE(session, SQL_BLOB)
-                                       SQL_ATTRIBUTE(unrespondedStanzasSent, SQL_INTEGER " DEFAULT 0")
-                                           SQL_ATTRIBUTE(unrespondedStanzasReceived, SQL_INTEGER " DEFAULT 0")
-                                               SQL_ATTRIBUTE(removalTimestamp, SQL_INTEGER) "PRIMARY KEY(account, userJid, id)"));
-    execQuery(query,
-              SQL_CREATE_TABLE(DB_TABLE_OMEMO_PRE_KEY_PAIRS,
-                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_BLOB_NOT_NULL)
-                                   SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL) "PRIMARY KEY(account, id)"));
+              SQL_CREATE_TABLE(DB_TABLE_OMEMO_LATEST_PRE_KEY_IDS,
+                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)
+                                   SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(account, version)"));
     execQuery(query,
               SQL_CREATE_TABLE(DB_TABLE_OMEMO_SIGNED_PRE_KEY_PAIRS,
-                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_BLOB_NOT_NULL) SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL)
+                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL)
                                    SQL_ATTRIBUTE(creationTimestamp, SQL_INTEGER) "PRIMARY KEY(account, id)"));
+    execQuery(query,
+              SQL_CREATE_TABLE(DB_TABLE_OMEMO_PRE_KEY_PAIRS,
+                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL)
+                                   SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL) "PRIMARY KEY(account, version, id)"));
+    execQuery(query,
+              SQL_CREATE_TABLE(DB_TABLE_OMEMO_DEVICES,
+                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(userJid, SQL_TEXT_NOT_NULL)
+                                   SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(label, SQL_TEXT) SQL_ATTRIBUTE(labelSignature, SQL_BLOB)
+                                       SQL_ATTRIBUTE(keyId, SQL_BLOB) SQL_ATTRIBUTE(session, SQL_BLOB)
+                                           SQL_ATTRIBUTE(unrespondedStanzasSent, SQL_INTEGER " DEFAULT 0")
+                                               SQL_ATTRIBUTE(unrespondedStanzasReceived, SQL_INTEGER " DEFAULT 0")
+                                                   SQL_ATTRIBUTE(removalTimestamp, SQL_INTEGER) "PRIMARY KEY(account, version, userJid, id)"));
+    execQuery(query,
+              SQL_CREATE_TABLE(DB_TABLE_OMEMO_SUBSCRIPTIONS,
+                               SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL)
+                                   SQL_ATTRIBUTE(subscriberJid, SQL_TEXT_NOT_NULL) "PRIMARY KEY(account, version, jid, subscriberJid)"));
 
     // blocked
     execQuery(
@@ -1853,6 +1862,93 @@ std::span<const Database::Migration> Database::migrations()
         {62,
          [](QSqlQuery &query) {
              execQuery(query, QStringLiteral("ALTER TABLE messages ADD retractionState " SQL_INTEGER_NOT_NULL " DEFAULT 0"));
+         }},
+        {63,
+         [](QSqlQuery &query) {
+             // Store the OMEMO data of QXmpp::OmemoManager, which supports multiple OMEMO versions.
+             // "version" is the OMEMO version, i.e., 0 for OMEMO 0 and 2 for OMEMO 2. The existing
+             // data is kept for OMEMO 2, so the own device, its sessions and the trust in it stay
+             // the same.
+
+             // Move the ID of the latest pre key into a table storing it per OMEMO version.
+             execQuery(query,
+                       SQL_CREATE_TABLE("omemoLatestPreKeyIds",
+                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)
+                                            SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(account, version)"));
+             execQuery(query, QStringLiteral(R"(
+			INSERT INTO omemoLatestPreKeyIds
+			SELECT account, 2, latestPreKeyId
+			FROM omemoDevicesOwn
+		)"));
+
+             // Remove the columns "label" (QXmpp does not store the label of the own device
+             // anymore) and "latestPreKeyId" from the own device and rename its table to
+             // "omemoOwnDevices".
+             execQuery(query,
+                       SQL_CREATE_TABLE("omemoOwnDevices_tmp",
+                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(privateKey, SQL_BLOB)
+                                            SQL_ATTRIBUTE(publicKey, SQL_BLOB)
+                                                SQL_ATTRIBUTE(latestSignedPreKeyId, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(account)"));
+             execQuery(query, QStringLiteral(R"(
+			INSERT INTO omemoOwnDevices_tmp
+			SELECT account, id, privateKey, publicKey, latestSignedPreKeyId
+			FROM omemoDevicesOwn
+		)"));
+             execQuery(query, QStringLiteral("DROP TABLE omemoDevicesOwn"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoOwnDevices_tmp RENAME TO omemoOwnDevices"));
+
+             // Add the column "version" to the pre keys and store their IDs as integers.
+             execQuery(query,
+                       SQL_CREATE_TABLE("omemoPreKeyPairs_tmp",
+                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)
+                                            SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL)
+                                                SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL) "PRIMARY KEY(account, version, id)"));
+             execQuery(query, QStringLiteral(R"(
+			INSERT INTO omemoPreKeyPairs_tmp
+			SELECT account, 2, CAST(id AS INTEGER), data
+			FROM omemoPreKeyPairs
+		)"));
+             execQuery(query, QStringLiteral("DROP TABLE omemoPreKeyPairs"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoPreKeyPairs_tmp RENAME TO omemoPreKeyPairs"));
+
+             // Store the IDs of the signed pre keys as integers. They are shared by all OMEMO versions.
+             execQuery(query,
+                       SQL_CREATE_TABLE("omemoPreKeyPairsSigned_tmp",
+                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL)
+                                            SQL_ATTRIBUTE(creationTimestamp, SQL_INTEGER) "PRIMARY KEY(account, id)"));
+             execQuery(query, QStringLiteral(R"(
+			INSERT INTO omemoPreKeyPairsSigned_tmp
+			SELECT account, CAST(id AS INTEGER), data, creationTimestamp
+			FROM omemoPreKeyPairsSigned
+		)"));
+             execQuery(query, QStringLiteral("DROP TABLE omemoPreKeyPairsSigned"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoPreKeyPairsSigned_tmp RENAME TO omemoPreKeyPairsSigned"));
+
+             // Add the columns "version" and "labelSignature" to the devices.
+             execQuery(query,
+                       SQL_CREATE_TABLE("omemoDevices_tmp",
+                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)
+                                            SQL_ATTRIBUTE(userJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(label, SQL_TEXT)
+                                                SQL_ATTRIBUTE(labelSignature, SQL_BLOB) SQL_ATTRIBUTE(keyId, SQL_BLOB) SQL_ATTRIBUTE(session, SQL_BLOB)
+                                                    SQL_ATTRIBUTE(unrespondedStanzasSent, SQL_INTEGER " DEFAULT 0")
+                                                        SQL_ATTRIBUTE(unrespondedStanzasReceived, SQL_INTEGER " DEFAULT 0")
+                                                            SQL_ATTRIBUTE(removalTimestamp, SQL_INTEGER) "PRIMARY KEY(account, version, userJid, id)"));
+             execQuery(query, QStringLiteral(R"(
+			INSERT INTO omemoDevices_tmp
+			SELECT account, 2, userJid, id, label, NULL, keyId, session, unrespondedStanzasSent, unrespondedStanzasReceived,
+			removalTimestamp
+			FROM omemoDevices
+		)"));
+             execQuery(query, QStringLiteral("DROP TABLE omemoDevices"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoDevices_tmp RENAME TO omemoDevices"));
+
+             // Add a table for the subscriptions to device lists of JIDs without presence
+             // subscription, see QXmpp::OmemoStorage::Subscription.
+             execQuery(query,
+                       SQL_CREATE_TABLE("omemoSubscriptions",
+                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)
+                                            SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL)
+                                                SQL_ATTRIBUTE(subscriberJid, SQL_TEXT_NOT_NULL) "PRIMARY KEY(account, version, jid, subscriberJid)"));
          }},
     };
 

@@ -6,13 +6,13 @@
 #pragma once
 
 // Qt
-#include <QFuture>
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
-// QXmpp
-#include <QXmppTrustLevel.h>
 
-class QXmppAtmManager;
+namespace QXmpp
+{
+class OmemoManager;
+}
 
 class AtmController : public QObject
 {
@@ -31,7 +31,7 @@ public:
     };
     Q_ENUM(TrustDecisionWithUriResult)
 
-    explicit AtmController(QXmppAtmManager *manager, QObject *parent = nullptr);
+    explicit AtmController(QXmpp::OmemoManager *omemoManager, QObject *parent = nullptr);
     ~AtmController();
 
     /**
@@ -44,7 +44,7 @@ public:
 
     /**
      * Authenticates or distrusts end-to-end encryption keys with a given XMPP URI
-     * (e.g., from a scanned QR code).
+     * (e.g., from a scanned QR code), see QXmpp::OmemoManager::authenticate().
      *
      * Only if the URI's JID matches the expectedJid or no expectedJid is
      * passed, the trust decision is made.
@@ -55,12 +55,12 @@ public:
      */
     Q_INVOKABLE TrustDecisionWithUriResult makeTrustDecisionsWithUri(const QString &uriString, const QString &expectedJid = {});
 
-    Q_INVOKABLE void makeTrustDecisions(const QString &jid, const QList<QString> &keyIdsForAuthentication, const QList<QString> &keyIdsForDistrusting);
-
-    QFuture<QXmpp::TrustLevel> trustLevel(const QString &encryption, const QString &keyOwnerJid, const QByteArray &keyId);
+    /**
+     * Authenticates the key of jid with a fingerprint entered by the user (hex), see
+     * QXmpp::OmemoManager::authenticate().
+     */
+    Q_INVOKABLE void authenticateKey(const QString &jid, const QString &fingerprint);
 
 private:
-    static QList<QByteArray> keyIdsFromHex(const QList<QString> &keyIds);
-
-    QXmppAtmManager *const m_manager;
+    QXmpp::OmemoManager *const m_omemoManager;
 };

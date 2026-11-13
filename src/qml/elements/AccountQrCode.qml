@@ -5,7 +5,7 @@
 import im.kaidan.kaidan
 
 RoundedImage {
-	property AccountTrustMessageUriGenerator uriGenerator
+	property TrustMessageUriGenerator uriGenerator
 
 	source: ImageProvider.generatedQrCodeImageUrl(uriGenerator.uri)
 }
