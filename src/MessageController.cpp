@@ -101,7 +101,7 @@ MessageController::MessageController(AccountSettings *accountSettings,
     });
 }
 
-QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message)
+QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message, const QXmppSendStanzaParams &params)
 {
     // Ensure that a message containing files but without a body is stored/archived via MAM by the
     // server.
@@ -112,27 +112,23 @@ QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message)
     auto promise = std::make_shared<QPromise<QXmpp::SendResult>>();
     promise->start();
 
-    m_client->send(std::move(message)).then(this, [promise](QXmpp::SendResult &&result) mutable {
+    m_client->send(std::move(message), params).then(this, [promise](QXmpp::SendResult &&result) mutable {
         reportFinishedResult(*promise, result);
     });
 
     return promise->future();
 }
 
-// cppcheck-suppress passedByValue ; the message is a sink, it is copied into the continuation below
-void MessageController::sendMessageWithUndecidedEncryption(Message message)
+void MessageController::sendMessageWithChatEncryption(Message message)
 {
-    const auto accountJid = message.accountJid;
-    const auto chatJid = message.chatJid;
-    const auto rosterItem = RosterModel::instance()->item(accountJid, chatJid);
+    const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid);
+    const auto isEncryptionEnabled = rosterItem && rosterItem->effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption;
 
-    usableEncryption(*rosterItem).then(this, [this, message](QString &&encryption) mutable {
-        // The OMEMO version used for each device is only known after sending.
-        message.encryption = encryption.isEmpty() ? Encryption::NoEncryption : Encryption::Omemo2;
+    // The OMEMO version used for each device is only known after sending.
+    message.encryption = isEncryptionEnabled ? Encryption::Omemo2 : Encryption::NoEncryption;
 
-        MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
-        sendPendingMessage(std::move(message));
-    });
+    MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
+    sendPendingMessage(std::move(message));
 }
 
 void MessageController::sendPendingData()
@@ -230,20 +226,37 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
 {
     message.receiptRequested = !message.isGroupChatMessage();
 
-    send(message.toQXmpp())
+    auto xmppMessage = message.toQXmpp();
+
+    // The message is sent unencrypted although the encryption is enabled for its chat if it has
+    // been composed while the encryption was disabled.
+    QXmppSendStanzaParams params;
+    if (message.encryption == Encryption::NoEncryption) {
+        params.setForcedEncryption(QString());
+    }
+
+    send(std::move(xmppMessage), params)
         .then(this,
               [this,
                accountJid = m_accountSettings->jid(),
                chatJid = message.chatJid,
                messageId = message.id,
-               fileFallbackMessages = message.fileFallbackMessages()](QXmpp::SendResult result) mutable {
+               fileFallbackMessages = message.fileFallbackMessages(),
+               params](QXmpp::SendResult result) mutable {
                   if (const auto error = std::get_if<QXmppError>(&result)) {
                       qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
-                      Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be sent"));
 
-                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
+                      // The message is not sent unencrypted without asking the user, since the
+                      // server could hide the devices.
+                      const auto errorText = error->value<QXmpp::SendError>() == QXmpp::SendError::NoEncryptionRecipients
+                          ? tr("Message could not be encrypted because there are no trusted devices.")
+                          : tr("Message could not be sent.");
+
+                      Q_EMIT MainController::instance()->passiveNotificationRequested(errorText);
+
+                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [errorText](Message &msg) {
                           msg.deliveryState = Enums::DeliveryState::Error;
-                          msg.errorText = tr("Message could not be sent.");
+                          msg.errorText = errorText;
                       });
                   } else {
                       MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
@@ -255,7 +268,7 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
                           // TODO: Track sending of fallback messages individually
                           // Needed for the case when the success differs between the main message
                           // and the fallback messages.
-                          send(std::move(fileFallbackMessage));
+                          send(std::move(fileFallbackMessage), params);
                       }
                   }
               });
@@ -1147,29 +1160,7 @@ void MessageController::handleMessageRetractionError(const Message &message, con
     Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be removed: %1", "%1 is an error message").arg(errorText));
 }
 
-QXmppTask<QString> MessageController::usableEncryption(RosterItem rosterItem)
-{
-    const auto rule = rosterItem.effectiveEncryptionRule();
-
-    if (rule == RosterItem::EncryptionRule::NoEncryption) {
-        co_return QString();
-    }
-
-    const auto accountJid = m_accountSettings->jid();
-    QList<QString> jids;
-
-    if (rosterItem.isGroupChat()) {
-        jids = co_await toXmppTask(GroupChatUserDb::instance()->userJids(accountJid, rosterItem.jid), this);
-        jids.removeOne(accountJid);
-    } else {
-        jids = {rosterItem.jid};
-    }
-
-    const auto hasUsableDevices = co_await m_encryptionController->hasUsableDevices(jids, rule).withContext(this);
-    co_return hasUsableDevices ? EncryptionController::encryption(rule) : QString();
-}
-
-QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionSelection &selection)
+void MessageController::selectEncryption(QXmpp::Messages::EncryptionSelection &selection)
 {
     const auto accountJid = m_accountSettings->jid();
     const QString jid = selection.to().bare();
@@ -1183,7 +1174,7 @@ QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionS
         rosterItem->jid = jid;
     }
 
-    selection.setEncryption(co_await usableEncryption(*rosterItem).withContext(this));
+    selection.setEncryption(EncryptionController::encryption(rosterItem->effectiveEncryptionRule()));
 }
 
 QXmpp::HookResult MessageController::handleReceivedMessage(QXmpp::Messages::Context &context)

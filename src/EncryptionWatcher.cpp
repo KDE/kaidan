@@ -11,16 +11,31 @@ EncryptionWatcher::EncryptionWatcher(QObject *parent)
     : QObject(parent)
 {
     using QXmpp::Omemo::Device;
+    using QXmpp::Omemo::DeviceWatch;
+    using QXmpp::Omemo::Version;
 
-    m_hasUsableDevices.setBinding([this] {
-        return std::ranges::any_of(devices(), [](const Device &device) {
-            return !device.isDistrusted();
+    // QXmpp decides which devices are used for encryption.
+    const auto isUsable = [this](Version version) {
+        return std::ranges::any_of(m_deviceWatches.value(), [version](const DeviceWatch &watch) {
+            return watch.usableVersions().value().contains(version);
+        });
+    };
+
+    m_isLoading.setBinding([this] {
+        return std::ranges::any_of(m_deviceWatches.value(), [](const DeviceWatch &watch) {
+            return watch.state().value() == DeviceWatch::State::Loading;
         });
     });
-    m_hasUsableOmemo2Devices.setBinding([this] {
-        return std::ranges::any_of(devices(), [](const Device &device) {
-            return device.version == QXmpp::Omemo::Version::Omemo2 && !device.isDistrusted();
+    m_hasDevices.setBinding([this] {
+        return std::ranges::any_of(m_deviceWatches.value(), [](const DeviceWatch &watch) {
+            return !watch.supportedVersions().value().isEmpty();
         });
+    });
+    m_hasUsableDevices.setBinding([isUsable] {
+        return isUsable(Version::Omemo2) || isUsable(Version::Omemo0);
+    });
+    m_hasUsableOmemo2Devices.setBinding([isUsable] {
+        return isUsable(Version::Omemo2);
     });
     m_hasDistrustedDevices.setBinding([this] {
         return std::ranges::any_of(devices(), &Device::isDistrusted);
@@ -68,6 +83,16 @@ void EncryptionWatcher::setJids(const QList<QString> &newJids)
             setUp();
         }
     }
+}
+
+bool EncryptionWatcher::isLoading() const
+{
+    return m_isLoading;
+}
+
+bool EncryptionWatcher::hasDevices() const
+{
+    return m_hasDevices;
 }
 
 bool EncryptionWatcher::hasDistrustedDevices() const

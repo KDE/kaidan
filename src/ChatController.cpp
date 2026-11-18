@@ -36,10 +36,16 @@ ChatController::ChatController(QObject *parent)
 
     connect(&m_rosterItemWatcher, &RosterItemWatcher::itemChanged, this, &ChatController::encryptionRuleChanged);
 
+    connect(this, &ChatController::isEncryptionEnabledChanged, this, &ChatController::isEncryptionUsableChanged);
+    connect(m_chatEncryptionWatcher, &EncryptionWatcher::jidsChanged, this, &ChatController::isEncryptionUsableChanged);
+
     for (auto *watcher : {m_accountEncryptionWatcher, m_chatEncryptionWatcher}) {
-        connect(watcher, &EncryptionWatcher::hasUsableDevicesChanged, this, &ChatController::isEncryptionEnabledChanged);
-        connect(watcher, &EncryptionWatcher::hasUsableOmemo2DevicesChanged, this, &ChatController::isEncryptionEnabledChanged);
+        connect(watcher, &EncryptionWatcher::isLoadingChanged, this, &ChatController::isEncryptionUsableChanged);
+        connect(watcher, &EncryptionWatcher::hasDevicesChanged, this, &ChatController::isEncryptionUsableChanged);
+        connect(watcher, &EncryptionWatcher::hasUsableDevicesChanged, this, &ChatController::isEncryptionUsableChanged);
+        connect(watcher, &EncryptionWatcher::hasUsableOmemo2DevicesChanged, this, &ChatController::isEncryptionUsableChanged);
     }
+    connect(this, &ChatController::groupChatUserJidsChanged, this, &ChatController::isEncryptionUsableChanged);
 
     connect(GroupChatUserDb::instance(), &GroupChatUserDb::userJidsChanged, this, &ChatController::handleGroupChatUserJidsChanged);
 }
@@ -148,7 +154,53 @@ Encryption::Enum ChatController::activeEncryption() const
 
 bool ChatController::isEncryptionEnabled() const
 {
-    return m_account && rosterItem().effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption && hasUsableEncryptionDevices();
+    return m_account && rosterItem().effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption;
+}
+
+bool ChatController::isEncryptionUsable() const
+{
+    // Without an account, nothing can be encrypted.
+    return m_account && encryptionIssue() == EncryptionIssue::None;
+}
+
+ChatController::EncryptionIssue ChatController::encryptionIssue() const
+{
+    if (!m_account) {
+        return EncryptionIssue::None;
+    }
+
+    const auto isGroupChat = rosterItem().isGroupChat();
+
+    // The users of a group chat are not loaded yet.
+    if (isGroupChat && m_groupChatUserJids.isEmpty()) {
+        return EncryptionIssue::None;
+    }
+
+    // Messages to oneself or to group chats without other users are only encrypted for the other
+    // own devices.
+    const auto isNotesOrEmptyGroupChat = isGroupChat ? m_chatEncryptionWatcher->jids().isEmpty() : m_account->settings()->jid() == m_jid;
+    const auto *watcher = isNotesOrEmptyGroupChat ? m_accountEncryptionWatcher : m_chatEncryptionWatcher;
+
+    if (watcher->isLoading()) {
+        return EncryptionIssue::None;
+    }
+
+    // Devices supporting only OMEMO 0 are only encrypted for if the rule includes it.
+    const auto isOmemo2Only = rosterItem().effectiveEncryptionRule() == RosterItem::EncryptionRule::Omemo2;
+
+    if (isOmemo2Only ? watcher->hasUsableOmemo2Devices() : watcher->hasUsableDevices()) {
+        return EncryptionIssue::None;
+    }
+
+    if (isOmemo2Only && watcher->hasUsableDevices()) {
+        return EncryptionIssue::OnlyOmemo0;
+    }
+
+    if (!watcher->hasDevices()) {
+        return isNotesOrEmptyGroupChat ? EncryptionIssue::NoOtherOwnDevices : EncryptionIssue::NoDevices;
+    }
+
+    return EncryptionIssue::NoTrustedDevices;
 }
 
 RosterItem::EncryptionRule ChatController::encryptionRule() const
@@ -220,22 +272,6 @@ void ChatController::initializeEncryption()
     } else {
         m_chatEncryptionWatcher->setJids({m_jid});
     }
-}
-
-bool ChatController::hasUsableEncryptionDevices() const
-{
-    if (!m_account) {
-        return false;
-    }
-
-    const auto *watcher = !rosterItem().isGroupChat() && m_account->settings()->jid() == m_jid ? m_accountEncryptionWatcher : m_chatEncryptionWatcher;
-
-    // Devices supporting only OMEMO 0 are only encrypted for if the rule includes it.
-    if (rosterItem().effectiveEncryptionRule() == RosterItem::EncryptionRule::Omemo2AndOmemo0) {
-        return watcher->hasUsableDevices();
-    }
-
-    return watcher->hasUsableOmemo2Devices();
 }
 
 void ChatController::initializeGroupChat()

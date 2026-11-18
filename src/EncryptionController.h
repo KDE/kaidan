@@ -18,9 +18,6 @@
 
 class OmemoController;
 
-constexpr auto TRUST_LEVEL_DISTRUSTED = QXmpp::TrustLevel::AutomaticallyDistrusted | QXmpp::TrustLevel::ManuallyDistrusted;
-constexpr auto TRUST_LEVEL_USABLE = ~TRUST_LEVEL_DISTRUSTED;
-
 /**
  * Selects the end-to-end encryption of messages by the encryption rules and provides the devices
  * and keys via the controllers of the encryption protocols, currently OmemoController.
@@ -61,12 +58,6 @@ public:
 
     OwnDevice ownDevice();
     Q_SIGNAL void ownDeviceChanged();
-
-    /**
-     * Returns whether jids have devices that messages can be encrypted for by rule, which must not
-     * be RosterItem::EncryptionRule::Account.
-     */
-    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids, RosterItem::EncryptionRule rule);
 
     void removeContactDevices(const QString &jid);
 

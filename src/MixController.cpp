@@ -224,7 +224,7 @@ void MixController::inviteContactToChannel(const QString &channelJid, const QStr
     message.groupChatInvitation = groupChatInvitation;
 
     auto sendInvitation = [this, message]() {
-        m_messageController->sendMessageWithUndecidedEncryption(std::move(message));
+        m_messageController->sendMessageWithChatEncryption(std::move(message));
     };
 
     if (channelPublic) {

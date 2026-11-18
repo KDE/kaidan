@@ -82,7 +82,19 @@ Kirigami.Dialog {
 		}
 
 		ChatMessageContextMenuButton {
-			text: root.removalFailed ? qsTr("Retry removal") : qsTr("Resend")
+			text: {
+				if (root.removalFailed) {
+					return qsTr("Retry removal")
+				}
+
+				// A message that could not be encrypted is only sent unencrypted after the user has
+				// disabled the encryption for the chat.
+				if (root.message.encryption !== Encryption.NoEncryption && !root.message.chatController.isEncryptionEnabled) {
+					return qsTr("Resend unencrypted")
+				}
+
+				return qsTr("Resend")
+			}
 			icon.source: "view-refresh-symbolic"
 			contextMenu: root
 			shown: root.removalRetryable || (!root.removalPending && !root.removalFailed && root.message.deliveryState === Enums.Error)

@@ -444,7 +444,7 @@ void NotificationController::reply(const QString &chatJid, const QString &messag
     message.deliveryState = DeliveryState::Pending;
     message.receiptRequested = true;
 
-    m_messageController->sendMessageWithUndecidedEncryption(std::move(message));
+    m_messageController->sendMessageWithChatEncryption(std::move(message));
 }
 
 void NotificationController::markAsRead(const RosterItem &rosterItem, const QString &messageId)

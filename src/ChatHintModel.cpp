@@ -32,6 +32,8 @@ ChatHintModel::ChatHintModel(Account *account, ChatController *chatController, Q
 
     connect(m_rosterController, &RosterController::presenceSubscriptionRequestReceived, this, &ChatHintModel::handlePresenceSubscriptionRequestReceived);
     connect(m_chatController, &ChatController::groupChatUserJidsChanged, this, &ChatHintModel::handleNoGroupChatUsers);
+    connect(m_chatController, &ChatController::isEncryptionEnabledChanged, this, &ChatHintModel::handleEncryptionUsable);
+    connect(m_chatController, &ChatController::isEncryptionUsableChanged, this, &ChatHintModel::handleEncryptionUsable);
 
     if (m_groupChatController) {
         connect(m_groupChatController, &GroupChatController::groupChatDeleted, this, &ChatHintModel::handleGroupChatDeleted);
@@ -42,6 +44,7 @@ ChatHintModel::ChatHintModel(Account *account, ChatController *chatController, Q
         handleConnectionStateChanged();
         handleConnectionErrorChanged();
         handleUnrespondedPresenceSubscriptionRequests();
+        handleEncryptionUsable();
         handleNoGroupChatUsers();
         checkGroupChatDeleted();
     });
@@ -128,6 +131,16 @@ void ChatHintModel::handleButtonClicked(int i, ChatHintButton::Type type)
         Q_EMIT m_groupChatController->leaveGroupChat(m_chatController->jid());
         removeChatHint(i);
         return;
+    case ChatHintButton::DisableEncryption:
+        // Removed once the encryption is disabled.
+        setLoading(i, true);
+        m_rosterController->setEncryptionRule(m_chatController->jid(), RosterItem::EncryptionRule::NoEncryption);
+        return;
+    case ChatHintButton::AllowOmemo0:
+        // Removed once messages can be encrypted.
+        setLoading(i, true);
+        m_rosterController->setEncryptionRule(m_chatController->jid(), RosterItem::EncryptionRule::Omemo2AndOmemo0);
+        return;
     default:
         return;
     }
@@ -190,6 +203,30 @@ void ChatHintModel::handlePresenceSubscriptionRequestReceived(const QXmppPresenc
 {
     if (request.from() == m_chatController->jid()) {
         addAllowPresenceSubscriptionChatHint(request);
+    }
+}
+
+void ChatHintModel::handleEncryptionUsable()
+{
+    // The hint is only needed if messages would fail because they cannot be encrypted.
+    const auto issue = m_chatController->isEncryptionEnabled() ? m_chatController->encryptionIssue() : ChatController::EncryptionIssue::None;
+    const auto i = chatHintIndex(ChatHintButton::DisableEncryption);
+
+    if (issue == ChatController::EncryptionIssue::None) {
+        if (i != -1) {
+            removeChatHint(i);
+        }
+    } else if (const auto chatHint = encryptionChatHint(issue); i == -1) {
+        // Ensure that the chat hint for connecting to the server is always on top.
+        if (const auto j = chatHintIndex(ChatHintButton::EnableAccount); j == -1) {
+            addChatHint(chatHint);
+        } else {
+            insertChatHint(j, chatHint);
+        }
+    } else if (m_chatHints.at(i).text != chatHint.text) {
+        updateChatHint(i, [&chatHint](ChatHint &hint) {
+            hint = chatHint;
+        });
     }
 }
 
@@ -282,6 +319,56 @@ void ChatHintModel::addAllowPresenceSubscriptionChatHint(const QXmppPresence &re
     } else {
         insertChatHint(i, chatHint);
     }
+}
+
+ChatHintModel::ChatHint ChatHintModel::encryptionChatHint(ChatController::EncryptionIssue issue) const
+{
+    using Issue = ChatController::EncryptionIssue;
+
+    const auto isGroupChat = m_chatController->rosterItem().isGroupChat();
+    const auto name = m_chatController->rosterItem().displayName();
+    const ChatHintButton dismissButton{ChatHintButton::Dismiss, tr("Dismiss")};
+    const ChatHintButton disableButton{ChatHintButton::DisableEncryption, tr("Disable encryption")};
+
+    // The message is not sent unencrypted without asking the user, since the server could hide the
+    // devices.
+    const auto disableText = tr("They are only sent if you disable the encryption for this chat");
+
+    switch (issue) {
+    case Issue::OnlyOmemo0:
+        return {
+            isGroupChat ? tr("Messages cannot be encrypted because the group members only use legacy OMEMO - They are sent if you allow it for this chat")
+                        : tr("Messages cannot be encrypted because %1 only uses legacy OMEMO - They are sent if you allow it for this chat").arg(name),
+            {dismissButton, ChatHintButton{ChatHintButton::AllowOmemo0, tr("Allow legacy OMEMO")}, disableButton},
+            false,
+            tr("Changing encryption…"),
+        };
+    case Issue::NoOtherOwnDevices:
+        return {
+            tr("Messages cannot be encrypted because you have no other devices supporting encryption - %1").arg(disableText),
+            {dismissButton, disableButton},
+            false,
+            tr("Disabling encryption…"),
+        };
+    case Issue::NoDevices:
+        return {
+            isGroupChat ? tr("Messages cannot be encrypted because the group members have no devices supporting encryption - %1").arg(disableText)
+                        : tr("Messages cannot be encrypted because %1 has no devices supporting encryption - %2").arg(name, disableText),
+            {dismissButton, disableButton},
+            false,
+            tr("Disabling encryption…"),
+        };
+    case Issue::None:
+    case Issue::NoTrustedDevices:
+        break;
+    }
+
+    return {
+        tr("Messages cannot be encrypted because there are no trusted devices - %1").arg(disableText),
+        {dismissButton, disableButton},
+        false,
+        tr("Disabling encryption…"),
+    };
 }
 
 int ChatHintModel::addInviteContactsChatHint()

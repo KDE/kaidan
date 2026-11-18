@@ -46,12 +46,17 @@ public:
     /**
      * Sends a message.
      *
-     * It is end-to-end encrypted if the encryption is enabled for the chat and there are usable
-     * devices, see selectEncryption().
+     * It is end-to-end encrypted if the encryption is enabled for the chat, see selectEncryption().
+     * If there are no devices to encrypt for, sending fails with
+     * QXmpp::SendError::NoEncryptionRecipients instead of sending the message unencrypted.
+     * The encryption can be given via params instead.
      */
-    QFuture<QXmpp::SendResult> send(QXmppMessage &&message);
+    QFuture<QXmpp::SendResult> send(QXmppMessage &&message, const QXmppSendStanzaParams &params = {});
 
-    void sendMessageWithUndecidedEncryption(Message message);
+    /**
+     * Stores and sends a message with the encryption of its chat.
+     */
+    void sendMessageWithChatEncryption(Message message);
 
     void sendPendingData();
 
@@ -87,13 +92,7 @@ private:
     void retrieveAllMessages(const QString &groupChatJid = {});
     void retrieveCatchUpMessages(const QString &latestMessageStanzaId, const QString &groupChatJid = {});
 
-    /**
-     * Returns the namespace of the encryption selected for messages to the chat with rosterItem by
-     * its encryption rule, or an empty string if the encryption is disabled or there are no usable
-     * devices.
-     */
-    QXmppTask<QString> usableEncryption(RosterItem rosterItem);
-    QXmppTask<void> selectEncryption(QXmpp::Messages::EncryptionSelection &selection);
+    void selectEncryption(QXmpp::Messages::EncryptionSelection &selection);
     QXmpp::HookResult handleReceivedMessage(QXmpp::Messages::Context &context);
 
     /**

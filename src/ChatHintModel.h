@@ -7,9 +7,10 @@
 #include <QAbstractItemModel>
 #include <QtQml/qqmlregistration.h>
 
+#include "ChatController.h"
+
 class Account;
 class AccountSettings;
-class ChatController;
 class Connection;
 class GroupChatController;
 class NotificationController;
@@ -31,6 +32,8 @@ public:
         AllowPresenceSubscription,
         InviteContacts,
         Leave,
+        DisableEncryption,
+        AllowOmemo0,
     };
     Q_ENUM(Type)
 
@@ -79,6 +82,8 @@ private:
     void handleUnrespondedPresenceSubscriptionRequests();
     void handlePresenceSubscriptionRequestReceived(const QXmppPresence &request);
 
+    void handleEncryptionUsable();
+
     void handleNoGroupChatUsers();
     void checkGroupChatDeleted();
     void handleGroupChatDeleted(const QString &groupChatJid);
@@ -86,6 +91,7 @@ private:
     int addEnableAccountChatHint();
     void addShowConnectionErrorChatHint();
     void addAllowPresenceSubscriptionChatHint(const QXmppPresence &request);
+    ChatHint encryptionChatHint(ChatController::EncryptionIssue issue) const;
     int addInviteContactsChatHint();
     void addLeaveChatHint();
 

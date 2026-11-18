@@ -45,6 +45,7 @@ class ChatController : public QObject
     Q_PROPERTY(MessageModel *messageModel READ messageModel NOTIFY messageModelChanged)
 
     Q_PROPERTY(bool isEncryptionEnabled READ isEncryptionEnabled NOTIFY isEncryptionEnabledChanged)
+    Q_PROPERTY(bool isEncryptionUsable READ isEncryptionUsable NOTIFY isEncryptionUsableChanged)
     Q_PROPERTY(RosterItem::EncryptionRule encryptionRule READ encryptionRule WRITE setEncryptionRule NOTIFY encryptionRuleChanged)
     Q_PROPERTY(QList<QString> groupChatUserJids READ groupChatUserJids NOTIFY groupChatUserJidsChanged)
     Q_PROPERTY(QString chatStateText READ chatStateText NOTIFY chatStateTextChanged)
@@ -81,8 +82,28 @@ public:
 
     Encryption::Enum activeEncryption() const;
 
+    // whether messages are encrypted by the encryption rule of the chat
     bool isEncryptionEnabled() const;
     Q_SIGNAL void isEncryptionEnabledChanged();
+
+    // why messages cannot be encrypted with the encryption rule of the chat
+    enum class EncryptionIssue {
+        None,
+        NoOtherOwnDevices, ///< This device is the only own one in the notes chat or in a group chat without other users.
+        NoDevices, ///< The chat partners have no devices supporting encryption.
+        OnlyOmemo0, ///< The rule only allows OMEMO 2 but there are only devices using OMEMO 0.
+        NoTrustedDevices, ///< There are devices but none that messages are encrypted for.
+    };
+    Q_ENUM(EncryptionIssue)
+
+    // whether there are devices to encrypt messages for with the encryption rule of the chat; if the
+    // encryption is enabled but there are none, messages are not sent unless the user disables the
+    // encryption
+    bool isEncryptionUsable() const;
+    // also emitted when encryptionIssue() changes
+    Q_SIGNAL void isEncryptionUsableChanged();
+
+    EncryptionIssue encryptionIssue() const;
 
     RosterItem::EncryptionRule encryptionRule() const;
     void setEncryptionRule(RosterItem::EncryptionRule newEncryptionRule);
@@ -100,7 +121,6 @@ public:
 
 private:
     void initializeEncryption();
-    bool hasUsableEncryptionDevices() const;
 
     void initializeGroupChat();
     void handleGroupChatUserJidsChanged(const QString &accountJid, const QString &groupChatJid);
