@@ -126,8 +126,9 @@ void MessageController::sendMessageWithUndecidedEncryption(Message message)
     const auto chatJid = message.chatJid;
     const auto rosterItem = RosterModel::instance()->item(accountJid, chatJid);
 
-    usableEncryption(*rosterItem).then(this, [this, message](Encryption::Enum encryption) mutable {
-        message.encryption = encryption;
+    usableEncryption(*rosterItem).then(this, [this, message](QString &&encryption) mutable {
+        // The OMEMO version used for each device is only known after sending.
+        message.encryption = encryption.isEmpty() ? Encryption::NoEncryption : Encryption::Omemo2;
 
         MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
         sendPendingMessage(std::move(message));
@@ -1128,10 +1129,12 @@ void MessageController::handleMessageRetractionError(const Message &message, con
     Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Message could not be removed: %1", "%1 is an error message").arg(errorText));
 }
 
-QXmppTask<Encryption::Enum> MessageController::usableEncryption(RosterItem rosterItem)
+QXmppTask<QString> MessageController::usableEncryption(RosterItem rosterItem)
 {
-    if (rosterItem.encryption == Encryption::NoEncryption) {
-        co_return Encryption::NoEncryption;
+    const auto rule = rosterItem.effectiveEncryptionRule();
+
+    if (rule == RosterItem::EncryptionRule::NoEncryption) {
+        co_return QString();
     }
 
     const auto accountJid = m_accountSettings->jid();
@@ -1144,19 +1147,25 @@ QXmppTask<Encryption::Enum> MessageController::usableEncryption(RosterItem roste
         jids = {rosterItem.jid};
     }
 
-    const auto hasUsableDevices = co_await m_encryptionController->hasUsableDevices(jids).withContext(this);
-    co_return hasUsableDevices ? rosterItem.encryption : Encryption::NoEncryption;
+    const auto hasUsableDevices = co_await m_encryptionController->hasUsableDevices(jids, rule).withContext(this);
+    co_return hasUsableDevices ? EncryptionController::encryption(rule) : QString();
 }
 
 QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionSelection &selection)
 {
-    // Without a chat, e.g., for a receipt to a stranger, the encryption of the message being
-    // replied to is kept.
-    if (const auto rosterItem = RosterModel::instance()->item(m_accountSettings->jid(), selection.to().bare())) {
-        // Each device is encrypted for with the latest OMEMO version it supports.
-        const auto encryption = co_await usableEncryption(*rosterItem).withContext(this);
-        selection.setEncryption(encryption == Encryption::NoEncryption ? QString() : QXmpp::Omemo::Automatic.toString());
+    const auto accountJid = m_accountSettings->jid();
+    const QString jid = selection.to().bare();
+    auto rosterItem = RosterModel::instance()->item(accountJid, jid);
+
+    // Without a chat, e.g., for a delivery receipt to a stranger whose chat is not yet added, the
+    // account rule is used.
+    if (!rosterItem) {
+        rosterItem.emplace();
+        rosterItem->accountJid = accountJid;
+        rosterItem->jid = jid;
     }
+
+    selection.setEncryption(co_await usableEncryption(*rosterItem).withContext(this));
 }
 
 QXmpp::HookResult MessageController::handleReceivedMessage(QXmpp::Messages::Context &context)

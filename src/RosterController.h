@@ -82,6 +82,7 @@ public:
     Q_INVOKABLE void setReadMarkerSendingEnabled(const QString &jid, bool readMarkerSendingEnabled);
     Q_INVOKABLE void setNotificationRule(const QString &jid, RosterItem::NotificationRule notificationRule);
     Q_INVOKABLE void setAutomaticMediaDownloadsRule(const QString &jid, RosterItem::AutomaticMediaDownloadsRule rule);
+    Q_INVOKABLE void setEncryptionRule(const QString &jid, RosterItem::EncryptionRule rule);
 
     Q_INVOKABLE void removeContact(const QString &jid);
 

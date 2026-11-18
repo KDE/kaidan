@@ -126,8 +126,8 @@ void RosterStorageTest::testUpsertAddsItem()
     QCOMPARE(item->name, QStringLiteral("Alice"));
     QCOMPARE(item->subscription, QXmppRosterIq::Item::Both);
     QCOMPARE(item->groups, QList<QString>{QStringLiteral("Friends")});
-    // New items get the account's default encryption.
-    QCOMPARE(item->encryption, accountSettings->encryption());
+    // New items use the account's encryption rule.
+    QCOMPARE(item->encryptionRule, RosterItem::EncryptionRule::Account);
 }
 
 void RosterStorageTest::testUpsertPreservesConversationData()
@@ -136,7 +136,7 @@ void RosterStorageTest::testUpsertPreservesConversationData()
 
     // Attach conversation data that is not part of the roster wire format.
     wait(RosterDb::instance()->updateItem(accountJid, alice, [](RosterItem &item) {
-        item.encryption = Encryption::NoEncryption;
+        item.encryptionRule = RosterItem::EncryptionRule::NoEncryption;
         item.pinningPosition = 5;
         item.lastReadContactMessageId = QStringLiteral("msg-42");
         item.notificationRule = RosterItem::NotificationRule::Never;
@@ -155,7 +155,7 @@ void RosterStorageTest::testUpsertPreservesConversationData()
     QCOMPARE(item->groups, QList<QString>{QStringLiteral("Work")});
 
     // Conversation data is preserved.
-    QCOMPARE(item->encryption, Encryption::NoEncryption);
+    QCOMPARE(item->encryptionRule, RosterItem::EncryptionRule::NoEncryption);
     QCOMPARE(item->pinningPosition, 5);
     QCOMPARE(item->lastReadContactMessageId, QStringLiteral("msg-42"));
     QCOMPARE(item->notificationRule, RosterItem::NotificationRule::Never);

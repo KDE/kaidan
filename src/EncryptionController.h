@@ -14,6 +14,7 @@
 #include <QXmppTrustLevel.h>
 // Kaidan
 #include "Encryption.h"
+#include "RosterItem.h"
 
 class OmemoController;
 
@@ -21,8 +22,8 @@ constexpr auto TRUST_LEVEL_DISTRUSTED = QXmpp::TrustLevel::AutomaticallyDistrust
 constexpr auto TRUST_LEVEL_USABLE = ~TRUST_LEVEL_DISTRUSTED;
 
 /**
- * Provides the devices and keys used for end-to-end encryption via the controllers of the
- * encryption protocols, currently OmemoController.
+ * Selects the end-to-end encryption of messages by the encryption rules and provides the devices
+ * and keys via the controllers of the encryption protocols, currently OmemoController.
  */
 class EncryptionController : public QObject
 {
@@ -41,6 +42,15 @@ public:
     EncryptionController(QXmpp::OmemoManager *omemoManager, QObject *parent = nullptr);
 
     /**
+     * Returns the namespace of the encryption selected for messages by rule, which must not be
+     * RosterItem::EncryptionRule::Account, or an empty string for no encryption.
+     *
+     * With RosterItem::EncryptionRule::Omemo2AndOmemo0, each device is encrypted for with the
+     * latest OMEMO version it supports. Messages of all OMEMO versions are always decrypted.
+     */
+    static QString encryption(RosterItem::EncryptionRule rule);
+
+    /**
      * Keeps the devices of jids up to date and builds sessions with them in advance while the
      * returned watches exist, e.g., while a chat is open.
      *
@@ -53,9 +63,10 @@ public:
     Q_SIGNAL void ownDeviceChanged();
 
     /**
-     * Returns whether jids have devices that messages can be encrypted for.
+     * Returns whether jids have devices that messages can be encrypted for by rule, which must not
+     * be RosterItem::EncryptionRule::Account.
      */
-    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids);
+    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids, RosterItem::EncryptionRule rule);
 
     void removeContactDevices(const QString &jid);
 

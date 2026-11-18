@@ -156,6 +156,29 @@ bool RosterItem::automaticDownloadsEnabled() const
     Q_UNREACHABLE();
 }
 
+RosterItem::EncryptionRule RosterItem::effectiveEncryptionRule() const
+{
+    if (encryptionRule != EncryptionRule::Account) {
+        return encryptionRule;
+    }
+
+    // The item is empty until it is loaded, e.g., by a RosterItemWatcher.
+    if (accountJid.isEmpty()) {
+        return EncryptionRule::NoEncryption;
+    }
+
+    switch (AccountController::instance()->account(accountJid)->settings()->encryptionRule()) {
+    case AccountSettings::EncryptionRule::NoEncryption:
+        return EncryptionRule::NoEncryption;
+    case AccountSettings::EncryptionRule::Omemo2:
+        return EncryptionRule::Omemo2;
+    case AccountSettings::EncryptionRule::Omemo2AndOmemo0:
+        return EncryptionRule::Omemo2AndOmemo0;
+    }
+
+    Q_UNREACHABLE();
+}
+
 std::strong_ordering RosterItem::operator<=>(const RosterItem &other) const
 {
     // If both items are un-/pinned and one of them has a draft message, the one with the draft message is above the other one.

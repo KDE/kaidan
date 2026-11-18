@@ -36,7 +36,7 @@ struct ClientRosterItemSettings {
     void toXml(QXmlStreamWriter &writer) const;
 
     QString jid;
-    std::optional<Encryption::Enum> encryption;
+    std::optional<RosterItem::EncryptionRule> encryptionRule;
     std::optional<RosterItem::NotificationRule> notificationRule;
     std::optional<bool> chatStateSendingEnabled;
     std::optional<bool> readMarkerSendingEnabled;
@@ -60,7 +60,7 @@ struct ClientConfiguration {
     std::optional<bool> tlsErrorsIgnored;
     std::optional<QXmppConfiguration::StreamSecurityMode> tlsRequirement;
     std::optional<AccountSettings::PasswordVisibility> passwordVisibility;
-    std::optional<Encryption::Enum> encryption;
+    std::optional<AccountSettings::EncryptionRule> encryptionRule;
     std::optional<AccountSettings::AutomaticMediaDownloadsRule> automaticMediaDownloadsRule;
     std::optional<QString> name;
     std::optional<AccountSettings::ContactNotificationRule> contactNotificationRule;

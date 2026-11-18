@@ -21,7 +21,7 @@
 
 ClientRosterItemSettings::ClientRosterItemSettings(const RosterItem &item)
     : jid(item.jid)
-    , encryption(item.encryption)
+    , encryptionRule(item.encryptionRule)
     , notificationRule(item.notificationRule)
     , chatStateSendingEnabled(item.chatStateSendingEnabled)
     , readMarkerSendingEnabled(item.readMarkerSendingEnabled)
@@ -45,7 +45,7 @@ std::variant<ClientRosterItemSettings, QXmppError> ClientRosterItemSettings::fro
         }
     }
 
-    readDataElement(encryption);
+    readDataElement(encryptionRule);
     readDataElement(notificationRule);
     readDataElement(chatStateSendingEnabled);
     readDataElement(readMarkerSendingEnabled);
@@ -59,7 +59,7 @@ void ClientRosterItemSettings::toXml(QXmlStreamWriter &writer) const
 {
     writer.writeStartElement(s_item.toString());
     writeDataElement(jid);
-    writeDataElement(encryption);
+    writeDataElement(encryptionRule);
     writeDataElement(notificationRule);
     writeDataElement(chatStateSendingEnabled);
     writeDataElement(readMarkerSendingEnabled);
@@ -76,7 +76,7 @@ ClientConfiguration::ClientConfiguration(const AccountSettings *accountSettings)
     , tlsErrorsIgnored(accountSettings->tlsErrorsIgnored())
     , tlsRequirement(accountSettings->tlsRequirement())
     , passwordVisibility(accountSettings->passwordVisibility())
-    , encryption(accountSettings->encryption())
+    , encryptionRule(accountSettings->encryptionRule())
     , automaticMediaDownloadsRule(accountSettings->automaticMediaDownloadsRule())
     , name(accountSettings->name())
     , contactNotificationRule(accountSettings->contactNotificationRule())
@@ -100,7 +100,7 @@ std::variant<ClientConfiguration, QXmppError> ClientConfiguration::fromDom(const
     readDataElement(tlsErrorsIgnored);
     readDataElement(tlsRequirement);
     readDataElement(passwordVisibility);
-    readDataElement(encryption);
+    readDataElement(encryptionRule);
     readDataElement(automaticMediaDownloadsRule);
     readDataElement(name);
     readDataElement(contactNotificationRule);
@@ -122,7 +122,7 @@ void ClientConfiguration::toXml(QXmlStreamWriter &writer) const
     writeDataElement(tlsErrorsIgnored);
     writeDataElement(tlsRequirement);
     writeDataElement(passwordVisibility);
-    writeDataElement(encryption);
+    writeDataElement(encryptionRule);
     writeDataElement(automaticMediaDownloadsRule);
     writeDataElement(name);
     writeDataElement(contactNotificationRule);

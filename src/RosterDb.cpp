@@ -69,8 +69,8 @@ static QSqlRecord createUpdateRecord(const RosterItem &oldItem, const RosterItem
         rec.append(createSqlField(QStringLiteral("groupChatDescription"), newItem.groupChatDescription));
     if (oldItem.groupChatFlags != newItem.groupChatFlags)
         rec.append(createSqlField(QStringLiteral("groupChatFlags"), static_cast<int>(newItem.groupChatFlags)));
-    if (oldItem.encryption != newItem.encryption)
-        rec.append(createSqlField(QStringLiteral("encryption"), newItem.encryption));
+    if (oldItem.encryptionRule != newItem.encryptionRule)
+        rec.append(createSqlField(QStringLiteral("encryptionRule"), static_cast<int>(newItem.encryptionRule)));
     if (oldItem.lastReadOwnMessageId != newItem.lastReadOwnMessageId)
         rec.append(createSqlField(QStringLiteral("lastReadOwnMessageId"), newItem.lastReadOwnMessageId));
     if (oldItem.lastReadContactMessageId != newItem.lastReadContactMessageId)
@@ -398,7 +398,7 @@ void RosterDb::_addItem(RosterItem item)
                {u"groupChatName", item.groupChatName},
                {u"groupChatDescription", item.groupChatDescription},
                {u"groupChatFlags", static_cast<int>(item.groupChatFlags)},
-               {u"encryption", item.encryption},
+               {u"encryptionRule", static_cast<int>(item.encryptionRule)},
                {u"lastReadOwnMessageId", QVariant{}},
                {u"lastReadContactMessageId", QVariant{}},
                {u"latestGroupChatMessageStanzaId", QVariant{}},
@@ -472,7 +472,7 @@ void RosterDb::_updateOrAddItem(const QString &accountJid, RosterItem item)
 
     if (query.first() && query.value(0).toInt()) {
         // The item already exists: only override the roster-wire columns and keep all other
-        // conversation data (encryption, read markers, pinning, …) untouched.
+        // conversation data (encryption rule, read markers, pinning, …) untouched.
         _updateItem(accountJid, item.jid, [newItem = item](RosterItem &oldItem) {
             oldItem.name = newItem.name;
             oldItem.subscription = newItem.subscription;
@@ -610,7 +610,7 @@ RosterItem RosterDb::parseItemFromQuery(QSqlQuery &query)
     int idxGroupChatName = rec.indexOf(QStringLiteral("groupChatName"));
     int idxGroupChatDescription = rec.indexOf(QStringLiteral("groupChatDescription"));
     int idxGroupChatFlags = rec.indexOf(QStringLiteral("groupChatFlags"));
-    int idxEncryption = rec.indexOf(QStringLiteral("encryption"));
+    int idxEncryptionRule = rec.indexOf(QStringLiteral("encryptionRule"));
     int idxLastReadOwnMessageId = rec.indexOf(QStringLiteral("lastReadOwnMessageId"));
     int idxLastReadContactMessageId = rec.indexOf(QStringLiteral("lastReadContactMessageId"));
     int idxLatestGroupChatMessageStanzaId = rec.indexOf(QStringLiteral("latestGroupChatMessageStanzaId"));
@@ -635,7 +635,7 @@ RosterItem RosterDb::parseItemFromQuery(QSqlQuery &query)
     item.groupChatName = query.value(idxGroupChatName).toString();
     item.groupChatDescription = query.value(idxGroupChatDescription).toString();
     item.groupChatFlags = query.value(idxGroupChatFlags).value<RosterItem::GroupChatFlags>();
-    item.encryption = query.value(idxEncryption).value<Encryption::Enum>();
+    item.encryptionRule = query.value(idxEncryptionRule).value<RosterItem::EncryptionRule>();
     item.lastReadOwnMessageId = query.value(idxLastReadOwnMessageId).toString();
     item.lastReadContactMessageId = query.value(idxLastReadContactMessageId).toString();
     item.latestGroupChatMessageStanzaId = query.value(idxLatestGroupChatMessageStanzaId).toString();

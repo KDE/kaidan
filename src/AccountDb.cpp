@@ -183,9 +183,9 @@ QFuture<void> AccountDb::updatePasswordVisibility(const QString &jid, AccountSet
     return updateField(jid, QStringLiteral("passwordVisibility"), writeValue(passwordVisibility));
 }
 
-QFuture<void> AccountDb::updateEncryption(const QString &jid, Encryption::Enum encryption)
+QFuture<void> AccountDb::updateEncryptionRule(const QString &jid, AccountSettings::EncryptionRule encryptionRule)
 {
-    return updateField(jid, QStringLiteral("encryption"), encryption);
+    return updateField(jid, QStringLiteral("encryptionRule"), writeValue(encryptionRule));
 }
 
 QFuture<void> AccountDb::updateAutomaticMediaDownloadsRule(const QString &jid, AccountSettings::AutomaticMediaDownloadsRule automaticMediaDownloadsRule)
@@ -304,7 +304,7 @@ void AccountDb::parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::
     int idxPlainAuthAllowed = rec.indexOf(QStringLiteral("plainAuthAllowed"));
     int idxPasswordVisibility = rec.indexOf(QStringLiteral("passwordVisibility"));
     int idxUserAgentDeviceId = rec.indexOf(QStringLiteral("userAgentDeviceId"));
-    int idxEncryption = rec.indexOf(QStringLiteral("encryption"));
+    int idxEncryptionRule = rec.indexOf(QStringLiteral("encryptionRule"));
     int idxAutomaticMediaDownloadsRule = rec.indexOf(QStringLiteral("automaticMediaDownloadsRule"));
 
     reserve(accounts, query);
@@ -336,7 +336,7 @@ void AccountDb::parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::
         SET_IF(idxPlainAuthAllowed, plainAuthAllowed, bool);
         SET_IF(idxPasswordVisibility, passwordVisibility, AccountSettings::PasswordVisibility);
         SET_IF(idxUserAgentDeviceId, userAgentDeviceId, QUuid);
-        SET_IF(idxEncryption, encryption, Encryption::Enum);
+        SET_IF(idxEncryptionRule, encryptionRule, AccountSettings::EncryptionRule);
         SET_IF(idxAutomaticMediaDownloadsRule, automaticMediaDownloadsRule, AccountSettings::AutomaticMediaDownloadsRule);
 
         auto future = QKeychainFuture::readKey(account.jid)
@@ -387,7 +387,7 @@ QSqlRecord AccountDb::createUpdateRecord(const AccountSettings::Data &oldAccount
     SET_IF_NEW(plainAuthAllowed, bool);
     SET_IF_NEW(passwordVisibility, AccountSettings::PasswordVisibility);
     SET_IF_NEW(userAgentDeviceId, QUuid);
-    SET_IF_NEW(encryption, Encryption::Enum);
+    SET_IF_NEW(encryptionRule, AccountSettings::EncryptionRule);
     SET_IF_NEW(automaticMediaDownloadsRule, AccountSettings::AutomaticMediaDownloadsRule);
 
 #undef SET_IF_NEW

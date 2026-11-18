@@ -177,30 +177,6 @@ QStringList RosterModel::groups() const
     return groups;
 }
 
-std::optional<Encryption::Enum> RosterModel::itemEncryption(const QString &accountJid, const QString &jid) const
-{
-    if (auto foundItem = item(accountJid, jid)) {
-        return foundItem->encryption;
-    }
-    return {};
-}
-
-void RosterModel::setItemEncryption(const QString &accountJid, const QString &jid, Encryption::Enum encryption)
-{
-    RosterDb::instance()->updateItem(accountJid, jid, [encryption](RosterItem &item) {
-        item.encryption = encryption;
-    });
-}
-
-void RosterModel::setItemEncryption(const QString &accountJid, Encryption::Enum encryption)
-{
-    for (const auto &rosterItem : std::as_const(m_items)) {
-        RosterDb::instance()->updateItem(accountJid, rosterItem.jid, [encryption](RosterItem &rosterItem) {
-            rosterItem.encryption = encryption;
-        });
-    }
-}
-
 QString RosterModel::lastReadOwnMessageId(const QString &accountJid, const QString &jid) const
 {
     if (auto foundItem = item(accountJid, jid))

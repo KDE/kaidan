@@ -44,6 +44,38 @@ DetailsContent {
 		visible: vCardRepeater.count > 3
 		checked: !visible
 	}
+	encryptionArea.delegates: [
+		FormCard.FormHeader {
+			title: qsTr("Encryption")
+		},
+
+		FormComboBoxDelegate {
+			text: qsTr("Selected encryption")
+			description: qsTr("End-to-end encryption with OMEMO 2 ensures that nobody else than you and your chat partners can read or modify the data you exchange. Legacy OMEMO is used for devices not supporting OMEMO 2. It only encrypts the message text, not other data such as read markers or reactions. Files are not sent to those devices.")
+			model: [
+				{
+					display: qsTr("Account default"),
+					value: RosterItem.EncryptionRule.Account
+				},
+				{
+					display: qsTr("OMEMO 2"),
+					value: RosterItem.EncryptionRule.Omemo2
+				},
+				{
+					display: qsTr("OMEMO 2 and legacy OMEMO"),
+					value: RosterItem.EncryptionRule.Omemo2AndOmemo0
+				},
+				{
+					display: qsTr("No encryption"),
+					value: RosterItem.EncryptionRule.NoEncryption
+				}
+			]
+			textRole: "display"
+			valueRole: "value"
+			currentIndex: indexOf(root.chatController.encryptionRule)
+			onActivated: root.chatController.encryptionRule = currentValue
+		}
+	]
 	rosterGoupListView {
 		header: Loader {
 			sourceComponent: root.chatController.account.settings.enabled ? rosterGroupComponent : null

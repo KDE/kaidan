@@ -12,8 +12,11 @@
 #include <QSqlRecord>
 #include <QTest>
 // Kaidan
+#include "Account.h"
 #include "Algorithms.h"
 #include "Database.h"
+#include "Encryption.h"
+#include "RosterItem.h"
 #include "Settings.h"
 #include "SqlUtils.h"
 #include "Test.h"
@@ -49,6 +52,7 @@ class DatabaseTest : public Test
 private:
     Q_SLOT void conversion();
     Q_SLOT void omemoMigration();
+    Q_SLOT void encryptionRuleMigration();
 };
 
 void DatabaseTest::conversion()
@@ -189,6 +193,60 @@ void DatabaseTest::omemoMigration()
     QVERIFY(std::ranges::none_of(tables, [](const QString &table) {
         return table.endsWith(u"_tmp");
     }));
+}
+
+// The encryption of accounts and chats is converted to rules.
+void DatabaseTest::encryptionRuleMigration()
+{
+    Database db;
+    auto sqlDb = db.currentDatabase();
+    QSqlQuery query(sqlDb);
+
+    // tables before version 64 with the relevant columns
+    execQuery(query, QStringLiteral("DROP TABLE IF EXISTS accounts"));
+    execQuery(query, QStringLiteral("DROP TABLE IF EXISTS chats"));
+    execQuery(query, QStringLiteral("CREATE TABLE accounts (jid TEXT NOT NULL, encryption INTEGER, PRIMARY KEY(jid))"));
+    execQuery(query, QStringLiteral("CREATE TABLE chats (accountJid TEXT NOT NULL, jid TEXT NOT NULL, encryption INTEGER)"));
+
+    const auto noEncryption = QString::number(Encryption::NoEncryption);
+    const auto omemo2 = QString::number(Encryption::Omemo2);
+    execQuery(query,
+              QStringLiteral("INSERT INTO accounts VALUES ('a@example.org', %1), ('b@example.org', %2), ('c@example.org', NULL)").arg(omemo2, noEncryption));
+    execQuery(query,
+              QStringLiteral("INSERT INTO chats VALUES ('a@example.org', 'a1', %1), ('a@example.org', 'a2', %2), ('a@example.org', 'a3', NULL), "
+                             "('b@example.org', 'b1', %2), ('b@example.org', 'b2', %1), ('c@example.org', 'c1', %1), ('c@example.org', 'c2', %2)")
+                  .arg(omemo2, noEncryption));
+
+    const auto migration = std::ranges::find(Database::migrations(), 64, &Database::Migration::version);
+    QVERIFY(migration != Database::migrations().end());
+    migration->apply(query);
+
+    auto values = [&query](const QString &sql) {
+        execQuery(query, sql);
+        QList<QVariant> values;
+        while (query.next()) {
+            values.append(query.value(0));
+        }
+        return values;
+    };
+
+    using AccountRule = AccountSettings::EncryptionRule;
+    using ChatRule = RosterItem::EncryptionRule;
+    auto rules = [](auto... rules) {
+        return QList<QVariant>{int(rules)...};
+    };
+
+    // An unset rule stays unset to use the default.
+    QCOMPARE(values(QStringLiteral("SELECT IFNULL(encryptionRule, -1) FROM accounts ORDER BY jid")),
+             (QList<QVariant>{int(AccountRule::Omemo2AndOmemo0), int(AccountRule::NoEncryption), -1}));
+    QCOMPARE(values(QStringLiteral("SELECT encryptionRule FROM chats ORDER BY jid")),
+             rules(ChatRule::Account,
+                   ChatRule::NoEncryption,
+                   ChatRule::Account,
+                   ChatRule::Account,
+                   ChatRule::Omemo2AndOmemo0,
+                   ChatRule::Account,
+                   ChatRule::NoEncryption));
 }
 
 QTEST_GUILESS_MAIN(DatabaseTest)

@@ -45,7 +45,7 @@ class ChatController : public QObject
     Q_PROPERTY(MessageModel *messageModel READ messageModel NOTIFY messageModelChanged)
 
     Q_PROPERTY(bool isEncryptionEnabled READ isEncryptionEnabled NOTIFY isEncryptionEnabledChanged)
-    Q_PROPERTY(Encryption::Enum encryption READ encryption WRITE setEncryption NOTIFY encryptionChanged)
+    Q_PROPERTY(RosterItem::EncryptionRule encryptionRule READ encryptionRule WRITE setEncryptionRule NOTIFY encryptionRuleChanged)
     Q_PROPERTY(QList<QString> groupChatUserJids READ groupChatUserJids NOTIFY groupChatUserJidsChanged)
     Q_PROPERTY(QString chatStateText READ chatStateText NOTIFY chatStateTextChanged)
     Q_PROPERTY(QString messageBodyToForward READ messageBodyToForward WRITE setMessageBodyToForward NOTIFY messageBodyToForwardChanged)
@@ -84,9 +84,9 @@ public:
     bool isEncryptionEnabled() const;
     Q_SIGNAL void isEncryptionEnabledChanged();
 
-    Encryption::Enum encryption() const;
-    void setEncryption(Encryption::Enum newEncryption);
-    Q_SIGNAL void encryptionChanged();
+    RosterItem::EncryptionRule encryptionRule() const;
+    void setEncryptionRule(RosterItem::EncryptionRule newEncryptionRule);
+    Q_SIGNAL void encryptionRuleChanged();
 
     const QList<QString> &groupChatUserJids() const;
     Q_SIGNAL void groupChatUserJidsChanged();

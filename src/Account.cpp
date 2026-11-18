@@ -283,17 +283,17 @@ void AccountSettings::setPasswordVisibility(PasswordVisibility newPasswordVisibi
     }
 }
 
-Encryption::Enum AccountSettings::encryption() const
+AccountSettings::EncryptionRule AccountSettings::encryptionRule() const
 {
-    return m_data.encryption;
+    return m_data.encryptionRule;
 }
 
-void AccountSettings::setEncryption(Encryption::Enum newEncryption)
+void AccountSettings::setEncryptionRule(EncryptionRule newEncryptionRule)
 {
-    if (m_data.encryption != newEncryption) {
-        m_data.encryption = newEncryption;
-        AccountDb::instance()->updateEncryption(m_data.jid, newEncryption);
-        Q_EMIT encryptionChanged();
+    if (m_data.encryptionRule != newEncryptionRule) {
+        m_data.encryptionRule = newEncryptionRule;
+        AccountDb::instance()->updateEncryptionRule(m_data.jid, newEncryptionRule);
+        Q_EMIT encryptionRuleChanged();
     }
 }
 

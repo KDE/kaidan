@@ -90,10 +90,6 @@ public:
     QStringList groups() const;
     Q_SIGNAL void groupsChanged();
 
-    std::optional<Encryption::Enum> itemEncryption(const QString &accountJid, const QString &jid) const;
-    static void setItemEncryption(const QString &accountJid, const QString &jid, Encryption::Enum encryption);
-    Q_INVOKABLE void setItemEncryption(const QString &accountJid, Encryption::Enum encryption);
-
     QString lastReadOwnMessageId(const QString &accountJid, const QString &jid) const;
     QString lastReadContactMessageId(const QString &accountJid, const QString &jid) const;
 

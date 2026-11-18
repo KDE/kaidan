@@ -88,10 +88,11 @@ private:
     void retrieveCatchUpMessages(const QString &latestMessageStanzaId, const QString &groupChatJid = {});
 
     /**
-     * Returns the encryption used for messages to the chat with rosterItem, or NoEncryption if the
-     * encryption is disabled or there are no usable devices.
+     * Returns the namespace of the encryption selected for messages to the chat with rosterItem by
+     * its encryption rule, or an empty string if the encryption is disabled or there are no usable
+     * devices.
      */
-    QXmppTask<Encryption::Enum> usableEncryption(RosterItem rosterItem);
+    QXmppTask<QString> usableEncryption(RosterItem rosterItem);
     QXmppTask<void> selectEncryption(QXmpp::Messages::EncryptionSelection &selection);
     QXmpp::HookResult handleReceivedMessage(QXmpp::Messages::Context &context);
 

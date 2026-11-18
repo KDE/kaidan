@@ -129,21 +129,27 @@ DetailsContent {
 				title: qsTr("Encryption")
 			},
 
-			FormCard.FormSwitchDelegate {
-				text: qsTr("OMEMO 2")
-				description: qsTr("End-to-end encryption with OMEMO 2 ensures that nobody else than you and your chat partners can read or modify the data you exchange.")
-				checked: root.account.settings.encryption === Encryption.Omemo2
-				// The switch is toggled by setting the user's preference on using encryption.
-				// Note that 'checked' has already the value after the button is clicked.
-				onClicked: {
-					if (checked) {
-						root.account.settings.encryption = Encryption.Omemo2
-						RosterModel.setItemEncryption(root.account.settings.jid, Encryption.Omemo2)
-					} else {
-						root.account.settings.encryption = Encryption.NoEncryption
-						RosterModel.setItemEncryption(root.account.settings.jid, Encryption.NoEncryption)
+			FormComboBoxDelegate {
+				text: qsTr("Encryption")
+				description: qsTr("End-to-end encryption with OMEMO 2 ensures that nobody else than you and your chat partners can read or modify the data you exchange. Legacy OMEMO is used for devices not supporting OMEMO 2. It only encrypts the message text, not other data such as read markers or reactions. Files are not sent to those devices.")
+				model: [
+					{
+						display: qsTr("OMEMO 2"),
+						value: AccountSettings.EncryptionRule.Omemo2
+					},
+					{
+						display: qsTr("OMEMO 2 and legacy OMEMO"),
+						value: AccountSettings.EncryptionRule.Omemo2AndOmemo0
+					},
+					{
+						display: qsTr("No encryption"),
+						value: AccountSettings.EncryptionRule.NoEncryption
 					}
-				}
+				]
+				textRole: "display"
+				valueRole: "value"
+				currentIndex: indexOf(root.account.settings.encryptionRule)
+				onActivated: root.account.settings.encryptionRule = currentValue
 			},
 
 			AccountKeyAuthenticationButton {

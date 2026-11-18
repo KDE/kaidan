@@ -17,6 +17,11 @@ EncryptionWatcher::EncryptionWatcher(QObject *parent)
             return !device.isDistrusted();
         });
     });
+    m_hasUsableOmemo2Devices.setBinding([this] {
+        return std::ranges::any_of(devices(), [](const Device &device) {
+            return device.version == QXmpp::Omemo::Version::Omemo2 && !device.isDistrusted();
+        });
+    });
     m_hasDistrustedDevices.setBinding([this] {
         return std::ranges::any_of(devices(), &Device::isDistrusted);
     });
@@ -73,6 +78,11 @@ bool EncryptionWatcher::hasDistrustedDevices() const
 bool EncryptionWatcher::hasUsableDevices() const
 {
     return m_hasUsableDevices;
+}
+
+bool EncryptionWatcher::hasUsableOmemo2Devices() const
+{
+    return m_hasUsableOmemo2Devices;
 }
 
 bool EncryptionWatcher::hasAuthenticatableDevices() const

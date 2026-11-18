@@ -22,15 +22,12 @@ QXmppTask<QXmppRosterStorage::RosterCache> RosterStorage::load()
 QXmppTask<void> RosterStorage::replaceAll(const QString &version, const std::vector<QXmppRosterIq::Item> &items)
 {
     const auto accountJid = m_accountSettings->jid();
-    const auto encryption = m_accountSettings->encryption();
 
     QList<RosterItem> rosterItems;
     rosterItems.reserve(items.size());
 
     for (const auto &item : items) {
-        RosterItem rosterItem{accountJid, item};
-        rosterItem.encryption = encryption;
-        rosterItems.append(std::move(rosterItem));
+        rosterItems.append(RosterItem{accountJid, item});
     }
 
     return RosterDb::instance()->replaceItems(accountJid, version, rosterItems);
@@ -40,10 +37,7 @@ QXmppTask<void> RosterStorage::upsertItem(const QString &version, const QXmppRos
 {
     const auto accountJid = m_accountSettings->jid();
 
-    RosterItem rosterItem{accountJid, item};
-    rosterItem.encryption = m_accountSettings->encryption();
-
-    return RosterDb::instance()->updateOrAddItem(accountJid, version, std::move(rosterItem));
+    return RosterDb::instance()->updateOrAddItem(accountJid, version, RosterItem{accountJid, item});
 }
 
 QXmppTask<void> RosterStorage::removeItem(const QString &version, const QString &bareJid)

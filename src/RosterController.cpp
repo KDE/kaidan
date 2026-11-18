@@ -264,6 +264,13 @@ void RosterController::setAutomaticMediaDownloadsRule(const QString &jid, Roster
     });
 }
 
+void RosterController::setEncryptionRule(const QString &jid, RosterItem::EncryptionRule rule)
+{
+    RosterDb::instance()->updateItem(m_accountSettings->jid(), jid, [rule](RosterItem &item) {
+        item.encryptionRule = rule;
+    });
+}
+
 void RosterController::removeContact(const QString &jid)
 {
     if (m_connection->state() == Enums::ConnectionState::StateConnected) {
@@ -337,7 +344,7 @@ void RosterController::applyOldContactData(const QString &oldContactJid, const Q
             newItem.pinningPosition = oldItem.pinningPosition;
             newItem.chatStateSendingEnabled = oldItem.chatStateSendingEnabled;
             newItem.readMarkerSendingEnabled = oldItem.readMarkerSendingEnabled;
-            newItem.encryption = oldItem.encryption;
+            newItem.encryptionRule = oldItem.encryptionRule;
             newItem.notificationRule = oldItem.notificationRule;
             newItem.automaticMediaDownloadsRule = oldItem.automaticMediaDownloadsRule;
         });

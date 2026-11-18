@@ -13,6 +13,22 @@ EncryptionController::EncryptionController(QXmpp::OmemoManager *omemoManager, QO
 {
 }
 
+QString EncryptionController::encryption(RosterItem::EncryptionRule rule)
+{
+    switch (rule) {
+    case RosterItem::EncryptionRule::Omemo2:
+        return QXmpp::E2ee::Omemo2.toString();
+    case RosterItem::EncryptionRule::Omemo2AndOmemo0:
+        return QXmpp::Omemo::Automatic.toString();
+    case RosterItem::EncryptionRule::Account:
+        Q_ASSERT_X(false, Q_FUNC_INFO, "The account rule must be applied");
+        [[fallthrough]];
+    case RosterItem::EncryptionRule::NoEncryption:
+        break;
+    }
+    return {};
+}
+
 QList<QXmpp::Omemo::DeviceWatch> EncryptionController::watchDevices(const QList<QString> &jids)
 {
     return m_omemoController->watchDevices(jids);
@@ -23,9 +39,20 @@ EncryptionController::OwnDevice EncryptionController::ownDevice()
     return m_omemoController->ownDevice();
 }
 
-QXmppTask<bool> EncryptionController::hasUsableDevices(const QList<QString> &jids)
+QXmppTask<bool> EncryptionController::hasUsableDevices(const QList<QString> &jids, RosterItem::EncryptionRule rule)
 {
-    return m_omemoController->hasUsableDevices(jids);
+    switch (rule) {
+    case RosterItem::EncryptionRule::Omemo2:
+        co_return co_await m_omemoController->hasUsableDevices(jids, false).withContext(this);
+    case RosterItem::EncryptionRule::Omemo2AndOmemo0:
+        co_return co_await m_omemoController->hasUsableDevices(jids, true).withContext(this);
+    case RosterItem::EncryptionRule::Account:
+        Q_ASSERT_X(false, Q_FUNC_INFO, "The account rule must be applied");
+        [[fallthrough]];
+    case RosterItem::EncryptionRule::NoEncryption:
+        break;
+    }
+    co_return false;
 }
 
 void EncryptionController::removeContactDevices(const QString &jid)

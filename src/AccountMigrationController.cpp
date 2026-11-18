@@ -231,7 +231,7 @@ ClientSettings AccountMigrationController::exportClientSettings()
 static QFuture<void> updateRosterItemSettings(const QString &accountJid, const ClientRosterItemSettings &itemSettings)
 {
     return RosterDb::instance()->updateItem(accountJid, itemSettings.jid, [itemSettings](RosterItem &item) {
-        item.encryption = itemSettings.encryption.value_or(item.encryption);
+        item.encryptionRule = itemSettings.encryptionRule.value_or(item.encryptionRule);
         item.notificationRule = itemSettings.notificationRule.value_or(item.notificationRule);
         item.chatStateSendingEnabled = itemSettings.chatStateSendingEnabled.value_or(item.chatStateSendingEnabled);
         item.readMarkerSendingEnabled = itemSettings.readMarkerSendingEnabled.value_or(item.readMarkerSendingEnabled);
@@ -289,8 +289,8 @@ QFuture<void> AccountMigrationController::importClientSettings(AccountSettings *
         accountSettings->setPasswordVisibility(*settings.passwordVisibility);
     }
 
-    if (settings.encryption) {
-        accountSettings->setEncryption(*settings.encryption);
+    if (settings.encryptionRule) {
+        accountSettings->setEncryptionRule(*settings.encryptionRule);
     }
 
     if (settings.automaticMediaDownloadsRule) {

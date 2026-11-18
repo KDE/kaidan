@@ -23,6 +23,7 @@
 #include "MessageController.h"
 #include "MessageModel.h"
 #include "NotificationController.h"
+#include "RosterController.h"
 #include "RosterModel.h"
 
 ChatController::ChatController(QObject *parent)
@@ -33,10 +34,12 @@ ChatController::ChatController(QObject *parent)
     connect(&m_rosterItemWatcher, &RosterItemWatcher::itemChanged, this, &ChatController::rosterItemChanged);
     connect(&m_rosterItemWatcher, &RosterItemWatcher::itemChanged, this, &ChatController::isEncryptionEnabledChanged);
 
-    connect(this, &ChatController::encryptionChanged, this, &ChatController::isEncryptionEnabledChanged);
+    connect(&m_rosterItemWatcher, &RosterItemWatcher::itemChanged, this, &ChatController::encryptionRuleChanged);
 
-    connect(m_accountEncryptionWatcher, &EncryptionWatcher::hasUsableDevicesChanged, this, &ChatController::isEncryptionEnabledChanged);
-    connect(m_chatEncryptionWatcher, &EncryptionWatcher::hasUsableDevicesChanged, this, &ChatController::isEncryptionEnabledChanged);
+    for (auto *watcher : {m_accountEncryptionWatcher, m_chatEncryptionWatcher}) {
+        connect(watcher, &EncryptionWatcher::hasUsableDevicesChanged, this, &ChatController::isEncryptionEnabledChanged);
+        connect(watcher, &EncryptionWatcher::hasUsableOmemo2DevicesChanged, this, &ChatController::isEncryptionEnabledChanged);
+    }
 
     connect(GroupChatUserDb::instance(), &GroupChatUserDb::userJidsChanged, this, &ChatController::handleGroupChatUserJidsChanged);
 }
@@ -139,23 +142,23 @@ MessageModel *ChatController::messageModel() const
 
 Encryption::Enum ChatController::activeEncryption() const
 {
-    return isEncryptionEnabled() ? encryption() : Encryption::NoEncryption;
+    // The OMEMO version used for each device is only known after sending.
+    return isEncryptionEnabled() ? Encryption::Omemo2 : Encryption::NoEncryption;
 }
 
 bool ChatController::isEncryptionEnabled() const
 {
-    return encryption() != Encryption::NoEncryption && hasUsableEncryptionDevices();
+    return m_account && rosterItem().effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption && hasUsableEncryptionDevices();
 }
 
-Encryption::Enum ChatController::encryption() const
+RosterItem::EncryptionRule ChatController::encryptionRule() const
 {
-    return rosterItem().encryption;
+    return rosterItem().encryptionRule;
 }
 
-void ChatController::setEncryption(Encryption::Enum newEncryption)
+void ChatController::setEncryptionRule(RosterItem::EncryptionRule newEncryptionRule)
 {
-    RosterModel::instance()->setItemEncryption(m_account->settings()->jid(), m_jid, newEncryption);
-    Q_EMIT encryptionChanged();
+    m_account->rosterController()->setEncryptionRule(m_jid, newEncryptionRule);
 }
 
 const QList<QString> &ChatController::groupChatUserJids() const
@@ -201,6 +204,9 @@ void ChatController::initializeEncryption()
 {
     m_encryptionController = m_account->encryptionController();
 
+    // The account rule applies to chats using it.
+    addConnection(connect(m_account->settings(), &AccountSettings::encryptionRuleChanged, this, &ChatController::isEncryptionEnabledChanged));
+
     m_accountEncryptionWatcher->setEncryptionController(m_encryptionController);
     m_accountEncryptionWatcher->setJids({m_account->settings()->jid()});
 
@@ -222,15 +228,14 @@ bool ChatController::hasUsableEncryptionDevices() const
         return false;
     }
 
-    if (rosterItem().isGroupChat()) {
-        return m_chatEncryptionWatcher->hasUsableDevices();
+    const auto *watcher = !rosterItem().isGroupChat() && m_account->settings()->jid() == m_jid ? m_accountEncryptionWatcher : m_chatEncryptionWatcher;
+
+    // Devices supporting only OMEMO 0 are only encrypted for if the rule includes it.
+    if (rosterItem().effectiveEncryptionRule() == RosterItem::EncryptionRule::Omemo2AndOmemo0) {
+        return watcher->hasUsableDevices();
     }
 
-    if (m_account->settings()->jid() == m_jid) {
-        return m_accountEncryptionWatcher->hasUsableDevices();
-    }
-
-    return m_chatEncryptionWatcher->hasUsableDevices();
+    return watcher->hasUsableOmemo2Devices();
 }
 
 void ChatController::initializeGroupChat()

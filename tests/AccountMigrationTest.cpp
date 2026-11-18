@@ -85,12 +85,12 @@ ClientSettings AccountMigrationTest::clientSettings()
     settings.oldConfiguration.jid = QStringLiteral("old@example.org");
     settings.oldConfiguration.host = QStringLiteral("xmpp.example.org");
     settings.oldConfiguration.port = 5223;
-    settings.oldConfiguration.encryption = Encryption::NoEncryption;
+    settings.oldConfiguration.encryptionRule = AccountSettings::EncryptionRule::Omemo2;
     settings.oldConfiguration.name = QStringLiteral("Old Account");
 
     ClientRosterItemSettings aliceSettings;
     aliceSettings.jid = alice;
-    aliceSettings.encryption = Encryption::NoEncryption;
+    aliceSettings.encryptionRule = RosterItem::EncryptionRule::NoEncryption;
     aliceSettings.notificationRule = RosterItem::NotificationRule::Never;
     aliceSettings.pinningPosition = 3;
 
@@ -109,7 +109,7 @@ void AccountMigrationTest::compareClientSettings(const ClientSettings &actual, c
     QCOMPARE(actual.oldConfiguration.jid, expected.oldConfiguration.jid);
     QCOMPARE(actual.oldConfiguration.host, expected.oldConfiguration.host);
     QCOMPARE(actual.oldConfiguration.port, expected.oldConfiguration.port);
-    QCOMPARE(actual.oldConfiguration.encryption, expected.oldConfiguration.encryption);
+    QCOMPARE(actual.oldConfiguration.encryptionRule, expected.oldConfiguration.encryptionRule);
     QCOMPARE(actual.oldConfiguration.name, expected.oldConfiguration.name);
 
     QCOMPARE(actual.roster.size(), expected.roster.size());
@@ -119,7 +119,7 @@ void AccountMigrationTest::compareClientSettings(const ClientSettings &actual, c
         const auto &expectedItem = expected.roster.at(i);
 
         QCOMPARE(actualItem.jid, expectedItem.jid);
-        QCOMPARE(actualItem.encryption, expectedItem.encryption);
+        QCOMPARE(actualItem.encryptionRule, expectedItem.encryptionRule);
         QCOMPARE(actualItem.notificationRule, expectedItem.notificationRule);
         QCOMPARE(actualItem.chatStateSendingEnabled, expectedItem.chatStateSendingEnabled);
         QCOMPARE(actualItem.readMarkerSendingEnabled, expectedItem.readMarkerSendingEnabled);
@@ -207,17 +207,17 @@ void AccountMigrationTest::testImportClientSettingsWithMissingContact()
     QVERIFY(future.isFinished());
 
     // The settings are applied to the account in use and stored.
-    QCOMPARE(accountSettings.encryption(), Encryption::NoEncryption);
+    QCOMPARE(accountSettings.encryptionRule(), AccountSettings::EncryptionRule::Omemo2);
     QCOMPARE(accountSettings.name(), QStringLiteral("Old Account"));
 
     const auto storedAccounts = wait(accountDb->accounts());
     QCOMPARE(storedAccounts.size(), 1);
-    QCOMPARE(storedAccounts.constFirst().encryption, Encryption::NoEncryption);
+    QCOMPARE(storedAccounts.constFirst().encryptionRule, AccountSettings::EncryptionRule::Omemo2);
     QCOMPARE(storedAccounts.constFirst().name, QStringLiteral("Old Account"));
 
     const auto aliceItem = fetchItem(alice);
     QVERIFY(aliceItem);
-    QCOMPARE(aliceItem->encryption, Encryption::NoEncryption);
+    QCOMPARE(aliceItem->encryptionRule, RosterItem::EncryptionRule::NoEncryption);
     QCOMPARE(aliceItem->notificationRule, RosterItem::NotificationRule::Never);
     QCOMPARE(aliceItem->pinningPosition, 3);
 

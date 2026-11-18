@@ -32,7 +32,7 @@ public:
     QFuture<void> updateEnabled(const QString &jid, bool enabled);
     QFuture<void> updateHttpUploadLimit(const QString &jid, qint64 httpUploadLimit);
     QFuture<void> updatePasswordVisibility(const QString &jid, AccountSettings::PasswordVisibility passwordVisibility);
-    QFuture<void> updateEncryption(const QString &jid, Encryption::Enum encryption);
+    QFuture<void> updateEncryptionRule(const QString &jid, AccountSettings::EncryptionRule encryptionRule);
     QFuture<void> updateAutomaticMediaDownloadsRule(const QString &jid, AccountSettings::AutomaticMediaDownloadsRule automaticMediaDownloadsRule);
     QFuture<void> updateContactNotificationRule(const QString &jid, AccountSettings::ContactNotificationRule contactNotificationRule);
     QFuture<void> updateGroupChatNotificationRule(const QString &jid, AccountSettings::GroupChatNotificationRule groupChatNotificationRule);

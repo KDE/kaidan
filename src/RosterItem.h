@@ -41,6 +41,7 @@ struct RosterItem {
     Q_PROPERTY(bool readMarkerSendingEnabled MEMBER readMarkerSendingEnabled)
     Q_PROPERTY(RosterItem::NotificationRule notificationRule MEMBER notificationRule)
     Q_PROPERTY(RosterItem::AutomaticMediaDownloadsRule automaticMediaDownloadsRule MEMBER automaticMediaDownloadsRule)
+    Q_PROPERTY(RosterItem::EncryptionRule encryptionRule MEMBER encryptionRule)
 
 public:
     /**
@@ -71,6 +72,17 @@ public:
         Always, ///< Always notify.
     };
     Q_ENUM(EffectiveNotificationRule)
+
+    /**
+     * Rule to end-to-end encrypt messages for a roster item.
+     */
+    enum class EncryptionRule {
+        Account, ///< Use the account rule.
+        NoEncryption, ///< Do not encrypt.
+        Omemo2, ///< Encrypt only for devices supporting OMEMO 2.
+        Omemo2AndOmemo0, ///< Encrypt for each device with the latest OMEMO version it supports, also OMEMO 0.
+    };
+    Q_ENUM(EncryptionRule)
 
     /**
      * Rule to automatically download media for a roster item.
@@ -119,6 +131,12 @@ public:
     EffectiveNotificationRule effectiveNotificationRule() const;
     bool automaticDownloadsEnabled() const;
 
+    /**
+     * Returns the encryption rule of this roster item with the account rule applied, never
+     * EncryptionRule::Account.
+     */
+    EncryptionRule effectiveEncryptionRule() const;
+
     bool operator==(const RosterItem &other) const = default;
     std::strong_ordering operator<=>(const RosterItem &other) const;
 
@@ -158,8 +176,8 @@ public:
     // Flags of this group chat.
     GroupChatFlags groupChatFlags;
 
-    // End-to-end encryption used for this roster item.
-    Encryption::Enum encryption = Encryption::Omemo2;
+    // Rule to end-to-end encrypt messages for this roster item.
+    EncryptionRule encryptionRule = EncryptionRule::Account;
 
     // Number of messages unread by the user.
     int unreadMessageCount = 0;

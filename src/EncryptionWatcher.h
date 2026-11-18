@@ -23,6 +23,7 @@ class EncryptionWatcher : public QObject
 
     Q_PROPERTY(bool hasDistrustedDevices READ hasDistrustedDevices NOTIFY hasDistrustedDevicesChanged)
     Q_PROPERTY(bool hasUsableDevices READ hasUsableDevices NOTIFY hasUsableDevicesChanged)
+    Q_PROPERTY(bool hasUsableOmemo2Devices READ hasUsableOmemo2Devices NOTIFY hasUsableOmemo2DevicesChanged)
     Q_PROPERTY(bool hasAuthenticatableDevices READ hasAuthenticatableDevices NOTIFY hasAuthenticatableDevicesChanged)
     Q_PROPERTY(bool hasAuthenticatableDistrustedDevices READ hasAuthenticatableDistrustedDevices NOTIFY hasAuthenticatableDistrustedDevicesChanged)
 
@@ -38,8 +39,13 @@ public:
     bool hasDistrustedDevices() const;
     Q_SIGNAL void hasDistrustedDevicesChanged();
 
+    // whether there are devices of any OMEMO version that messages can be encrypted for
     bool hasUsableDevices() const;
     Q_SIGNAL void hasUsableDevicesChanged();
+
+    // whether there are devices supporting OMEMO 2 that messages can be encrypted for
+    bool hasUsableOmemo2Devices() const;
+    Q_SIGNAL void hasUsableOmemo2DevicesChanged();
 
     bool hasAuthenticatableDevices() const;
     Q_SIGNAL void hasAuthenticatableDevicesChanged();
@@ -62,6 +68,7 @@ private:
     // bound to the properties of the watches
     Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasDistrustedDevices, &EncryptionWatcher::hasDistrustedDevicesChanged)
     Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasUsableDevices, &EncryptionWatcher::hasUsableDevicesChanged)
+    Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasUsableOmemo2Devices, &EncryptionWatcher::hasUsableOmemo2DevicesChanged)
     Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasAuthenticatableDevices, &EncryptionWatcher::hasAuthenticatableDevicesChanged)
     Q_OBJECT_BINDABLE_PROPERTY(EncryptionWatcher, bool, m_hasAuthenticatableDistrustedDevices, &EncryptionWatcher::hasAuthenticatableDistrustedDevicesChanged)
 };

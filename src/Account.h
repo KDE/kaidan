@@ -64,7 +64,7 @@ class AccountSettings : public QObject
     Q_PROPERTY(QList<QString> chatSupportAddresses READ chatSupportAddresses NOTIFY chatSupportAddressesChanged)
     Q_PROPERTY(QList<QString> groupChatSupportAddresses READ groupChatSupportAddresses NOTIFY groupChatSupportAddressesChanged)
     Q_PROPERTY(AccountSettings::PasswordVisibility passwordVisibility READ passwordVisibility WRITE setPasswordVisibility NOTIFY passwordVisibilityChanged)
-    Q_PROPERTY(Encryption::Enum encryption READ encryption WRITE setEncryption NOTIFY encryptionChanged)
+    Q_PROPERTY(AccountSettings::EncryptionRule encryptionRule READ encryptionRule WRITE setEncryptionRule NOTIFY encryptionRuleChanged)
     Q_PROPERTY(AccountSettings::AutomaticMediaDownloadsRule automaticMediaDownloadsRule READ automaticMediaDownloadsRule WRITE setAutomaticMediaDownloadsRule
                    NOTIFY automaticMediaDownloadsRuleChanged)
     Q_PROPERTY(AccountSettings::ContactNotificationRule contactNotificationRule READ contactNotificationRule WRITE setContactNotificationRule NOTIFY
@@ -88,6 +88,16 @@ public:
         Invisible ///< The password is neither included in the QR code nor shown as plain text.
     };
     Q_ENUM(PasswordVisibility)
+
+    /**
+     * Default rule to end-to-end encrypt messages for all chats of an account.
+     */
+    enum class EncryptionRule {
+        NoEncryption, ///< Do not encrypt.
+        Omemo2, ///< Encrypt only for devices supporting OMEMO 2.
+        Omemo2AndOmemo0, ///< Encrypt for each device with the latest OMEMO version it supports, also OMEMO 0.
+    };
+    Q_ENUM(EncryptionRule)
 
     /**
      * Default rule to automatically download media for all roster items of an account.
@@ -151,7 +161,7 @@ public:
         QList<QString> chatSupportAddresses;
         QList<QString> groupChatSupportAddresses;
         PasswordVisibility passwordVisibility = PasswordVisibility::Visible;
-        Encryption::Enum encryption = Encryption::Omemo2;
+        EncryptionRule encryptionRule = EncryptionRule::Omemo2AndOmemo0;
         AutomaticMediaDownloadsRule automaticMediaDownloadsRule = AutomaticMediaDownloadsRule::PresenceOnly;
         ContactNotificationRule contactNotificationRule = ContactNotificationRule::Always;
         GroupChatNotificationRule groupChatNotificationRule = GroupChatNotificationRule::Always;
@@ -236,9 +246,9 @@ public:
     void setPasswordVisibility(PasswordVisibility newPasswordVisibility);
     Q_SIGNAL void passwordVisibilityChanged();
 
-    Encryption::Enum encryption() const;
-    void setEncryption(Encryption::Enum newEncryption);
-    Q_SIGNAL void encryptionChanged();
+    EncryptionRule encryptionRule() const;
+    void setEncryptionRule(EncryptionRule newEncryptionRule);
+    Q_SIGNAL void encryptionRuleChanged();
 
     AutomaticMediaDownloadsRule automaticMediaDownloadsRule() const;
     void setAutomaticMediaDownloadsRule(AutomaticMediaDownloadsRule newAutomaticMediaDownloadsRule);

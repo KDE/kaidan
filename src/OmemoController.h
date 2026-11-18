@@ -30,7 +30,11 @@ public:
 
     EncryptionController::OwnDevice ownDevice();
 
-    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids);
+    /**
+     * Returns whether jids have devices that messages can be encrypted for, also those supporting
+     * only OMEMO 0 if omemo0Used is true.
+     */
+    QXmppTask<bool> hasUsableDevices(const QList<QString> &jids, bool omemo0Used);
 
     void removeContactDevices(const QString &jid);
 

@@ -34,10 +34,11 @@ EncryptionController::OwnDevice OmemoController::ownDevice()
     return {m_manager->effectiveDeviceLabel(), QString::fromUtf8(m_manager->ownKey().value().toHex())};
 }
 
-QXmppTask<bool> OmemoController::hasUsableDevices(const QList<QString> &jids)
+QXmppTask<bool> OmemoController::hasUsableDevices(const QList<QString> &jids, bool omemo0Used)
 {
     using QXmpp::Omemo::Device;
     using QXmpp::Omemo::DeviceWatch;
+    using QXmpp::Omemo::Version;
 
     const auto watches = watchDevices(jids);
 
@@ -67,9 +68,9 @@ QXmppTask<bool> OmemoController::hasUsableDevices(const QList<QString> &jids)
         co_await loaded.withContext(this);
     }
 
-    co_return std::ranges::any_of(watches, [](const DeviceWatch &watch) {
-        return std::ranges::any_of(watch.devices().value(), [](const Device &device) {
-            return TRUST_LEVEL_USABLE.testFlag(device.trustLevel);
+    co_return std::ranges::any_of(watches, [omemo0Used](const DeviceWatch &watch) {
+        return std::ranges::any_of(watch.devices().value(), [omemo0Used](const Device &device) {
+            return (omemo0Used || device.version == Version::Omemo2) && TRUST_LEVEL_USABLE.testFlag(device.trustLevel);
         });
     });
 }

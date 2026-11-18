@@ -42,6 +42,7 @@
 #include "Keychain.h"
 #include "MainController.h"
 #include "Message.h"
+#include "RosterItem.h"
 #include "Settings.h"
 #include "SqlUtils.h"
 #include "SystemUtils.h"
@@ -382,8 +383,9 @@ void Database::createNewDatabase()
                                                    SQL_ATTRIBUTE(port, SQL_BOOL) SQL_ATTRIBUTE(tlsErrorsIgnored, SQL_INTEGER)
                                                        SQL_ATTRIBUTE(tlsRequirement, SQL_INTEGER) SQL_ATTRIBUTE(plainAuthAllowed, SQL_BOOL)
                                                            SQL_ATTRIBUTE(passwordVisibility, SQL_INTEGER) SQL_ATTRIBUTE(userAgentDeviceId, SQL_TEXT)
-                                                               SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(automaticMediaDownloadsRule, SQL_INTEGER)
-                                                                   SQL_ATTRIBUTE(rosterVersion, SQL_TEXT) "PRIMARY KEY(jid)"));
+                                                               SQL_ATTRIBUTE(encryptionRule, SQL_INTEGER)
+                                                                   SQL_ATTRIBUTE(automaticMediaDownloadsRule, SQL_INTEGER)
+                                                                       SQL_ATTRIBUTE(rosterVersion, SQL_TEXT) "PRIMARY KEY(jid)"));
 
     // roster
     execQuery(query,
@@ -392,12 +394,12 @@ void Database::createNewDatabase()
                   SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(origin, SQL_INTEGER)
                       SQL_ATTRIBUTE(name, SQL_TEXT) SQL_ATTRIBUTE(subscription, SQL_INTEGER) SQL_ATTRIBUTE(subscriptionStatus, SQL_TEXT)
                           SQL_ATTRIBUTE(subscriptionApproved, SQL_BOOL) SQL_ATTRIBUTE(groupChatParticipantId, SQL_TEXT) SQL_ATTRIBUTE(groupChatName, SQL_TEXT)
-                              SQL_ATTRIBUTE(groupChatDescription, SQL_TEXT) SQL_ATTRIBUTE(groupChatFlags, SQL_INTEGER) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                                  SQL_ATTRIBUTE(lastReadOwnMessageId, SQL_TEXT) SQL_ATTRIBUTE(lastReadContactMessageId, SQL_TEXT)
-                                      SQL_ATTRIBUTE(latestGroupChatMessageStanzaId, SQL_TEXT) SQL_ATTRIBUTE(latestGroupChatMessageStanzaTimestamp, SQL_TEXT)
-                                          SQL_ATTRIBUTE(readMarkerPending, SQL_BOOL) SQL_ATTRIBUTE(pinningPosition, SQL_INTEGER_NOT_NULL)
-                                              SQL_ATTRIBUTE(chatStateSendingEnabled, SQL_BOOL) SQL_ATTRIBUTE(readMarkerSendingEnabled, SQL_BOOL)
-                                                  SQL_ATTRIBUTE(notificationRule, SQL_INTEGER)
+                              SQL_ATTRIBUTE(groupChatDescription, SQL_TEXT) SQL_ATTRIBUTE(groupChatFlags, SQL_INTEGER)
+                                  SQL_ATTRIBUTE(encryptionRule, SQL_INTEGER) SQL_ATTRIBUTE(lastReadOwnMessageId, SQL_TEXT)
+                                      SQL_ATTRIBUTE(lastReadContactMessageId, SQL_TEXT) SQL_ATTRIBUTE(latestGroupChatMessageStanzaId, SQL_TEXT)
+                                          SQL_ATTRIBUTE(latestGroupChatMessageStanzaTimestamp, SQL_TEXT) SQL_ATTRIBUTE(readMarkerPending, SQL_BOOL)
+                                              SQL_ATTRIBUTE(pinningPosition, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(chatStateSendingEnabled, SQL_BOOL)
+                                                  SQL_ATTRIBUTE(readMarkerSendingEnabled, SQL_BOOL) SQL_ATTRIBUTE(notificationRule, SQL_INTEGER)
                                                       SQL_ATTRIBUTE(automaticMediaDownloadsRule, SQL_INTEGER) "PRIMARY KEY(accountJid, jid)"));
     execQuery(query,
               SQL_CREATE_TABLE(DB_TABLE_ROSTER_GROUPS,
@@ -1450,7 +1452,6 @@ std::span<const Database::Migration> Database::migrations()
                      account.passwordVisibility =
                          settings->value<AccountSettings::PasswordVisibility>(PasswordVisibility, AccountSettings::PasswordVisibility::Visible);
                      account.userAgentDeviceId = settings->value<QUuid>(UserAgentDeviceId);
-                     account.encryption = settings->value<Encryption::Enum>(Encryption, Encryption::Omemo2);
                      account.automaticMediaDownloadsRule =
                          settings->value<AccountSettings::AutomaticMediaDownloadsRule>(AutomaticDownloadsRule,
                                                                                        AccountSettings::AutomaticMediaDownloadsRule::PresenceOnly);
@@ -1480,13 +1481,14 @@ std::span<const Database::Migration> Database::migrations()
                              acc.tlsRequirement = settingsAccount->tlsRequirement;
                              acc.passwordVisibility = settingsAccount->passwordVisibility;
                              acc.userAgentDeviceId = settingsAccount->userAgentDeviceId;
-                             acc.encryption = settingsAccount->encryption;
                              acc.automaticMediaDownloadsRule = settingsAccount->automaticMediaDownloadsRule;
                          }
 
                          return *settingsAccount;
                      }();
-                     const auto record = AccountDb::createUpdateRecord({}, sqlAccount);
+                     auto record = AccountDb::createUpdateRecord({}, sqlAccount);
+                     // The column is converted to "encryptionRule" by a later migration.
+                     record.append(createSqlField(QStringLiteral("encryption"), settings->value<Encryption::Enum>(Encryption, Encryption::Omemo2)));
                      const auto updateAccountSQL = [&]() -> QString {
                          const auto driver = query.driver();
                          return QString(driver->sqlStatement(QSqlDriver::InsertStatement, QStringLiteral(DB_TABLE_ACCOUNTS), record, false))
@@ -1949,6 +1951,37 @@ std::span<const Database::Migration> Database::migrations()
                                         SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)
                                             SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL)
                                                 SQL_ATTRIBUTE(subscriberJid, SQL_TEXT_NOT_NULL) "PRIMARY KEY(account, version, jid, subscriberJid)"));
+         }},
+        {64,
+         [](QSqlQuery &query) {
+             // Replace the encryption of accounts and chats (Encryption::Enum) by rules. Chats
+             // with the encryption of their account use the account rule. Enabled encryption
+             // (OMEMO 2) includes OMEMO 0 now.
+             constexpr int oldNoEncryption = Encryption::NoEncryption;
+             constexpr int oldOmemo2 = Encryption::Omemo2;
+
+             execQuery(query, QStringLiteral("ALTER TABLE chats RENAME COLUMN encryption TO encryptionRule"));
+             execQuery(query,
+                       QStringLiteral(R"(
+                           UPDATE chats SET encryptionRule = CASE
+                               WHEN encryptionRule IS NULL
+                                   OR encryptionRule = COALESCE((SELECT encryption FROM accounts WHERE accounts.jid = chats.accountJid), %1) THEN %2
+                               WHEN encryptionRule = %3 THEN %4
+                               ELSE %5
+                           END
+                       )")
+                           .arg(oldOmemo2)
+                           .arg(Enums::toIntegral(RosterItem::EncryptionRule::Account))
+                           .arg(oldNoEncryption)
+                           .arg(Enums::toIntegral(RosterItem::EncryptionRule::NoEncryption))
+                           .arg(Enums::toIntegral(RosterItem::EncryptionRule::Omemo2AndOmemo0)));
+
+             execQuery(query, QStringLiteral("ALTER TABLE accounts RENAME COLUMN encryption TO encryptionRule"));
+             execQuery(query,
+                       QStringLiteral("UPDATE accounts SET encryptionRule = CASE WHEN encryptionRule = %1 THEN %2 ELSE %3 END WHERE encryptionRule IS NOT NULL")
+                           .arg(oldNoEncryption)
+                           .arg(Enums::toIntegral(AccountSettings::EncryptionRule::NoEncryption))
+                           .arg(Enums::toIntegral(AccountSettings::EncryptionRule::Omemo2AndOmemo0)));
          }},
     };
 
