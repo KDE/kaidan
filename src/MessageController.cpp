@@ -300,7 +300,7 @@ QFuture<bool> MessageController::retrieveBacklogMessages(const QString &jid, boo
             const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
             for (const auto &context : page.messages) {
-                handleMessage(context.message(), MessageOrigin::MamBacklog, context.decryptionState());
+                handleMessage(context, MessageOrigin::MamBacklog);
             }
 
             reportFinishedResult(*promise, page.result.complete);
@@ -386,7 +386,7 @@ void MessageController::retrieveInitialMessage(const QString &jid, bool isGroupC
                 if (message.body().isEmpty() && message.sharedFiles().isEmpty()) {
                     retrieveInitialMessage(jid, isGroupChat, page.result.resultSetReply.first());
                 } else {
-                    handleMessage(message, MessageOrigin::MamInitial, context.decryptionState());
+                    handleMessage(context, MessageOrigin::MamInitial);
                 }
             }
         }
@@ -402,7 +402,7 @@ void MessageController::retrieveAllMessages(const QString &groupChatJid)
             const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
             for (const auto &context : page.messages) {
-                handleMessage(context.message(), MessageOrigin::MamCatchUp, context.decryptionState());
+                handleMessage(context, MessageOrigin::MamCatchUp);
 
                 // Send delivery receipts for the retrieved message.
                 m_messageReceiptManager->handleMessage(context.message());
@@ -424,7 +424,7 @@ void MessageController::retrieveCatchUpMessages(const QString &latestMessageStan
                 const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
                 for (const auto &context : page.messages) {
-                    handleMessage(context.message(), MessageOrigin::MamCatchUp, context.decryptionState());
+                    handleMessage(context, MessageOrigin::MamCatchUp);
 
                     // Send delivery receipts for the retrieved message.
                     m_messageReceiptManager->handleMessage(context.message());
@@ -433,8 +433,10 @@ void MessageController::retrieveCatchUpMessages(const QString &latestMessageStan
         });
 }
 
-void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin origin, QXmpp::Messages::DecryptionState decryptionState)
+void MessageController::handleMessage(const QXmpp::Messages::Context &context, MessageOrigin origin)
 {
+    const auto &msg = context.message();
+    const auto decryptionState = context.decryptionState();
     const auto accountJid = m_accountSettings->jid();
     const auto senderJid = QXmppUtils::jidToBareJid(msg.from());
 
@@ -519,7 +521,9 @@ void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin ori
     // A message encrypted by this device and reflected by a group chat or the chat with oneself
     // has no decrypted body, because a sending device does not encrypt for itself.
     // It is needed for marking the sent message as delivered.
-    const auto reflectedEncrypted = decryptionState == DecryptionState::SentByThisDevice;
+    // Other encrypted messages sent by this device (e.g., delivery receipts retrieved via MAM) have
+    // no origin ID and are ignored.
+    const auto reflectedEncrypted = decryptionState == DecryptionState::SentByThisDevice && !msg.originId().isEmpty();
 
     if (!reflectedEncrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
         return;
@@ -572,8 +576,22 @@ void MessageController::handleMessage(const QXmppMessage &msg, MessageOrigin ori
     parseSharedFiles(msg, message);
 
     if (decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted) {
+        // The encryption is not announced by the message itself (e.g., via Explicit Message
+        // Encryption) for all encryption protocols.
+        const auto &metadata = context.e2eeMetadata();
+        const auto encryption = metadata ? QXmpp::E2ee::toMethod(metadata->encryptionNamespace()) : msg.encryptionMethod();
+
+        QString encryptionName = msg.encryptionName();
+
+        // OMEMO 0 is called "legacy OMEMO" as in the rest of the user interface.
+        if (encryption == QXmpp::Omemo0) {
+            encryptionName = tr("legacy OMEMO");
+        } else if (encryptionName.isEmpty() && metadata) {
+            encryptionName = QXmpp::E2ee::name(metadata->encryptionNamespace());
+        }
+
         message.setPreparedBody(
-            tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(msg.encryptionName()));
+            tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(encryptionName));
     } else {
         // Do not use the file sharing fallback body.
         if (messageBody != msg.outOfBandUrl()) {
@@ -1171,7 +1189,7 @@ QXmppTask<void> MessageController::selectEncryption(QXmpp::Messages::EncryptionS
 QXmpp::HookResult MessageController::handleReceivedMessage(QXmpp::Messages::Context &context)
 {
     // Messages from MAM are only returned to the retrieving functions.
-    handleMessage(context.message(), MessageOrigin::Stream, context.decryptionState());
+    handleMessage(context, MessageOrigin::Stream);
     return QXmpp::HookResult::Continue;
 }
 

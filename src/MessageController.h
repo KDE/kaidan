@@ -99,7 +99,7 @@ private:
     /**
      * Handles incoming messages from the server.
      */
-    void handleMessage(const QXmppMessage &msg, MessageOrigin origin, QXmpp::Messages::DecryptionState decryptionState);
+    void handleMessage(const QXmpp::Messages::Context &context, MessageOrigin origin);
 
     void updateLatestMessage(const QString &chatJid, const QString &stanzaId, const QDateTime &timestamp, bool receivedFromGroupChat);
 
