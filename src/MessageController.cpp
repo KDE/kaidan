@@ -101,13 +101,18 @@ MessageController::MessageController(AccountSettings *accountSettings,
     });
 }
 
-QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message, const QXmppSendStanzaParams &params)
+// Ensures that a message containing files but without a body is stored/archived via MAM by the
+// server.
+static void addStoreHint(QXmppMessage &message)
 {
-    // Ensure that a message containing files but without a body is stored/archived via MAM by the
-    // server.
     if (!message.sharedFiles().isEmpty() && message.body().isEmpty()) {
         message.addHint(QXmppMessage::Store);
     }
+}
+
+QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message, const QXmppSendStanzaParams &params)
+{
+    addStoreHint(message);
 
     auto promise = std::make_shared<QPromise<QXmpp::SendResult>>();
     promise->start();
@@ -124,7 +129,7 @@ void MessageController::sendMessageWithChatEncryption(Message message)
     const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid);
     const auto isEncryptionEnabled = rosterItem && rosterItem->effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption;
 
-    // The OMEMO version used for each device is only known after sending.
+    // The OMEMO version actually used is set after sending.
     message.encryption = isEncryptionEnabled ? Encryption::Omemo2 : Encryption::NoEncryption;
 
     MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
@@ -227,6 +232,7 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
     message.receiptRequested = !message.isGroupChatMessage();
 
     auto xmppMessage = message.toQXmpp();
+    addStoreHint(xmppMessage);
 
     // The message is sent unencrypted although the encryption is enabled for its chat if it has
     // been composed while the encryption was disabled.
@@ -235,14 +241,14 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
         params.setForcedEncryption(QString());
     }
 
-    send(std::move(xmppMessage), params)
+    m_client->sendMessage(std::move(xmppMessage), params)
         .then(this,
               [this,
                accountJid = m_accountSettings->jid(),
                chatJid = message.chatJid,
                messageId = message.id,
                fileFallbackMessages = message.fileFallbackMessages(),
-               params](QXmpp::SendResult result) mutable {
+               params](QXmpp::Result<QXmpp::Messages::Sent> &&result) mutable {
                   if (const auto error = std::get_if<QXmppError>(&result)) {
                       qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
 
@@ -259,9 +265,13 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
                           msg.errorText = errorText;
                       });
                   } else {
-                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [](Message &msg) {
+                      // QXmpp reports the OMEMO version used for at least one device.
+                      const auto encryption = Encryption::fromNamespace(std::get<QXmpp::Messages::Sent>(result).encryption());
+
+                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [encryption](Message &msg) {
                           msg.deliveryState = Enums::DeliveryState::Sent;
                           msg.errorText.clear();
+                          msg.encryption = encryption;
                       });
 
                       for (auto &fileFallbackMessage : fileFallbackMessages) {

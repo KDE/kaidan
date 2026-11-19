@@ -148,8 +148,18 @@ MessageModel *ChatController::messageModel() const
 
 Encryption::Enum ChatController::activeEncryption() const
 {
-    // The OMEMO version used for each device is only known after sending.
-    return isEncryptionEnabled() ? Encryption::Omemo2 : Encryption::NoEncryption;
+    if (!isEncryptionEnabled()) {
+        return Encryption::NoEncryption;
+    }
+
+    // With both versions, a message is encrypted with OMEMO 2 if any device of the chat uses it,
+    // otherwise with OMEMO 0. The version actually used is stored after sending.
+    if (rosterItem().effectiveEncryptionRule() == RosterItem::EncryptionRule::Omemo2AndOmemo0 && !m_chatEncryptionWatcher->jids().isEmpty()
+        && !m_chatEncryptionWatcher->isLoading() && !m_chatEncryptionWatcher->hasUsableOmemo2Devices()) {
+        return Encryption::Omemo0;
+    }
+
+    return Encryption::Omemo2;
 }
 
 bool ChatController::isEncryptionEnabled() const
