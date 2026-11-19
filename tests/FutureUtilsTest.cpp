@@ -22,6 +22,10 @@ private:
     Q_SLOT void testAwaitVoid();
     Q_SLOT void testAwaitCanceled();
     Q_SLOT void testAwaitContextDestroyed();
+    Q_SLOT void testReturnFuture();
+    Q_SLOT void testReturnVoidFuture();
+    Q_SLOT void testReturnFutureCanceled();
+    Q_SLOT void testReturnFutureException();
 };
 
 namespace
@@ -203,6 +207,92 @@ void FutureUtilsTest::testAwaitContextDestroyed()
     waitFor(task);
     QVERIFY(resumed);
     QVERIFY(destroyed);
+}
+
+void FutureUtilsTest::testReturnFuture()
+{
+    auto immediate = []() -> QFuture<int> {
+        co_return 1;
+    };
+
+    auto future = immediate();
+    QVERIFY(future.isFinished());
+    QCOMPARE(future.result(), 1);
+
+    QPromise<int> promise;
+    promise.start();
+
+    auto awaiting = [](QFuture<int> future) -> QFuture<QString> {
+        co_return QString::number(co_await future + 1);
+    };
+
+    // chain of coroutines returning futures
+    auto outer = [&awaiting](QFuture<int> future) -> QFuture<QString> {
+        co_return co_await awaiting(future) + u"!"_s;
+    };
+
+    auto result = outer(promise.future());
+    QVERIFY(!result.isFinished());
+
+    promise.addResult(41);
+    promise.finish();
+
+    QTRY_VERIFY(result.isFinished());
+    QVERIFY(!result.isCanceled());
+    QCOMPARE(result.result(), u"42!"_s);
+}
+
+void FutureUtilsTest::testReturnVoidFuture()
+{
+    QPromise<void> promise;
+    promise.start();
+    bool done = false;
+
+    auto coroutine = [](QFuture<void> future, bool &done) -> QFuture<void> {
+        co_await future;
+        done = true;
+    };
+
+    auto future = coroutine(promise.future(), done);
+    QVERIFY(!future.isFinished());
+
+    promise.finish();
+
+    QTRY_VERIFY(future.isFinished());
+    QVERIFY(!future.isCanceled());
+    QVERIFY(done);
+}
+
+void FutureUtilsTest::testReturnFutureCanceled()
+{
+    QPromise<int> promise;
+    promise.start();
+
+    auto coroutine = [](QFuture<int> future) -> QFuture<int> {
+        co_return co_await future;
+    };
+
+    auto future = coroutine(promise.future());
+    QVERIFY(!future.isFinished());
+
+    promise.future().cancel();
+    promise.finish();
+
+    QTRY_VERIFY(future.isFinished());
+    QVERIFY(future.isCanceled());
+    QCOMPARE(future.resultCount(), 0);
+}
+
+void FutureUtilsTest::testReturnFutureException()
+{
+    auto coroutine = []() -> QFuture<int> {
+        throw std::runtime_error("error");
+        co_return 1;
+    };
+
+    auto future = coroutine();
+    QVERIFY(future.isFinished());
+    QVERIFY_THROWS_EXCEPTION(std::runtime_error, future.result());
 }
 
 QTEST_GUILESS_MAIN(FutureUtilsTest)

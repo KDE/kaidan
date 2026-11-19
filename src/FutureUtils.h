@@ -121,6 +121,63 @@ QFutureAwaiter<T> withContext(QFuture<T> future, const QObject *context)
 }
 
 template<typename T>
+struct QFutureCoroutinePromiseBase {
+    QPromise<T> promise;
+
+    QFutureCoroutinePromiseBase()
+    {
+        promise.start();
+    }
+
+    QFuture<T> get_return_object()
+    {
+        return promise.future();
+    }
+    std::suspend_never initial_suspend() noexcept
+    {
+        return {};
+    }
+    std::suspend_never final_suspend() noexcept
+    {
+        return {};
+    }
+
+    void unhandled_exception()
+    {
+        promise.setException(std::current_exception());
+        promise.finish();
+    }
+};
+
+template<typename T>
+struct QFutureCoroutinePromise : QFutureCoroutinePromiseBase<T> {
+    void return_value(T value)
+    {
+        this->promise.addResult(std::move(value));
+        this->promise.finish();
+    }
+};
+
+template<>
+struct QFutureCoroutinePromise<void> : QFutureCoroutinePromiseBase<void> {
+    void return_void()
+    {
+        promise.finish();
+    }
+};
+
+/**
+ * Allows functions returning a QFuture to be coroutines using co_return.
+ *
+ * The future is canceled if the coroutine is destroyed before co_return, e.g., because an awaited
+ * future was canceled.
+ */
+template<typename T, typename... Args>
+struct std::coroutine_traits<QFuture<T>, Args...> {
+    using promise_type = QFutureCoroutinePromise<T>;
+};
+
+template<typename T>
 void reportFinishedResult(QPromise<T> &promise, const T &result)
 {
     promise.addResult(result);
