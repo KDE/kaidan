@@ -128,7 +128,7 @@ Item {
 						// Encryption is set for the current chat but this message is unencrypted.
 						return qsTr("Unencrypted")
 					}
-				} else if (root.message.chatController !== Encryption.NoEncryption && root.message.trustLevel === Message.TrustLevel.Untrusted){
+				} else if (root.message.chatController.isEncryptionEnabled && root.message.trustLevel === Message.TrustLevel.Untrusted) {
 					// Encryption is set for the current chat but the key of this message's sender
 					// is not trusted.
 					return qsTr("Untrusted")

@@ -263,7 +263,7 @@ public:
     Encryption::Enum encryption = Encryption::NoEncryption;
     // ID of this message's sender's public long-term end-to-end encryption key.
     QByteArray senderKey;
-    QXmpp::TrustLevel preciseTrustLevel;
+    QXmpp::TrustLevel preciseTrustLevel = QXmpp::TrustLevel::Undecided;
     // Delivery state of the message, like if it was sent successfully or if it was already delivered
     DeliveryState deliveryState = DeliveryState::Sent;
     bool isSpoiler = false;
