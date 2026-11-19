@@ -6,15 +6,119 @@
 
 #pragma once
 
+// std
+#include <coroutine>
+#include <memory>
 // Qt
 #include <QFuture>
-// std
-#include <memory>
+#include <QFutureWatcher>
+#include <QThread>
 // QXmpp
 #include <QXmppPromise.h>
 #include <QXmppTask.h>
 // Kaidan
 #include "Algorithms.h"
+
+/**
+ * Awaiter for co_await'ing a QFuture in a coroutine.
+ *
+ * The coroutine is resumed on the thread that awaits the future, so that thread needs an event
+ * loop.
+ * If the future is canceled (which includes futures that failed with an exception) or the
+ * context object is destroyed before the future finishes, the coroutine is destroyed instead of
+ * resumed, like an awaited QXmppTask that is canceled.
+ */
+template<typename T>
+class QFutureAwaiter
+{
+public:
+    explicit QFutureAwaiter(QFuture<T> future, const QObject *context = nullptr)
+        : m_future(std::move(future))
+        , m_context(context)
+    {
+    }
+    QFutureAwaiter(const QFutureAwaiter &) = delete;
+    QFutureAwaiter &operator=(const QFutureAwaiter &) = delete;
+
+    ~QFutureAwaiter()
+    {
+        if (m_watcher) {
+            m_watcher->disconnect();
+            QObject::disconnect(m_contextConnection);
+            m_watcher->deleteLater();
+        }
+    }
+
+    bool await_ready() const
+    {
+        return m_future.isFinished() && !m_future.isCanceled();
+    }
+
+    void await_suspend(std::coroutine_handle<> handle)
+    {
+        if (m_future.isCanceled()) {
+            handle.destroy();
+            return;
+        }
+
+        Q_ASSERT(!m_context || m_context->thread() == QThread::currentThread());
+
+        // Destroying the handle also destroys this awaiter, which cleans up the watcher.
+        m_watcher = new QFutureWatcher<T>;
+        QObject::connect(m_watcher, &QFutureWatcherBase::finished, m_watcher, [watcher = m_watcher, handle]() {
+            if (watcher->isCanceled()) {
+                handle.destroy();
+            } else {
+                handle.resume();
+            }
+        });
+
+        if (m_context) {
+            m_contextConnection = QObject::connect(m_context, &QObject::destroyed, m_watcher, [handle]() {
+                handle.destroy();
+            });
+        }
+
+        m_watcher->setFuture(m_future);
+    }
+
+    T await_resume()
+    {
+        if constexpr (std::is_void_v<T>) {
+            return;
+        } else if constexpr (std::is_copy_constructible_v<T>) {
+            return m_future.result();
+        } else {
+            return m_future.takeResult();
+        }
+    }
+
+private:
+    QFuture<T> m_future;
+    const QObject *m_context;
+    QFutureWatcher<T> *m_watcher = nullptr;
+    QMetaObject::Connection m_contextConnection;
+};
+
+template<typename T>
+QFutureAwaiter<T> operator co_await(QFuture<T> future)
+{
+    return QFutureAwaiter<T>(std::move(future));
+}
+
+/**
+ * Returns an awaiter for a future that only resumes the coroutine if context is still alive.
+ *
+ * Use it in member functions to make sure that "this" still exists after co_await:
+ * \code
+ * auto result = co_await withContext(future, this);
+ * \endcode
+ */
+template<typename T>
+QFutureAwaiter<T> withContext(QFuture<T> future, const QObject *context)
+{
+    return QFutureAwaiter<T>(std::move(future), context);
+}
 
 template<typename T>
 void reportFinishedResult(QPromise<T> &promise, const T &result)
