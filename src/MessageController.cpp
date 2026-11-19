@@ -830,8 +830,17 @@ bool MessageController::handleCorrection(const Message &message,
             return;
         }
 
+        // An encrypted message is only replaced by an encrypted correction, since a server could
+        // inject an unencrypted one. The correction may come from another device of the sender.
+        // A message encrypted with OMEMO 2 is only replaced by a correction encrypted with OMEMO 2,
+        // since the marker of a correction is in the clear with OMEMO 0, so a server could make it
+        // reference another message. Other corrections are kept as new messages.
+        const auto isDowngrade = storedMessage.encryption == Encryption::Omemo2
+            ? message.encryption != Encryption::Omemo2
+            : storedMessage.encryption != Encryption::NoEncryption && message.encryption == Encryption::NoEncryption;
+
         // Kaidan's own limits must not cause the message to be lost.
-        if (!MessageDb::instance()->_isMessageModifiable(storedMessage, message.isOwn, message.timestamp)) {
+        if (isDowngrade || !MessageDb::instance()->_isMessageModifiable(storedMessage, message.isOwn, message.timestamp)) {
             MessageDb::instance()->_addMessage(message, origin);
             return;
         }
@@ -875,11 +884,25 @@ bool MessageController::handleRetraction(const QXmppMessage &msg,
     }
 
     const auto timestamp = msg.stamp().isValid() ? msg.stamp().toUTC() : QDateTime::currentDateTimeUtc();
+    // A retraction received next to a body encrypted with OMEMO 0 is in the clear.
+    const auto e2eeMetadata = msg.e2eeMetadata();
+    const auto isEncrypted = e2eeMetadata && e2eeMetadata->contentEncryption() == QXmpp::E2ee::ContentEncryption::Sce;
 
     MessageDb::instance()->applyMessageRetraction(accountJid,
                                                   chatJid,
                                                   retraction->retractedId(),
-                                                  [isOwnMessage, groupChatSenderId, timestamp](const Message &message) {
+                                                  [isOwnMessage, groupChatSenderId, timestamp, isEncrypted](const Message &message) {
+                                                      // A message encrypted with OMEMO 2 is only removed by an encrypted
+                                                      // retraction, since a server could inject one in the clear. The
+                                                      // retraction may come from another device of the sender.
+                                                      // Retractions of other messages are accepted in the clear, since OMEMO 0
+                                                      // clients (e.g., Dino) send them unencrypted and OMEMO 0 does not
+                                                      // protect them anyway: A server could add a retraction in the clear to
+                                                      // a message encrypted with OMEMO 0.
+                                                      if (message.encryption == Encryption::Omemo2 && !isEncrypted) {
+                                                          return false;
+                                                      }
+
                                                       return message.groupChatSenderId == groupChatSenderId
                                                           && MessageDb::instance()->_isMessageModifiable(message, isOwnMessage, timestamp);
                                                   });
