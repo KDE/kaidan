@@ -39,6 +39,21 @@ void OmemoController::removeContactDevices(const QString &jid)
     m_manager->removeContactDevices(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()));
 }
 
+bool OmemoController::isAuthenticationUri(const QXmppUri &uri)
+{
+    return QXmpp::OmemoManager::isAuthenticationUri(uri);
+}
+
+void OmemoController::authenticateKeys(const QXmppUri &uri)
+{
+    m_manager->authenticate(uri);
+}
+
+void OmemoController::authenticateKey(const QString &jid, const QByteArray &keyId)
+{
+    m_manager->authenticate(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()), {keyId});
+}
+
 QFuture<void> OmemoController::reset()
 {
     return m_manager->resetOwnDevice().toFuture(this);

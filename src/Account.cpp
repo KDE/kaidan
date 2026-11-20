@@ -14,7 +14,6 @@
 #include <QXmppUtils.h>
 // Kaidan
 #include "AccountDb.h"
-#include "AtmController.h"
 #include "AvatarCache.h"
 #include "Blocking.h"
 #include "CallController.h"
@@ -569,7 +568,6 @@ Account::Account(AccountSettings::Data accountSettingsData, QObject *parent)
     , m_connection(new Connection(m_clientController, this))
     , m_avatarCache(new AvatarCache(m_settings, this))
     , m_presenceCache(new PresenceCache(this))
-    , m_atmController(new AtmController(m_clientController->omemoManager(), this))
     , m_blockingController(new BlockingController(m_settings, m_connection, m_clientController, this))
     , m_encryptionController(new EncryptionController(m_clientController->omemoManager(), this))
     , m_rosterController(new RosterController(m_settings, m_connection, m_encryptionController, m_clientController->rosterManager(), this))
@@ -617,11 +615,6 @@ Connection *Account::connection() const
 ClientController *Account::clientController() const
 {
     return m_clientController;
-}
-
-AtmController *Account::atmController() const
-{
-    return m_atmController;
 }
 
 BlockingController *Account::blockingController() const

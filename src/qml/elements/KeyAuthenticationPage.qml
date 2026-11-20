@@ -88,7 +88,7 @@ ExplanationOptionsTogglePage {
 								if (Utils.validateEncryptionKeyId(keyId)) {
 									encryptionKeyBusyIndicator.visible = true
 
-									root.account.atmController.authenticateKey(root.jid, keyId)
+									root.account.encryptionController.authenticateKey(root.jid, keyId)
 									encryptionKeyField.clear()
 									passiveNotification(qsTr("Device verified"))
 

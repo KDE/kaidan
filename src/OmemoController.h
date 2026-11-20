@@ -32,6 +32,10 @@ public:
 
     void removeContactDevices(const QString &jid);
 
+    static bool isAuthenticationUri(const QXmppUri &uri);
+    void authenticateKeys(const QXmppUri &uri);
+    void authenticateKey(const QString &jid, const QByteArray &keyId);
+
     QFuture<void> reset();
     QFuture<void> resetLocally();
 

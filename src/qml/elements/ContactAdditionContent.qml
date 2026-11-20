@@ -39,13 +39,13 @@ ConfirmationArea {
 				switch (account.rosterController.addContactWithUri(xmppUri, name)) {
 				case RosterController.ContactAdditionWithUriResult.AddingContact:
 					// Try to authenticate or distrust keys.
-					switch (account.atmController.makeTrustDecisionsWithUri(xmppUri)) {
-					case AtmController.TrustDecisionWithUriResult.MakingTrustDecisions:
+					switch (account.encryptionController.makeTrustDecisionsWithUri(xmppUri)) {
+					case EncryptionController.TrustDecisionWithUriResult.MakingTrustDecisions:
 						showPassiveNotification(qsTr("Trust decisions made for contact"), Kirigami.Units.veryLongDuration * 4)
 						break
-					case AtmController.TrustDecisionWithUriResult.JidUnexpected:
+					case EncryptionController.TrustDecisionWithUriResult.JidUnexpected:
 						break
-					case AtmController.TrustDecisionWithUriResult.InvalidUri:
+					case EncryptionController.TrustDecisionWithUriResult.InvalidUri:
 						break
 					}
 

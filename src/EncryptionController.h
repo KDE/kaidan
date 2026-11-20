@@ -29,6 +29,16 @@ class EncryptionController : public QObject
     QML_UNCREATABLE("Not creatable from QML")
 
 public:
+    /**
+     * Result for making trust decisions by an XMPP URI specifying how the URI is used.
+     */
+    enum class TrustDecisionWithUriResult {
+        MakingTrustDecisions, ///< The trust decisions are being made.
+        JidUnexpected, ///< The URI's JID is not the expected one.
+        InvalidUri, ///< The URI cannot be used for trust decisions.
+    };
+    Q_ENUM(TrustDecisionWithUriResult)
+
     struct OwnDevice {
         QString label;
         QString keyId;
@@ -60,6 +70,24 @@ public:
     Q_SIGNAL void ownDeviceChanged();
 
     void removeContactDevices(const QString &jid);
+
+    /**
+     * Authenticates or distrusts end-to-end encryption keys with a given XMPP URI
+     * (e.g., from a scanned QR code).
+     *
+     * Only if the URI's JID matches the expectedJid or no expectedJid is
+     * passed, the trust decision is made.
+     *
+     * @param uriString string which can be an XMPP Trust Message URI
+     * @param expectedJid JID of the key owner whose keys are expected to be
+     *        authenticated or none to allow all JIDs
+     */
+    Q_INVOKABLE TrustDecisionWithUriResult makeTrustDecisionsWithUri(const QString &uriString, const QString &expectedJid = {});
+
+    /**
+     * Authenticates the key of jid with a key ID entered by the user (hex).
+     */
+    Q_INVOKABLE void authenticateKey(const QString &jid, const QString &keyId);
 
     QFuture<void> reset();
     QFuture<void> resetLocally();

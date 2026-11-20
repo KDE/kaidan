@@ -46,8 +46,6 @@ target_sources(libkaidancore PRIVATE
     AccountMigrationData.cpp
     AccountMigrationData.h
     Algorithms.h
-    AtmController.cpp
-    AtmController.h
     AuthenticatableEncryptionKeyModel.cpp
     AuthenticatableEncryptionKeyModel.h
     AuthenticatedEncryptionKeyModel.cpp

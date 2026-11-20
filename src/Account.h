@@ -25,7 +25,6 @@ constexpr quint16 AUTO_DETECT_PORT = 0;
 // Qt
 class QGeoCoordinate;
 // Kaidan
-class AtmController;
 class AvatarCache;
 class BlockingController;
 class CallController;
@@ -342,7 +341,6 @@ class Account : public QObject
     Q_PROPERTY(AccountSettings *settings MEMBER m_settings CONSTANT)
     Q_PROPERTY(Connection *connection MEMBER m_connection CONSTANT)
 
-    Q_PROPERTY(AtmController *atmController READ atmController CONSTANT)
     Q_PROPERTY(BlockingController *blockingController READ blockingController CONSTANT)
     Q_PROPERTY(CallController *callController READ callController CONSTANT)
     Q_PROPERTY(EncryptionController *encryptionController READ encryptionController CONSTANT)
@@ -376,7 +374,6 @@ public:
 
     ClientController *clientController() const;
 
-    AtmController *atmController() const;
     BlockingController *blockingController() const;
     CallController *callController() const;
     EncryptionController *encryptionController() const;
@@ -437,7 +434,6 @@ private:
     AvatarCache *const m_avatarCache;
     PresenceCache *const m_presenceCache;
 
-    AtmController *const m_atmController;
     BlockingController *const m_blockingController;
     EncryptionController *const m_encryptionController;
     RosterController *const m_rosterController;

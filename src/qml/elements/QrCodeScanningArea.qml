@@ -58,8 +58,8 @@ GridLayout {
 
 				// Try to authenticate or distrust keys.
 				if (processTrust) {
-					switch (root.account.atmController.makeTrustDecisionsWithUri(result.text, root.onlyForTrustDecisions ? root.jid : "")) {
-					case AtmController.TrustDecisionWithUriResult.MakingTrustDecisions:
+					switch (root.account.encryptionController.makeTrustDecisionsWithUri(result.text, root.onlyForTrustDecisions ? root.jid : "")) {
+					case EncryptionController.TrustDecisionWithUriResult.MakingTrustDecisions:
 						if (root.forOwnDevices) {
 							showPassiveNotification(qsTr("Trust decisions made for other own device - Continue with step 2"), Kirigami.Units.veryLongDuration * 4)
 						} else {
@@ -67,7 +67,7 @@ GridLayout {
 						}
 
 						break
-					case AtmController.TrustDecisionWithUriResult.JidUnexpected:
+					case EncryptionController.TrustDecisionWithUriResult.JidUnexpected:
 						if (root.onlyForTrustDecisions) {
 							if (root.forOwnDevices) {
 								showPassiveNotification(qsTr("This QR code is not for your other device"), Kirigami.Units.veryLongDuration * 4)
@@ -77,7 +77,7 @@ GridLayout {
 						}
 
 						break
-					case AtmController.TrustDecisionWithUriResult.InvalidUri:
+					case EncryptionController.TrustDecisionWithUriResult.InvalidUri:
 						if (root.onlyForTrustDecisions) {
 							showPassiveNotification(qsTr("This QR code is not for trust decisions"), Kirigami.Units.veryLongDuration * 4)
 						}
