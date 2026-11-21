@@ -232,6 +232,7 @@ void MessageComposition::correct()
 
             if (message.deliveryState != Enums::DeliveryState::Pending) {
                 message.id = QXmppUtils::generateStanzaUuid();
+                message.originId = message.id;
 
                 // Set "replaceId" only on first correction.
                 // That way, "replaceId" stays the ID of the originally corrected message.
