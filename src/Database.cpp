@@ -112,6 +112,19 @@ public:
         if (!database.open()) {
             qFatal("Cannot open database: %s", qPrintable(database.lastError().text()));
         }
+
+        // With WAL, a commit only appends to the log instead of rewriting pages via a rollback
+        // journal.
+        // NORMAL syncs the log only on checkpoints: After a power loss or an OS crash, the latest
+        // transactions may be rolled back but the database stays consistent.
+        QSqlQuery query(database);
+        if (!query.exec(QStringLiteral("PRAGMA journal_mode = WAL")) || !query.next()
+            || query.value(0).toString().compare(QLatin1String("wal"), Qt::CaseInsensitive) != 0) {
+            qCWarning(KAIDAN_CORE_LOG) << "Could not enable write-ahead logging for database:" << query.lastError().text();
+        }
+        if (!query.exec(QStringLiteral("PRAGMA synchronous = NORMAL"))) {
+            qCWarning(KAIDAN_CORE_LOG) << "Could not set synchronous mode for database:" << query.lastError().text();
+        }
     }
 
     ~DbConnection()
