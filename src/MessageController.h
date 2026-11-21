@@ -132,7 +132,7 @@ private:
     static std::optional<File> parseOobUrl(const QXmppOutOfBandUrl &url, qint64 fileGroupId);
 
     void sendPendingMessages();
-    Encryption::Enum currentEncryption(const Message &message) const;
+    QXmpp::EncryptionMethod currentEncryption(const Message &message) const;
     void updateEncryptionOfPendingMessages(const QString &chatJid = {});
     void sendPendingMessageReactions();
     void sendPendingMessageRetractions();

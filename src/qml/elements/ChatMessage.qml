@@ -41,7 +41,7 @@ Controls.ItemDelegate {
 	property string replyToName
 	property string replyId
 	property string replyQuote
-	property int encryption
+	property bool isEncrypted
 	property int trustLevel
 	property string messageBody
 	property string date

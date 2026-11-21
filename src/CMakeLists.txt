@@ -82,7 +82,6 @@ target_sources(libkaidancore PRIVATE
     DiscoveryController.h
     EmojiModel.cpp
     EmojiModel.h
-    Encryption.h
     EncryptionController.cpp
     EncryptionController.h
     EncryptionKeyModel.cpp

@@ -16,7 +16,6 @@
 #include <QXmppError.h>
 // Kaidan
 #include "Account.h"
-#include "Encryption.h"
 #include "RosterItem.h"
 
 class QDomElement;

@@ -323,6 +323,11 @@ QString Message::senderJid() const
     return chatJid;
 }
 
+bool Message::isEncrypted() const
+{
+    return encryption != QXmpp::NoEncryption;
+}
+
 bool Message::isGroupChatMessage() const
 {
     return !groupChatSenderId.isEmpty();

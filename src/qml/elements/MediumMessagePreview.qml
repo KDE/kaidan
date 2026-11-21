@@ -33,7 +33,7 @@ MediumPreview {
 				} else if (!root.file.locallyAvailable) {
 					root.message.chatController.account.fileSharingController.downloadFile(root.message.chatController.jid, root.message.msgId, root.file)
 				} else if (transferProgressBar.fileUploadNeeded) {
-					root.message.chatController.account.fileSharingController.sendFile(root.message.chatController.jid, root.message.msgId, root.file, message.encryption !== Encryption.NoEncryption)
+					root.message.chatController.account.fileSharingController.sendFile(root.message.chatController.jid, root.message.msgId, root.file, message.isEncrypted)
 				} else {
 					root.openMediaViewerRequested()
 				}

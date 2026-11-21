@@ -13,7 +13,6 @@
 #include <QXmppOmemoManager.h>
 #include <QXmppTrustLevel.h>
 // Kaidan
-#include "Encryption.h"
 #include "RosterItem.h"
 
 class OmemoController;

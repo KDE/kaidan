@@ -123,7 +123,7 @@ Item {
 		// warning for different encryption corner cases
 		ScalableText {
 			text: {
-				if (root.message.encryption === Encryption.NoEncryption) {
+				if (!root.message.isEncrypted) {
 					if (root.message.chatController.isEncryptionEnabled) {
 						// Encryption is set for the current chat but this message is unencrypted.
 						return qsTr("Unencrypted")
@@ -157,7 +157,7 @@ Item {
 		}
 
 		Kirigami.Icon {
-			source: root.message.encryption === Encryption.NoEncryption ? "channel-insecure-symbolic" : "channel-secure-symbolic"
+			source: root.message.isEncrypted ? "channel-secure-symbolic" : "channel-insecure-symbolic"
 			Layout.preferredWidth: Kirigami.Units.iconSizes.small
 			Layout.preferredHeight: Layout.preferredWidth
 		}
@@ -176,7 +176,7 @@ Item {
 
 				return "security-low-symbolic"
 			}
-			visible: root.message.encryption !== Encryption.NoEncryption
+			visible: root.message.isEncrypted
 			Layout.preferredWidth: Kirigami.Units.iconSizes.small
 			Layout.preferredHeight: Layout.preferredWidth
 		}

@@ -15,7 +15,6 @@
 #include "AccountMigrationController.h"
 #include "AccountMigrationData.h"
 #include "Database.h"
-#include "Encryption.h"
 #include "GroupChatUserDb.h"
 #include "Keychain.h"
 #include "MessageDb.h"

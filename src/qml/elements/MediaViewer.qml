@@ -408,7 +408,7 @@ Controls.Control {
 								} else if (!file.locallyAvailable) {
 									root.chatController.account.fileSharingController.downloadFile(chatJid, messageId, file)
 								} else {
-									root.chatController.account.fileSharingController.sendFile(chatJid, messageId, file, message.encryption !== Encryption.NoEncryption)
+									root.chatController.account.fileSharingController.sendFile(chatJid, messageId, file, message.isEncrypted)
 								}
 							}
 						}

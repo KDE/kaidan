@@ -521,21 +521,21 @@ void MessageDbTest::testTrustLevelAfterChangingEncryption()
     auto message = createMessage(s_chatJid, QStringLiteral("trust-level"));
     message.isOwn = true;
     message.deliveryState = DeliveryState::Pending;
-    message.encryption = Encryption::Omemo2;
+    message.encryption = QXmpp::Omemo2;
     addMessage(message);
 
     QSignalSpy spy(messageDb, &MessageDb::messageUpdated);
-    const auto setEncryption = [&](Encryption::Enum encryption) {
+    const auto setEncryption = [&](QXmpp::EncryptionMethod encryption) {
         wait(messageDb->updateMessage(s_accountJid, s_chatJid, message.id, [encryption](Message &message) {
             message.encryption = encryption;
         }));
         return spy.takeLast().at(0).value<Message>();
     };
 
-    QVERIFY(!setEncryption(Encryption::NoEncryption).isEncrypted());
+    QVERIFY(!setEncryption(QXmpp::NoEncryption).isEncrypted());
 
     // The message is sent by this device.
-    const auto encryptedMessage = setEncryption(Encryption::Omemo2);
+    const auto encryptedMessage = setEncryption(QXmpp::Omemo2);
     QVERIFY(encryptedMessage.isEncrypted());
     QCOMPARE(encryptedMessage.trustLevel(), Message::TrustLevel::Authenticated);
 }

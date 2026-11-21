@@ -12,7 +12,6 @@
 #include "Account.h"
 #include "AccountDb.h"
 #include "Database.h"
-#include "Encryption.h"
 #include "GroupChatUserDb.h"
 #include "Keychain.h"
 #include "MessageDb.h"

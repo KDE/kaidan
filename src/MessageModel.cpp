@@ -96,7 +96,7 @@ QHash<int, QByteArray> MessageModel::roleNames() const
     roles[NextDate] = QByteArrayLiteral("nextDate");
     roles[Time] = QByteArrayLiteral("time");
     roles[Body] = QByteArrayLiteral("body");
-    roles[Encryption] = QByteArrayLiteral("encryption");
+    roles[IsEncrypted] = QByteArrayLiteral("isEncrypted");
     roles[TrustLevel] = QByteArrayLiteral("trustLevel");
     roles[DeliveryState] = QByteArrayLiteral("deliveryState");
     roles[DeliveryStateIcon] = QByteArrayLiteral("deliveryStateIcon");
@@ -265,8 +265,8 @@ QVariant MessageModel::data(const QModelIndex &index, int role) const
         return QLocale::system().toString(msg.timestamp.toLocalTime().time(), QLocale::ShortFormat);
     case Body:
         return msg.text();
-    case Encryption:
-        return msg.encryption;
+    case IsEncrypted:
+        return msg.isEncrypted();
     case TrustLevel:
         return QVariant::fromValue(msg.trustLevel());
     case DeliveryState:
@@ -1182,8 +1182,8 @@ void MessageModel::updateTrustLevels(const QList<QXmpp::Omemo::Device> &devices)
     for (auto i = 0; i < m_messages.size(); ++i) {
         auto &message = m_messages[i];
 
-        // Messages sent by this device have no sender key.
-        if (message.encryption == Encryption::NoEncryption || message.senderKey.isEmpty()) {
+        // Unencrypted messages and messages sent by this device have no sender key.
+        if (message.senderKey.isEmpty()) {
             continue;
         }
 

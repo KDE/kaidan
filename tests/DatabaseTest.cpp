@@ -15,7 +15,6 @@
 #include "Account.h"
 #include "Algorithms.h"
 #include "Database.h"
-#include "Encryption.h"
 #include "RosterItem.h"
 #include "Settings.h"
 #include "SqlUtils.h"
@@ -208,8 +207,8 @@ void DatabaseTest::encryptionRuleMigration()
     execQuery(query, QStringLiteral("CREATE TABLE accounts (jid TEXT NOT NULL, encryption INTEGER, PRIMARY KEY(jid))"));
     execQuery(query, QStringLiteral("CREATE TABLE chats (accountJid TEXT NOT NULL, jid TEXT NOT NULL, encryption INTEGER)"));
 
-    const auto noEncryption = QString::number(Encryption::NoEncryption);
-    const auto omemo2 = QString::number(Encryption::Omemo2);
+    const auto noEncryption = QString::number(QXmpp::NoEncryption);
+    const auto omemo2 = QString::number(QXmpp::Omemo2);
     execQuery(query,
               QStringLiteral("INSERT INTO accounts VALUES ('a@example.org', %1), ('b@example.org', %2), ('c@example.org', NULL)").arg(omemo2, noEncryption));
     execQuery(query,

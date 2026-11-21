@@ -84,7 +84,7 @@ public:
         NextDate,
         Time,
         Body,
-        Encryption,
+        IsEncrypted,
         TrustLevel,
         DeliveryState,
         DeliveryStateIcon,

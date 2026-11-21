@@ -138,14 +138,14 @@ void MessageController::sendMessageWithChatEncryption(Message message)
     sendPendingMessage(std::move(message));
 }
 
-Encryption::Enum MessageController::currentEncryption(const Message &message) const
+QXmpp::EncryptionMethod MessageController::currentEncryption(const Message &message) const
 {
     // Until a message is sent, OMEMO 2 only indicates that it is encrypted. With
     // RosterItem::EncryptionRule::Omemo2AndOmemo0, QXmpp selects the version for each device and the
     // version actually used is stored after sending.
     const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid);
     const auto isEncryptionEnabled = rosterItem && rosterItem->effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption;
-    return isEncryptionEnabled ? Encryption::Omemo2 : Encryption::NoEncryption;
+    return isEncryptionEnabled ? QXmpp::Omemo2 : QXmpp::NoEncryption;
 }
 
 void MessageController::updateEncryptionOfPendingMessages(const QString &chatJid)
@@ -257,7 +257,7 @@ void MessageController::sendPendingMessage(Message message)
         if (!std::ranges::all_of(message.files, [](const File &file) {
                 return file.transferState == File::TransferState::Done;
             })) {
-            m_fileSharingController->sendPendingFiles(message.chatJid, message.id, message.files, message.encryption != Encryption::NoEncryption);
+            m_fileSharingController->sendPendingFiles(message.chatJid, message.id, message.files, message.isEncrypted());
             return;
         }
 
@@ -301,7 +301,7 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
                       });
                   } else {
                       // QXmpp reports the OMEMO version used for at least one device.
-                      const auto encryption = Encryption::fromNamespace(std::get<QXmpp::Messages::Sent>(result).encryption());
+                      const auto encryption = QXmpp::E2ee::toMethod(std::get<QXmpp::Messages::Sent>(result).encryption());
 
                       MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [encryption](Message &msg) {
                           msg.deliveryState = Enums::DeliveryState::Sent;
@@ -627,7 +627,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     }
 
     if (const auto e2eeMetadata = msg.e2eeMetadata()) {
-        message.encryption = Encryption::Enum(e2eeMetadata->encryption());
+        message.encryption = e2eeMetadata->encryption();
         message.senderKey = e2eeMetadata->senderKey();
     }
 
@@ -870,9 +870,8 @@ bool MessageController::handleCorrection(const Message &message,
         // A message encrypted with OMEMO 2 is only replaced by a correction encrypted with OMEMO 2,
         // since the marker of a correction is in the clear with OMEMO 0, so a server could make it
         // reference another message. Other corrections are kept as new messages.
-        const auto isDowngrade = storedMessage.encryption == Encryption::Omemo2
-            ? message.encryption != Encryption::Omemo2
-            : storedMessage.encryption != Encryption::NoEncryption && message.encryption == Encryption::NoEncryption;
+        const auto isDowngrade =
+            storedMessage.encryption == QXmpp::Omemo2 ? message.encryption != QXmpp::Omemo2 : storedMessage.isEncrypted() && !message.isEncrypted();
 
         // Kaidan's own limits must not cause the message to be lost.
         if (isDowngrade || !MessageDb::instance()->_isMessageModifiable(storedMessage, message.isOwn, message.timestamp)) {
@@ -934,7 +933,7 @@ bool MessageController::handleRetraction(const QXmppMessage &msg,
                                                       // clients (e.g., Dino) send them unencrypted and OMEMO 0 does not
                                                       // protect them anyway: A server could add a retraction in the clear to
                                                       // a message encrypted with OMEMO 0.
-                                                      if (message.encryption == Encryption::Omemo2 && !isEncrypted) {
+                                                      if (message.encryption == QXmpp::Omemo2 && !isEncrypted) {
                                                           return false;
                                                       }
 

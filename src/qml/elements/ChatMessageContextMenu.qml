@@ -89,7 +89,7 @@ Kirigami.Dialog {
 
 				// A message that could not be encrypted is only sent unencrypted after the user has
 				// disabled the encryption for the chat.
-				if (root.message.encryption !== Encryption.NoEncryption && !root.message.chatController.isEncryptionEnabled) {
+				if (root.message.isEncrypted && !root.message.chatController.isEncryptionEnabled) {
 					return qsTr("Resend unencrypted")
 				}
 

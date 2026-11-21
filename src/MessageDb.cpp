@@ -153,7 +153,7 @@ QList<Message> MessageDb::_fetchMessagesFromQuery(QSqlQuery &query)
 
         msg.timestamp = QDateTime::fromString(query.value(idxTimestamp).toString(), Qt::ISODate);
         msg.setPreparedBody(query.value(idxBody).toString());
-        msg.encryption = query.value(idxEncryption).value<Encryption::Enum>();
+        msg.encryption = QXmpp::EncryptionMethod(query.value(idxEncryption).toInt());
         msg.senderKey = query.value(idxSenderKey).toByteArray();
         msg.deliveryState = query.value(idxDeliveryState).value<Enums::DeliveryState>();
         msg.isSpoiler = query.value(idxIsSpoiler).toBool();
@@ -227,7 +227,7 @@ QSqlRecord MessageDb::createUpdateRecord(const Message &oldMsg, const Message &n
         rec.append(createSqlField(QStringLiteral("body"), newMsg.body()));
     }
     if (oldMsg.encryption != newMsg.encryption) {
-        rec.append(createSqlField(QStringLiteral("encryption"), newMsg.encryption));
+        rec.append(createSqlField(QStringLiteral("encryption"), int(newMsg.encryption)));
     }
     if (oldMsg.senderKey != newMsg.senderKey) {
         rec.append(createSqlField(QStringLiteral("senderKey"), newMsg.senderKey));
@@ -1118,7 +1118,7 @@ void MessageDb::_addMessage(const Message &message)
         {u"replaceId", message.replaceId},
         {u"timestamp", message.timestamp.toString(Qt::ISODateWithMs)},
         {u"body", message.body()},
-        {u"encryption", message.encryption},
+        {u"encryption", int(message.encryption)},
         {u"senderKey", message.senderKey},
         {u"deliveryState", int(message.deliveryState)},
         {u"isSpoiler", message.isSpoiler},
@@ -1889,13 +1889,13 @@ void MessageDb::_fetchTrustLevels(QList<Message> &messages)
 
 void MessageDb::_fetchTrustLevel(Message &message)
 {
-    if (message.encryption != Encryption::NoEncryption) {
+    if (message.isEncrypted()) {
         if (const auto senderKey = message.senderKey; senderKey.isEmpty()) {
             // The message is sent from this device.
             message.preciseTrustLevel = QXmpp::TrustLevel::Authenticated;
         } else {
             message.preciseTrustLevel =
-                TrustDb::_trustLevel(database(), message.accountJid, Encryption::toNamespace(message.encryption), message.senderJid(), senderKey);
+                TrustDb::_trustLevel(database(), message.accountJid, QXmpp::E2ee::fromMethod(message.encryption).toString(), message.senderJid(), senderKey);
         }
     }
 }

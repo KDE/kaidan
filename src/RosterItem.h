@@ -15,7 +15,6 @@
 #include <QXmppRosterIq.h>
 #include <QtQml/qqmlregistration.h>
 // Kaidan
-#include "Encryption.h"
 #include "Enums.h"
 
 /**

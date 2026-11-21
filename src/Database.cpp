@@ -1488,7 +1488,7 @@ std::span<const Database::Migration> Database::migrations()
                      }();
                      auto record = AccountDb::createUpdateRecord({}, sqlAccount);
                      // The column is converted to "encryptionRule" by a later migration.
-                     record.append(createSqlField(QStringLiteral("encryption"), settings->value<Encryption::Enum>(Encryption, Encryption::Omemo2)));
+                     record.append(createSqlField(QStringLiteral("encryption"), settings->value<QXmpp::EncryptionMethod>(Encryption, QXmpp::Omemo2)));
                      const auto updateAccountSQL = [&]() -> QString {
                          const auto driver = query.driver();
                          return QString(driver->sqlStatement(QSqlDriver::InsertStatement, QStringLiteral(DB_TABLE_ACCOUNTS), record, false))
@@ -1954,11 +1954,11 @@ std::span<const Database::Migration> Database::migrations()
          }},
         {64,
          [](QSqlQuery &query) {
-             // Replace the encryption of accounts and chats (Encryption::Enum) by rules. Chats
+             // Replace the encryption of accounts and chats (QXmpp::EncryptionMethod) by rules. Chats
              // with the encryption of their account use the account rule. Enabled encryption
              // (OMEMO 2) includes OMEMO 0 now.
-             constexpr int oldNoEncryption = Encryption::NoEncryption;
-             constexpr int oldOmemo2 = Encryption::Omemo2;
+             constexpr int oldNoEncryption = QXmpp::NoEncryption;
+             constexpr int oldOmemo2 = QXmpp::Omemo2;
 
              execQuery(query, QStringLiteral("ALTER TABLE chats RENAME COLUMN encryption TO encryptionRule"));
              execQuery(query,

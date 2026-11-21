@@ -14,10 +14,10 @@
 #include <QUrl>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
+#include <QXmppGlobal.h>
 #include <QXmppHash.h>
 #include <QXmppMessage.h>
 // Kaidan
-#include "Encryption.h"
 #include "Enums.h"
 
 class QGeoCoordinate;
@@ -207,7 +207,7 @@ class Message
 
     Q_PROPERTY(QString referenceId READ referenceId CONSTANT)
     Q_PROPERTY(QString formattedTimestamp READ formattedTimestamp CONSTANT)
-    Q_PROPERTY(Encryption::Enum encryption MEMBER encryption CONSTANT)
+    Q_PROPERTY(bool isEncrypted READ isEncrypted CONSTANT)
     Q_PROPERTY(DeliveryState deliveryState MEMBER deliveryState CONSTANT)
     Q_PROPERTY(QString body MEMBER m_body CONSTANT)
 
@@ -260,7 +260,7 @@ public:
     std::optional<Reply> reply;
     QDateTime timestamp;
     // End-to-end encryption used for this message.
-    Encryption::Enum encryption = Encryption::NoEncryption;
+    QXmpp::EncryptionMethod encryption = QXmpp::NoEncryption;
     // ID of this message's sender's public long-term end-to-end encryption key.
     QByteArray senderKey;
     QXmpp::TrustLevel preciseTrustLevel = QXmpp::TrustLevel::Undecided;
@@ -288,6 +288,7 @@ public:
 
     QString referenceId() const;
     QString senderJid() const;
+    bool isEncrypted() const;
     bool isGroupChatMessage() const;
 
     /**
