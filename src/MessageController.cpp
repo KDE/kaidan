@@ -453,20 +453,26 @@ void MessageController::retrieveInitialMessage(const QString &jid, bool isGroupC
 
 void MessageController::retrieveAllMessages(const QString &groupChatJid)
 {
-    m_mamManager->retrieve({.to = QXmpp::Jid::fromString(groupChatJid).value_or(QXmpp::Jid())}).then(this, [this](QXmpp::Mam::RetrieveResult &&result) mutable {
-        if (auto error = std::get_if<QXmppError>(&result)) {
-            qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve all messages:" << error->description;
-        } else {
-            const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
+    m_mamManager->retrieve({.to = QXmpp::Jid::fromString(groupChatJid).value_or(QXmpp::Jid())})
+        .then(this, [this, groupChatJid](QXmpp::Mam::RetrieveResult &&result) mutable {
+            if (auto error = std::get_if<QXmppError>(&result)) {
+                qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve all messages:" << error->description;
+            } else {
+                const auto page = std::get<QXmpp::Mam::Page>(std::move(result));
 
-            for (const auto &context : page.messages) {
-                handleMessage(context, MessageOrigin::MamCatchUp);
+                for (const auto &context : page.messages) {
+                    handleMessage(context, MessageOrigin::MamCatchUp);
 
-                // Send delivery receipts for the retrieved message.
-                m_messageReceiptManager->handleMessage(context.message());
+                    // Send delivery receipts for the retrieved message.
+                    m_messageReceiptManager->handleMessage(context.message());
+                }
+
+                // The following pages are retrieved like the messages received while being offline.
+                if (const auto last = page.result.resultSetReply.last(); !page.result.complete && !last.isEmpty()) {
+                    retrieveCatchUpMessages(last, groupChatJid);
+                }
             }
-        }
-    });
+        });
 }
 
 void MessageController::retrieveCatchUpMessages(const QString &latestMessageStanzaId, const QString &groupChatJid)
@@ -475,7 +481,7 @@ void MessageController::retrieveCatchUpMessages(const QString &latestMessageStan
     queryLimit.setAfter(latestMessageStanzaId);
 
     m_mamManager->retrieve({.to = QXmpp::Jid::fromString(groupChatJid).value_or(QXmpp::Jid()), .resultSetQuery = queryLimit})
-        .then(this, [this](QXmpp::Mam::RetrieveResult &&result) mutable {
+        .then(this, [this, groupChatJid](QXmpp::Mam::RetrieveResult &&result) mutable {
             if (auto error = std::get_if<QXmppError>(&result)) {
                 qCDebug(KAIDAN_CORE_LOG) << "Could not retrieve catch-up messages:" << error->description;
             } else {
@@ -486,6 +492,10 @@ void MessageController::retrieveCatchUpMessages(const QString &latestMessageStan
 
                     // Send delivery receipts for the retrieved message.
                     m_messageReceiptManager->handleMessage(context.message());
+                }
+
+                if (const auto last = page.result.resultSetReply.last(); !page.result.complete && !last.isEmpty()) {
+                    retrieveCatchUpMessages(last, groupChatJid);
                 }
             }
         });
