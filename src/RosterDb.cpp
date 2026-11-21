@@ -531,7 +531,6 @@ void RosterDb::_replaceItems(const QString &accountJid, const QList<RosterItem> 
     }
 
     commit();
-    Q_EMIT itemsReplaced(accountJid);
 }
 
 void RosterDb::_removeItem(const QString &accountJid, const QString &jid)

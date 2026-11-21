@@ -35,6 +35,7 @@ RosterController::RosterController(AccountSettings *accountSettings,
     , m_manager(manager)
 {
     connect(m_manager, &QXmppRosterManager::rosterReceived, this, &RosterController::populateRoster);
+    connect(m_manager, &QXmppRosterManager::rosterReceived, this, &RosterController::latestStateReceived);
 
     // The roster's persistence (adding, updating and replacing items) is handled by RosterStorage.
     // Only the side effects that are not part of the roster storage are handled here.

@@ -72,7 +72,7 @@ MessageController::MessageController(AccountSettings *accountSettings,
     , m_mamManager(mamManager)
     , m_messageReceiptManager(messageReceiptManager)
 {
-    connect(RosterDb::instance(), &RosterDb::itemsReplaced, this, &MessageController::handleRosterReceived);
+    connect(m_rosterController, &RosterController::latestStateReceived, this, &MessageController::retrieveMessages);
 
     connect(m_fileSharingController, &FileSharingController::filesUploadedForPendingMessage, this, &MessageController::sendPendingMessageWithUploadedFiles);
 
@@ -380,13 +380,9 @@ void MessageController::markMessageAsRead(const RosterItem &rosterItem, const QS
     }
 }
 
-void MessageController::handleRosterReceived(const QString &accountJid)
+void MessageController::retrieveMessages()
 {
     // TODO: Retrieve initial messages only if MAM is enabled
-
-    if (m_accountSettings->jid() != accountJid) {
-        return;
-    }
 
     // If Kaidan already retrieved initial messages, request all new messages from the server since
     // then.

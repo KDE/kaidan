@@ -47,6 +47,11 @@ public:
                      QObject *parent = nullptr);
 
     /**
+     * Emitted once the latest state of the roster is received from the server and stored.
+     */
+    Q_SIGNAL void latestStateReceived();
+
+    /**
      * Adds a contact (bare JID) with a given XMPP URI (e.g., from a scanned QR code) such as "xmpp:user@example.org".
      *
      * @param uriString XMPP URI string that contains only a JID

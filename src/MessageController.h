@@ -78,7 +78,7 @@ public:
     QFuture<bool> retrieveBacklogMessages(const QString &jid, bool isGroupChat, const QString &oldestMessageStanzaId = QLatin1String(""));
 
 private:
-    void handleRosterReceived(const QString &accountJid);
+    void retrieveMessages();
     void retrieveInitialMessages();
 
     /**

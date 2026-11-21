@@ -27,7 +27,6 @@ public:
 
     QXmppTask<void> replaceItems(const QString &accountJid, const QString &version, const QList<RosterItem> &items);
     QFuture<void> replaceBookmarks(const QString &accountJid, const QList<RosterItem> &items);
-    Q_SIGNAL void itemsReplaced(const QString &accountJid);
 
     QFuture<void> updateItem(const QString &accountJid, const QString &jid, const std::function<void(RosterItem &)> &updateItem);
     QXmppTask<void> updateOrAddItem(const QString &accountJid, const QString &version, RosterItem item);
