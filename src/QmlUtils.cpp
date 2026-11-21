@@ -190,6 +190,7 @@ bool QmlUtils::validateEncryptionKeyId(const QString &keyId)
 QString QmlUtils::displayableEncryptionKeyId(QString keyId)
 {
     keyId.remove(ENCRYPTION_KEY_ID_CHARACTER_GROUP_SEPARATOR.toString());
+    keyId.remove(NEW_LINE);
 
     QStringList keyIdParts;
 
