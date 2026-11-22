@@ -640,7 +640,7 @@ DetailsContent {
 				function onContactAdditionFailed(jid) {
 					if (jid === root.account.settings.jid) {
 						notesAdditionButton.busy = false
-						passiveNotification(qsTr("The notes chat could not be added to your contact list because your server does not support that"))
+						passiveNotification(qsTr("The notes chat could not be added because your provider does not support that"))
 					}
 				}
 			}
