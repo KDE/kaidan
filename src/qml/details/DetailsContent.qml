@@ -28,6 +28,7 @@ FormInfoContent {
 	property alias vCardArea: vCardArea
 	property alias vCardRepeater: vCardRepeater
 	property alias vCardExpansionButton: vCardExpansionButton
+	property alias encryptionArea: encryptionArea
 	property alias rosterGoupListView: rosterGoupListView
 	property alias sharingArea: sharingArea
 	property alias qrCodeExpansionButton: qrCodeExpansionButton
@@ -35,7 +36,6 @@ FormInfoContent {
 	property alias qrCodeButton: qrCodeButton
 	property alias uriButton: uriButton
 	property alias invitationButton: invitationButton
-	property alias encryptionArea: encryptionArea
 
 	enum EncryptionKeyAuthenticationState {
 		DistrustedKeysOnly,
