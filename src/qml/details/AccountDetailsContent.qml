@@ -329,7 +329,6 @@ DetailsContent {
 		}
 
 		FormComboBoxDelegate {
-			id: geoLocationMapServiceDelegate
 			text: qsTr("Opening locations")
 			description: qsTr("How to open locations")
 			model: [
@@ -348,8 +347,8 @@ DetailsContent {
 			]
 			textRole: "display"
 			valueRole: "value"
-			currentIndex: geoLocationMapServiceDelegate.indexOf(root.account.settings.geoLocationMapService)
-			onActivated: root.account.settings.geoLocationMapService = geoLocationMapServiceDelegate.currentValue
+			currentIndex: indexOf(root.account.settings.geoLocationMapService)
+			onActivated: root.account.settings.geoLocationMapService = currentValue
 		}
 	}
 
