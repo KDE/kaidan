@@ -217,7 +217,7 @@ void ChatHintModel::handleEncryptionUsable()
             removeChatHint(i);
         }
     } else if (const auto chatHint = encryptionChatHint(issue); i == -1) {
-        // Ensure that the chat hint for connecting to the server is always on top.
+        // Ensure that the chat hint for enabling the account is always on top.
         if (const auto j = chatHintIndex(ChatHintButton::EnableAccount); j == -1) {
             addChatHint(chatHint);
         } else {
@@ -313,7 +313,7 @@ void ChatHintModel::addAllowPresenceSubscriptionChatHint(const QXmppPresence &re
         tr("Allowing…"),
     };
 
-    // Ensure that the chat hint for connecting to the server is always on top.
+    // Ensure that the chat hint for enabling the account is always on top.
     if (const auto i = chatHintIndex(ChatHintButton::EnableAccount); i == -1) {
         addChatHint(chatHint);
     } else {
@@ -386,7 +386,7 @@ int ChatHintModel::addInviteContactsChatHint()
         return addChatHint(chatHint);
     }
 
-    // Ensure that the chat hint for connecting to the server is always on top.
+    // Ensure that the chat hint for enabling the account is always on top.
     insertChatHint(i, chatHint);
 
     return i;
@@ -401,7 +401,7 @@ void ChatHintModel::addLeaveChatHint()
         tr("Leaving group chat"),
     };
 
-    // Ensure that the chat hint for connecting to the server is always on top.
+    // Ensure that the chat hint for enabling the account is always on top.
     if (const auto i = chatHintIndex(ChatHintButton::EnableAccount); i == -1) {
         addChatHint(chatHint);
     } else {
