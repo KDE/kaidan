@@ -314,7 +314,7 @@ void ChatHintModel::addAllowPresenceSubscriptionChatHint(const QXmppPresence &re
     };
 
     // Ensure that the chat hint for connecting to the server is always on top.
-    if (const auto i = chatHintIndex(ChatHintButton::AllowPresenceSubscription); i == -1) {
+    if (const auto i = chatHintIndex(ChatHintButton::EnableAccount); i == -1) {
         addChatHint(chatHint);
     } else {
         insertChatHint(i, chatHint);
