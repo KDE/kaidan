@@ -79,6 +79,7 @@ private:
     Q_SLOT void testMessageRetractionError();
     Q_SLOT void testFetchPendingMessageRetractionsOfOtherAccount();
     Q_SLOT void testUpdateAndRemoveExactMessage();
+    Q_SLOT void testTrustLevelAfterChangingEncryption();
 
     void addMessage(const Message &message);
     bool messageExists(const QString &chatJid, const QString &messageId);
@@ -511,6 +512,32 @@ void MessageDbTest::testUpdateAndRemoveExactMessage()
     wait(messageDb->removeMessage(message));
     QVERIFY(!messageExists(s_chatJid, message.id));
     QVERIFY(messageExists(s_chatJid, otherMessage.id));
+}
+
+// The trust level of a message is updated with its encryption, e.g., of a pending message after
+// changing the encryption rule.
+void MessageDbTest::testTrustLevelAfterChangingEncryption()
+{
+    auto message = createMessage(s_chatJid, QStringLiteral("trust-level"));
+    message.isOwn = true;
+    message.deliveryState = DeliveryState::Pending;
+    message.encryption = Encryption::Omemo2;
+    addMessage(message);
+
+    QSignalSpy spy(messageDb, &MessageDb::messageUpdated);
+    const auto setEncryption = [&](Encryption::Enum encryption) {
+        wait(messageDb->updateMessage(s_accountJid, s_chatJid, message.id, [encryption](Message &message) {
+            message.encryption = encryption;
+        }));
+        return spy.takeLast().at(0).value<Message>();
+    };
+
+    QVERIFY(!setEncryption(Encryption::NoEncryption).isEncrypted());
+
+    // The message is sent by this device.
+    const auto encryptedMessage = setEncryption(Encryption::Omemo2);
+    QVERIFY(encryptedMessage.isEncrypted());
+    QCOMPARE(encryptedMessage.trustLevel(), Message::TrustLevel::Authenticated);
 }
 
 QTEST_GUILESS_MAIN(MessageDbTest)

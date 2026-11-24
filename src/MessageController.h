@@ -49,9 +49,8 @@ public:
      * It is end-to-end encrypted if the encryption is enabled for the chat, see selectEncryption().
      * If there are no devices to encrypt for, sending fails with
      * QXmpp::SendError::NoEncryptionRecipients instead of sending the message unencrypted.
-     * The encryption can be given via params instead.
      */
-    QFuture<QXmpp::SendResult> send(QXmppMessage &&message, const QXmppSendStanzaParams &params = {});
+    QFuture<QXmpp::SendResult> send(QXmppMessage &&message);
 
     /**
      * Stores and sends a message with the encryption of its chat.
@@ -133,6 +132,8 @@ private:
     static std::optional<File> parseOobUrl(const QXmppOutOfBandUrl &url, qint64 fileGroupId);
 
     void sendPendingMessages();
+    Encryption::Enum currentEncryption(const Message &message) const;
+    void updateEncryptionOfPendingMessages(const QString &chatJid = {});
     void sendPendingMessageReactions();
     void sendPendingMessageRetractions();
     void sendPendingReadMarkers();

@@ -83,6 +83,8 @@ public:
     Q_INVOKABLE void setNotificationRule(const QString &jid, RosterItem::NotificationRule notificationRule);
     Q_INVOKABLE void setAutomaticMediaDownloadsRule(const QString &jid, RosterItem::AutomaticMediaDownloadsRule rule);
     Q_INVOKABLE void setEncryptionRule(const QString &jid, RosterItem::EncryptionRule rule);
+    // emitted once the encryption rule of a chat has been stored
+    Q_SIGNAL void encryptionRuleChanged(const QString &jid);
 
     Q_INVOKABLE void removeContact(const QString &jid);
 

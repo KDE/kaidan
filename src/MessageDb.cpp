@@ -1190,6 +1190,12 @@ void MessageDb::_updateMessage(const Message &oldMessage, const std::function<vo
     updateMsg(newMessage);
     Q_ASSERT(newMessage.deliveryState != DeliveryState::Draft);
 
+    // The trust level depends on the encryption, e.g., of a pending message whose encryption is
+    // updated after changing the encryption rule.
+    if (newMessage.encryption != oldMessage.encryption || newMessage.senderKey != oldMessage.senderKey) {
+        _fetchTrustLevel(newMessage);
+    }
+
     _fetchReply(newMessage);
 
     // Replace the old message's values with the updated ones if the message has changed.

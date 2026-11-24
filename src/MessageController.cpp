@@ -76,6 +76,12 @@ MessageController::MessageController(AccountSettings *accountSettings,
 
     connect(m_fileSharingController, &FileSharingController::filesUploadedForPendingMessage, this, &MessageController::sendPendingMessageWithUploadedFiles);
 
+    // Pending messages use the encryption currently set.
+    connect(m_accountSettings, &AccountSettings::encryptionRuleChanged, this, [this]() {
+        updateEncryptionOfPendingMessages();
+    });
+    connect(m_rosterController, &RosterController::encryptionRuleChanged, this, &MessageController::updateEncryptionOfPendingMessages);
+
     auto hooks = m_client->hooks(this);
     hooks.add<QXmpp::Messages::SelectEncryption>(this, &MessageController::selectEncryption);
     hooks.add<QXmpp::Messages::Received>(this, &MessageController::handleReceivedMessage);
@@ -110,14 +116,14 @@ static void addStoreHint(QXmppMessage &message)
     }
 }
 
-QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message, const QXmppSendStanzaParams &params)
+QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message)
 {
     addStoreHint(message);
 
     auto promise = std::make_shared<QPromise<QXmpp::SendResult>>();
     promise->start();
 
-    m_client->send(std::move(message), params).then(this, [promise](QXmpp::SendResult &&result) mutable {
+    m_client->send(std::move(message)).then(this, [promise](QXmpp::SendResult &&result) mutable {
         reportFinishedResult(*promise, result);
     });
 
@@ -126,14 +132,42 @@ QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message, const
 
 void MessageController::sendMessageWithChatEncryption(Message message)
 {
-    const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid);
-    const auto isEncryptionEnabled = rosterItem && rosterItem->effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption;
-
-    // The OMEMO version actually used is set after sending.
-    message.encryption = isEncryptionEnabled ? Encryption::Omemo2 : Encryption::NoEncryption;
+    message.encryption = currentEncryption(message);
 
     MessageDb::instance()->addMessage(message, MessageOrigin::UserInput);
     sendPendingMessage(std::move(message));
+}
+
+Encryption::Enum MessageController::currentEncryption(const Message &message) const
+{
+    // Until a message is sent, OMEMO 2 only indicates that it is encrypted. With
+    // RosterItem::EncryptionRule::Omemo2AndOmemo0, QXmpp selects the version for each device and the
+    // version actually used is stored after sending.
+    const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid);
+    const auto isEncryptionEnabled = rosterItem && rosterItem->effectiveEncryptionRule() != RosterItem::EncryptionRule::NoEncryption;
+    return isEncryptionEnabled ? Encryption::Omemo2 : Encryption::NoEncryption;
+}
+
+void MessageController::updateEncryptionOfPendingMessages(const QString &chatJid)
+{
+    // The encryption is selected while sending. The stored one of pending messages is updated after
+    // changing an encryption rule, so that the messages show the encryption they will be sent with.
+    MessageDb::instance()->fetchPendingMessages(m_accountSettings->jid()).then(this, [this, chatJid](QList<Message> &&messages) {
+        for (const auto &message : std::as_const(messages)) {
+            if (!chatJid.isEmpty() && message.chatJid != chatJid) {
+                continue;
+            }
+
+            if (const auto encryption = currentEncryption(message); message.encryption != encryption) {
+                MessageDb::instance()->updateMessage(message.accountJid, message.chatJid, message.id, [encryption](Message &msg) {
+                    // A message sent in the meantime keeps the encryption actually used.
+                    if (msg.deliveryState == Enums::DeliveryState::Pending) {
+                        msg.encryption = encryption;
+                    }
+                });
+            }
+        }
+    });
 }
 
 void MessageController::sendPendingData()
@@ -216,6 +250,10 @@ void MessageController::updateMessageReactionsAfterSending(const QString &chatJi
 void MessageController::sendPendingMessage(Message message)
 {
     if (m_connection->state() == Enums::ConnectionState::StateConnected) {
+        // The encryption selected when sending is used, also for messages composed while the
+        // encryption was different, e.g., while being offline.
+        message.encryption = currentEncryption(message);
+
         if (!std::ranges::all_of(message.files, [](const File &file) {
                 return file.transferState == File::TransferState::Done;
             })) {
@@ -230,25 +268,19 @@ void MessageController::sendPendingMessage(Message message)
 void MessageController::sendPendingMessageWithUploadedFiles(Message message)
 {
     message.receiptRequested = !message.isGroupChatMessage();
+    message.encryption = currentEncryption(message);
 
     auto xmppMessage = message.toQXmpp();
     addStoreHint(xmppMessage);
 
-    // The message is sent unencrypted although the encryption is enabled for its chat if it has
-    // been composed while the encryption was disabled.
-    QXmppSendStanzaParams params;
-    if (message.encryption == Encryption::NoEncryption) {
-        params.setForcedEncryption(QString());
-    }
-
-    m_client->sendMessage(std::move(xmppMessage), params)
+    m_client->sendMessage(std::move(xmppMessage))
         .then(this,
               [this,
                accountJid = m_accountSettings->jid(),
                chatJid = message.chatJid,
                messageId = message.id,
-               fileFallbackMessages = message.fileFallbackMessages(),
-               params](QXmpp::Result<QXmpp::Messages::Sent> &&result) mutable {
+               attemptedEncryption = message.encryption,
+               fileFallbackMessages = message.fileFallbackMessages()](QXmpp::Result<QXmpp::Messages::Sent> &&result) mutable {
                   if (const auto error = std::get_if<QXmppError>(&result)) {
                       qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
 
@@ -260,9 +292,12 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
 
                       Q_EMIT MainController::instance()->passiveNotificationRequested(errorText);
 
-                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [errorText](Message &msg) {
+                      // The stored encryption is updated for indicating that resending the message
+                      // after disabling the encryption sends it unencrypted.
+                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [errorText, attemptedEncryption](Message &msg) {
                           msg.deliveryState = Enums::DeliveryState::Error;
                           msg.errorText = errorText;
+                          msg.encryption = attemptedEncryption;
                       });
                   } else {
                       // QXmpp reports the OMEMO version used for at least one device.
@@ -278,7 +313,7 @@ void MessageController::sendPendingMessageWithUploadedFiles(Message message)
                           // TODO: Track sending of fallback messages individually
                           // Needed for the case when the success differs between the main message
                           // and the fallback messages.
-                          send(std::move(fileFallbackMessage), params);
+                          send(std::move(fileFallbackMessage));
                       }
                   }
               });

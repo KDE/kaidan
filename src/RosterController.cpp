@@ -266,8 +266,12 @@ void RosterController::setAutomaticMediaDownloadsRule(const QString &jid, Roster
 
 void RosterController::setEncryptionRule(const QString &jid, RosterItem::EncryptionRule rule)
 {
-    RosterDb::instance()->updateItem(m_accountSettings->jid(), jid, [rule](RosterItem &item) {
+    auto future = RosterDb::instance()->updateItem(m_accountSettings->jid(), jid, [rule](RosterItem &item) {
         item.encryptionRule = rule;
+    });
+
+    future.then(this, [this, jid]() {
+        Q_EMIT encryptionRuleChanged(jid);
     });
 }
 
