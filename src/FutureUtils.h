@@ -8,6 +8,8 @@
 
 // Qt
 #include <QFuture>
+// std
+#include <memory>
 // QXmpp
 #include <QXmppPromise.h>
 #include <QXmppTask.h>
@@ -51,19 +53,21 @@ auto runAsyncTask(QObject *callerObject, QObject *targetObject, Function functio
 {
     using ValueType = std::invoke_result_t<Function>;
 
-    QXmppPromise<ValueType> promise;
-    auto task = promise.task();
+    // The promise and the task refer to each other while they are moved. Thus, the promise is not
+    // moved to targetObject's thread but only the pointer to it.
+    auto promise = std::make_shared<QXmppPromise<ValueType>>();
+    auto task = promise->task();
 
     QMetaObject::invokeMethod(targetObject, [callerObject, promise = std::move(promise), function = std::move(function)]() mutable {
         if constexpr (std::is_same_v<ValueType, void>) {
             function();
             QMetaObject::invokeMethod(callerObject, [promise = std::move(promise)]() mutable {
-                promise.finish();
+                promise->finish();
             });
         } else {
             auto value = function();
             QMetaObject::invokeMethod(callerObject, [promise = std::move(promise), value = std::move(value)]() mutable {
-                promise.finish(std::move(value));
+                promise->finish(std::move(value));
             });
         }
     });
