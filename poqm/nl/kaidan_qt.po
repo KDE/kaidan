@@ -14,43 +14,43 @@ msgstr ""
 "X-Qt-Contexts: true\n"
 "X-Generator: Lokalize 26.04.1\n"
 
-#: src/Account.cpp:490
+#: src/Account.cpp:489
 msgctxt "Connection|"
 msgid "Disconnected"
 msgstr "Niet verbonden"
 
-#: src/Account.cpp:492
+#: src/Account.cpp:491
 msgctxt "Connection|"
 msgid "Connecting…"
 msgstr "Bezig met verbinden…"
 
-#: src/Account.cpp:494
+#: src/Account.cpp:493
 msgctxt "Connection|"
 msgid "Connected"
 msgstr "Verbonden"
 
-#: src/Account.cpp:505
+#: src/Account.cpp:504
 msgctxt "Connection|"
 msgid "Invalid username or password."
 msgstr "Ongeldige gebruikersnaam of wachtwoord."
 
-#: src/Account.cpp:507
+#: src/Account.cpp:506
 msgctxt "Connection|"
 msgid "Cannot connect to the server. Please check your internet connection."
 msgstr ""
 "Kan geen verbinding maken met de server. Controleer uw internetverbinding."
 
-#: src/Account.cpp:509
+#: src/Account.cpp:508
 msgctxt "Connection|"
 msgid "Error while trying to connect securely."
 msgstr "Fout bij het poging een beveiligde verbinding te maken."
 
-#: src/Account.cpp:511
+#: src/Account.cpp:510
 msgctxt "Connection|"
 msgid "The server doesn't support secure connections."
 msgstr "De server ondersteunt geen beveiligde verbindingen."
 
-#: src/Account.cpp:513
+#: src/Account.cpp:512
 msgctxt "Connection|"
 msgid ""
 "Could not connect to the server. Please check your internet connection or "
@@ -59,22 +59,22 @@ msgstr ""
 "Kon geen verbinding maken met de server. Controleer uw internetverbinding of "
 "de naam van uw server."
 
-#: src/Account.cpp:515
+#: src/Account.cpp:514
 msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
 msgstr "De server is offline of geblokkeerd door een firewall."
 
-#: src/Account.cpp:517
+#: src/Account.cpp:516
 msgctxt "Connection|"
 msgid "Authentication protocol not supported by the server."
 msgstr "Authenticatieprotocol niet ondersteund door de server."
 
-#: src/Account.cpp:519
+#: src/Account.cpp:518
 msgctxt "Connection|"
 msgid "The connection could not be refreshed."
 msgstr "De verbinding kon niet vernieuwd worden."
 
-#: src/Account.cpp:521
+#: src/Account.cpp:520
 msgctxt "Connection|"
 msgid ""
 "The internet access is not permitted. Please check your system's internet "
@@ -83,19 +83,19 @@ msgstr ""
 "Internettoegang is niet toegestaan. Controleer de configuratie van de "
 "internettoegang van uw systeem."
 
-#: src/Account.cpp:523
+#: src/Account.cpp:522
 msgctxt "Connection|"
 msgid "This server does not support registration."
 msgstr "Deze server ondersteunt geen registratie."
 
-#: src/Account.cpp:525
+#: src/Account.cpp:524
 msgctxt "Connection|"
 msgid "Could not log in. Confirm the email message you received first."
 msgstr ""
 "Kon zich niet aanmelden. Bevestig het e-mailbericht dat u hebt ontvangen "
 "eerst."
 
-#: src/Account.cpp:527
+#: src/Account.cpp:526
 msgctxt "Connection|"
 msgid "Could not connect to the server."
 msgstr "Kon niet verbinden met de server."
@@ -120,7 +120,7 @@ msgctxt ""
 msgid "Account %1 (%2) migrated to %3 (%4)"
 msgstr "Account %1 (%2) gemigreerd naar %3 (%4)"
 
-#: src/AuthenticatedEncryptionKeyModel.cpp:78
+#: src/AuthenticatedEncryptionKeyModel.cpp:29
 msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr "Dit apparaat"
@@ -145,57 +145,58 @@ msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr "Apparaten op servers"
 
-#: src/ChatController.cpp:181
+#: src/ChatController.cpp:239
 #, qt-format
 msgctxt "ChatController|%1 is a username"
 msgid "%1 is typing…"
 msgstr "%1 is bezig met typen…"
 
-#: src/ChatController.cpp:183
+#: src/ChatController.cpp:241
 #, qt-format
 msgctxt "ChatController|%1 is a username"
 msgid "%1 paused typing"
 msgstr "%1 is gepauzeerd met typen"
 
-#: src/ChatHintModel.cpp:232
+#: src/ChatHintModel.cpp:269
 msgctxt "ChatHintModel|"
 msgid "Your account is disabled - Messages are exchanged once connected"
 msgstr ""
 "Uw account is uitgeschakeld - berichten worden uitgewisseld nadat u "
 "verbonden bent"
 
-#: src/ChatHintModel.cpp:233 src/ChatHintModel.cpp:243
-#: src/ChatHintModel.cpp:291 src/ChatHintModel.cpp:312
+#: src/ChatHintModel.cpp:270 src/ChatHintModel.cpp:280
+#: src/ChatHintModel.cpp:330 src/ChatHintModel.cpp:378
+#: src/ChatHintModel.cpp:399
 msgctxt "ChatHintModel|"
 msgid "Dismiss"
 msgstr "Wegdoen"
 
-#: src/ChatHintModel.cpp:233
+#: src/ChatHintModel.cpp:270
 msgctxt "ChatHintModel|"
 msgid "Enable"
 msgstr "Inschakelen"
 
-#: src/ChatHintModel.cpp:235
+#: src/ChatHintModel.cpp:272
 msgctxt "ChatHintModel|"
 msgid "Enabling…"
 msgstr "Inschakelen…"
 
-#: src/ChatHintModel.cpp:242
+#: src/ChatHintModel.cpp:279
 msgctxt "ChatHintModel|"
 msgid "Could not connect"
 msgstr "Kon niet verbinden"
 
-#: src/ChatHintModel.cpp:243
+#: src/ChatHintModel.cpp:280
 msgctxt "ChatHintModel|"
 msgid "Show error"
 msgstr "Fout tonen"
 
-#: src/ChatHintModel.cpp:245
+#: src/ChatHintModel.cpp:282
 msgctxt "ChatHintModel|"
 msgid "Connecting…"
 msgstr "Bezig met verbinden…"
 
-#: src/ChatHintModel.cpp:258
+#: src/ChatHintModel.cpp:295
 #, qt-format
 msgctxt ""
 "ChatHintModel|%1 is an account display name, %2 is appended text that begins "
@@ -208,7 +209,7 @@ msgstr ""
 "%1 zou graag uw persoonlijke gegevens zoals beschikbaarheid, apparaten en "
 "andere personele informatie %2 vragen"
 
-#: src/ChatHintModel.cpp:265
+#: src/ChatHintModel.cpp:302
 #, qt-format
 msgctxt ""
 "ChatHintModel|%1 and %3 are account display names, %2 and %4 are account "
@@ -222,50 +223,137 @@ msgstr ""
 "gegevens zoals beschikbaarheid, apparaten en andere persoonlijke informatie "
 "ontvangen %5"
 
-#: src/ChatHintModel.cpp:274
+#: src/ChatHintModel.cpp:311
 msgctxt "ChatHintModel|"
 msgid "Refuse"
 msgstr "Weigeren"
 
-#: src/ChatHintModel.cpp:274
+#: src/ChatHintModel.cpp:311
 msgctxt "ChatHintModel|"
 msgid "Allow"
 msgstr "Toestaan"
 
-#: src/ChatHintModel.cpp:276
+#: src/ChatHintModel.cpp:313
 msgctxt "ChatHintModel|"
 msgid "Allowing…"
 msgstr "Bezig met toestaan…"
 
-#: src/ChatHintModel.cpp:290
+#: src/ChatHintModel.cpp:331
+#, fuzzy
+#| msgctxt "UserProfileSheet|"
+#| msgid "Enable OMEMO 2 encryption"
+msgctxt "ChatHintModel|"
+msgid "Disable encryption"
+msgstr "Versleuteling met OMEMO 2 inschakelen"
+
+#: src/ChatHintModel.cpp:335
+msgctxt "ChatHintModel|"
+msgid "They are only sent if you disable the encryption for this chat"
+msgstr ""
+
+#: src/ChatHintModel.cpp:340
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because the group members only use legacy OMEMO "
+"- They are sent if you allow it for this chat"
+msgstr ""
+
+#: src/ChatHintModel.cpp:341
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
+"sent if you allow it for this chat"
+msgstr ""
+
+#: src/ChatHintModel.cpp:342
+msgctxt "ChatHintModel|"
+msgid "Allow legacy OMEMO"
+msgstr ""
+
+#: src/ChatHintModel.cpp:344
+#, fuzzy
+#| msgctxt "SendMediaSheet|"
+#| msgid "Enter description…"
+msgctxt "ChatHintModel|"
+msgid "Changing encryption…"
+msgstr "Beschrijving invoeren…"
+
+#: src/ChatHintModel.cpp:348
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because you have no other devices supporting "
+"encryption - %1"
+msgstr ""
+
+#: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
+#: src/ChatHintModel.cpp:370
+#, fuzzy
+#| msgctxt "SendMediaSheet|"
+#| msgid "Enter description…"
+msgctxt "ChatHintModel|"
+msgid "Disabling encryption…"
+msgstr "Beschrijving invoeren…"
+
+#: src/ChatHintModel.cpp:355
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because the group members have no devices "
+"supporting encryption - %1"
+msgstr ""
+
+#: src/ChatHintModel.cpp:356
+#, fuzzy, qt-format
+#| msgctxt "FileSelectionModel|"
+#| msgid "Voice message cannot be sent because it is larger than %2"
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because %1 has no devices supporting encryption "
+"- %2"
+msgstr "Geluidsbericht kan niet verzonden worden omdat het groter is dan %2"
+
+#: src/ChatHintModel.cpp:367
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid "Messages cannot be encrypted because there are no trusted devices - %1"
+msgstr ""
+
+#: src/ChatHintModel.cpp:377
 msgctxt "ChatHintModel|"
 msgid "This group has no users"
 msgstr "Deze groep heeft geen gebruikers"
 
-#: src/ChatHintModel.cpp:291
+#: src/ChatHintModel.cpp:378
 msgctxt "ChatHintModel|"
 msgid "Invite contacts"
 msgstr "Contactpersonen uitnodigen"
 
-#: src/ChatHintModel.cpp:293
+#: src/ChatHintModel.cpp:380
 msgctxt "ChatHintModel|"
 msgid "Opening invitation area"
 msgstr "Gebied voor uitnodigen openen"
 
-#: src/ChatHintModel.cpp:311
+#: src/ChatHintModel.cpp:398
 msgctxt "ChatHintModel|"
 msgid "This group is deleted"
 msgstr "Deze groep is verwijderd"
 
-#: src/ChatHintModel.cpp:312
+#: src/ChatHintModel.cpp:399
 msgctxt "ChatHintModel|"
 msgid "Leave"
 msgstr "Verlaten"
 
-#: src/ChatHintModel.cpp:314
+#: src/ChatHintModel.cpp:401
 msgctxt "ChatHintModel|"
 msgid "Leaving group chat"
 msgstr "Groeps-chat wordt verlaten"
+
+#: src/EncryptionKeyModel.cpp:104
+msgctxt "EncryptionKeyModel|"
+msgid "Device with legacy OMEMO"
+msgstr ""
 
 #: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
 msgctxt "FileSharingController|"
@@ -305,7 +393,7 @@ msgctxt "FileSharingController|%1 is an error message"
 msgid "Transfer failed: %1"
 msgstr "Overdracht is mislukt: %1"
 
-#: src/Globals.h:99
+#: src/Globals.h:101
 msgctxt "QObject|"
 msgid "No selection"
 msgstr "Geen selectie"
@@ -460,39 +548,39 @@ msgctxt "QObject|"
 msgid "No information"
 msgstr "Geen informatie"
 
-#: src/Message.cpp:372
+#: src/Message.cpp:377
 msgctxt "Message|"
 msgid "Spoiler"
 msgstr "Spoiler"
 
-#: src/Message.cpp:382
+#: src/Message.cpp:387
 msgctxt "Message|"
 msgid "Location"
 msgstr "Locatie"
 
-#: src/Message.cpp:479
+#: src/Message.cpp:484
 #, qt-format
 msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
 msgstr "Uitnodiging aan groep %1"
 
-#: src/MessageComposition.cpp:252
+#: src/MessageComposition.cpp:251
 msgctxt "MessageComposition|"
 msgid "Message correction was not successful"
 msgstr "Het corrigeren van het bericht is mislukt"
 
-#: src/MessageComposition.cpp:526
+#: src/MessageComposition.cpp:518
 msgctxt "FileSelectionModel|"
 msgid "Unknown size"
 msgstr "Onbekende grootte"
 
-#: src/MessageComposition.cpp:562
+#: src/MessageComposition.cpp:554
 #, qt-format
 msgctxt "FileSelectionModel|"
 msgid "Voice message cannot be sent because it is larger than %2"
 msgstr "Geluidsbericht kan niet verzonden worden omdat het groter is dan %2"
 
-#: src/MessageComposition.cpp:595
+#: src/MessageComposition.cpp:587
 #, qt-format
 msgctxt ""
 "FileSelectionModel|%1 is a filename, %2 is a human-readable storage amount "
@@ -500,34 +588,39 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "'%1' kan niet verzonden worden omdat het groter is dan %2"
 
-#: src/MessageController.cpp:261
+#: src/MessageController.cpp:290
 msgctxt "MessageController|"
-msgid "Message could not be sent"
-msgstr "Bericht kon niet worden verzonden"
+msgid "Message could not be encrypted because there are no trusted devices."
+msgstr ""
 
-#: src/MessageController.cpp:265
+#: src/MessageController.cpp:291
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Het bericht kon niet worden verzonden."
 
-#: src/MessageController.cpp:611
+#: src/MessageController.cpp:656
+msgctxt "MessageController|"
+msgid "legacy OMEMO"
+msgstr ""
+
+#: src/MessageController.cpp:662
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Dit bericht is versleuteld met %1, maar kon niet ontcijferd worden"
 
-#: src/MessageController.cpp:1051
+#: src/MessageController.cpp:1109
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reactie kon niet worden verzonden: %1"
 
-#: src/MessageController.cpp:1184
+#: src/MessageController.cpp:1193
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "Te oud om te worden verwijderd voor iedereen"
 
-#: src/MessageController.cpp:1206
+#: src/MessageController.cpp:1215
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
@@ -536,60 +629,60 @@ msgstr ""
 "Deze persoon heeft geprobeerd een bericht in te trekken, maar dit wordt niet "
 "ondersteund door uw toepassing."
 
-#: src/MessageController.cpp:1228
+#: src/MessageController.cpp:1237
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Bericht kon niet worden verwijderd: %1"
 
-#: src/MessageModel.cpp:308
+#: src/MessageModel.cpp:307
 msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Verwijdering wacht"
 
-#: src/MessageModel.cpp:310
+#: src/MessageModel.cpp:309
 msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Verwijdering is mislukt"
 
-#: src/MessageModel.cpp:317
+#: src/MessageModel.cpp:316
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "In behandeling"
 
-#: src/MessageModel.cpp:319
+#: src/MessageModel.cpp:318
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Verzonden"
 
-#: src/MessageModel.cpp:321
+#: src/MessageModel.cpp:320
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Afgeleverd"
 
-#: src/MessageModel.cpp:323
+#: src/MessageModel.cpp:322
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "Fout"
 
-#: src/MessageModel.cpp:629 src/MessageModel.cpp:726
+#: src/MessageModel.cpp:619 src/MessageModel.cpp:710
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reactie kon niet worden verzonden: %1"
 
-#: src/MessageModel.cpp:811
+#: src/MessageModel.cpp:789
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Reacties konden niet worden verzonden: %1"
 
-#: src/MessageModel.cpp:1395
+#: src/MessageModel.cpp:1393
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr "Vandaag"
 
-#: src/MessageModel.cpp:1398
+#: src/MessageModel.cpp:1396
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr "Gisteren"
@@ -715,11 +808,6 @@ msgstr "Beantwoorden…"
 msgctxt "NotificationController|"
 msgid "Requests to receive your personal data"
 msgstr "Verzoek om uw persoonlijke gegevens te ontvangen"
-
-#: src/OmemoController.cpp:107
-msgctxt "OmemoController|"
-msgid "End-to-end encryption via OMEMO 2 could not be set up"
-msgstr "Eind-tot-eind versleuteling via OMEMO 2 kon niet ingesteld worden"
 
 #: src/PresenceCache.cpp:36
 msgctxt "QObject|"
@@ -855,21 +943,21 @@ msgid "You can share media up to %1."
 msgstr "U kunt media delen tot op %1:"
 
 #: src/qml/details/AccountDetailsContent.qml:25
-#: src/qml/details/AccountDetailsContent.qml:266
-#: src/qml/details/AccountDetailsContent.qml:289
+#: src/qml/details/AccountDetailsContent.qml:271
+#: src/qml/details/AccountDetailsContent.qml:294
 msgctxt "AccountDetailsContent|"
 msgid "Never"
 msgstr "Nooit"
 
 #: src/qml/details/AccountDetailsContent.qml:29
-#: src/qml/details/AccountDetailsContent.qml:270
+#: src/qml/details/AccountDetailsContent.qml:275
 msgctxt "AccountDetailsContent|"
 msgid "If personal data is shared"
 msgstr "Als persoonlijke gegevens worden gedeeld"
 
 #: src/qml/details/AccountDetailsContent.qml:33
-#: src/qml/details/AccountDetailsContent.qml:274
-#: src/qml/details/AccountDetailsContent.qml:297
+#: src/qml/details/AccountDetailsContent.qml:279
+#: src/qml/details/AccountDetailsContent.qml:302
 msgctxt "AccountDetailsContent|"
 msgid "Always"
 msgstr "Altijd"
@@ -885,95 +973,110 @@ msgid "Set value"
 msgstr "Waarde instellen"
 
 #: src/qml/details/AccountDetailsContent.qml:129
+#: src/qml/details/AccountDetailsContent.qml:133
 msgctxt "AccountDetailsContent|"
 msgid "Encryption"
 msgstr "Versleuteling"
-
-#: src/qml/details/AccountDetailsContent.qml:133
-msgctxt "AccountDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
 
 #: src/qml/details/AccountDetailsContent.qml:134
 msgctxt "AccountDetailsContent|"
 msgid ""
 "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-"your chat partners can read or modify the data you exchange."
+"your chat partners can read or modify the data you exchange. Legacy OMEMO is "
+"used for devices not supporting OMEMO 2. It only encrypts the message text, "
+"not other data such as read markers or reactions. Files are not sent to "
+"those devices."
 msgstr ""
-"End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u en "
-"uw chat-partners de uitgewisselde gegevens kan lezen of wijzigen."
 
-#: src/qml/details/AccountDetailsContent.qml:191
+#: src/qml/details/AccountDetailsContent.qml:137
+msgctxt "AccountDetailsContent|"
+msgid "OMEMO 2"
+msgstr "OMEMO 2"
+
+#: src/qml/details/AccountDetailsContent.qml:141
+msgctxt "AccountDetailsContent|"
+msgid "OMEMO 2 and legacy OMEMO"
+msgstr ""
+
+#: src/qml/details/AccountDetailsContent.qml:145
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "AccountDetailsContent|"
+msgid "No encryption"
+msgstr "Versleuteling"
+
+#: src/qml/details/AccountDetailsContent.qml:196
 msgctxt "AccountDetailsContent|"
 msgid "Change label…"
 msgstr "Label wijzigen…"
 
-#: src/qml/details/AccountDetailsContent.qml:219
+#: src/qml/details/AccountDetailsContent.qml:224
 msgctxt "AccountDetailsContent|"
 msgid "Remove label"
 msgstr "Label verwijderen"
 
-#: src/qml/details/AccountDetailsContent.qml:231
 #: src/qml/details/AccountDetailsContent.qml:236
+#: src/qml/details/AccountDetailsContent.qml:241
 msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via QR code"
 msgstr "Chatadres van dit account delen via QR-code"
 
-#: src/qml/details/AccountDetailsContent.qml:240
+#: src/qml/details/AccountDetailsContent.qml:245
 msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via text"
 msgstr "Chatadres van dit account delen via tekst"
 
-#: src/qml/details/AccountDetailsContent.qml:243
+#: src/qml/details/AccountDetailsContent.qml:248
 msgctxt "AccountDetailsContent|"
 msgid "Account address copied to clipboard"
 msgstr "Adres van account gekopieerd naar klembord"
 
-#: src/qml/details/AccountDetailsContent.qml:247
+#: src/qml/details/AccountDetailsContent.qml:252
 msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via a web page with usage help"
 msgstr "Chatadres van dit account delen via een webpagina met hulp bij gebruik"
 
-#: src/qml/details/AccountDetailsContent.qml:258
+#: src/qml/details/AccountDetailsContent.qml:263
 msgctxt "AccountDetailsContent|"
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: src/qml/details/AccountDetailsContent.qml:262
+#: src/qml/details/AccountDetailsContent.qml:267
 msgctxt "AccountDetailsContent|"
 msgid "Incoming contact messages"
 msgstr "Inkomende berichten van contactpersonen"
 
-#: src/qml/details/AccountDetailsContent.qml:263
+#: src/qml/details/AccountDetailsContent.qml:268
 msgctxt "AccountDetailsContent|"
 msgid "Show notification and play sound on message arrival from a contact"
 msgstr ""
 "Melding tonen en geluid laten horen bij aankomst van een bericht van een "
 "contactpersoon"
 
-#: src/qml/details/AccountDetailsContent.qml:285
+#: src/qml/details/AccountDetailsContent.qml:290
 msgctxt "AccountDetailsContent|"
 msgid "Incoming group messages"
 msgstr "Inkomende berichten van een groep"
 
-#: src/qml/details/AccountDetailsContent.qml:286
+#: src/qml/details/AccountDetailsContent.qml:291
 msgctxt "AccountDetailsContent|"
 msgid "Show notification and play sound on message arrival from a group"
 msgstr ""
 "Meldingen tonen en geluid laten horen bij aankomst van een bericht van een "
 "groep"
 
-#: src/qml/details/AccountDetailsContent.qml:293
+#: src/qml/details/AccountDetailsContent.qml:298
 msgctxt "AccountDetailsContent|"
 msgid "On mention"
 msgstr "Bij vermelding"
 
-#: src/qml/details/AccountDetailsContent.qml:310
+#: src/qml/details/AccountDetailsContent.qml:315
 msgctxt "AccountDetailsContent|"
 msgid "Locations"
 msgstr "Locaties"
 
-#: src/qml/details/AccountDetailsContent.qml:314
+#: src/qml/details/AccountDetailsContent.qml:319
 msgctxt "AccountDetailsContent|"
 msgid ""
 "For displaying locations in Kaidan, online data from the third party "
@@ -984,114 +1087,114 @@ msgstr ""
 "partij leverancier OpenStreetMap gebruikt. De gegevens worden er vanaf "
 "gedownload na het indienen van de locatie."
 
-#: src/qml/details/AccountDetailsContent.qml:319
+#: src/qml/details/AccountDetailsContent.qml:324
 msgctxt "AccountDetailsContent|"
 msgid "Location map previews"
 msgstr "Voorbeelden van locatiekaarten"
 
-#: src/qml/details/AccountDetailsContent.qml:320
+#: src/qml/details/AccountDetailsContent.qml:325
 msgctxt "AccountDetailsContent|"
 msgid "Display previews of locations"
 msgstr "Voorbeelden van locaties tonen"
 
-#: src/qml/details/AccountDetailsContent.qml:328
+#: src/qml/details/AccountDetailsContent.qml:332
 msgctxt "AccountDetailsContent|"
 msgid "Opening locations"
 msgstr "Locaties openen"
 
-#: src/qml/details/AccountDetailsContent.qml:329
+#: src/qml/details/AccountDetailsContent.qml:333
 msgctxt "AccountDetailsContent|"
 msgid "How to open locations"
 msgstr "Hoe locaties te openen"
 
-#: src/qml/details/AccountDetailsContent.qml:332
+#: src/qml/details/AccountDetailsContent.qml:336
 msgctxt "AccountDetailsContent|"
 msgid "System default"
 msgstr "Systeemstandaard"
 
-#: src/qml/details/AccountDetailsContent.qml:336
+#: src/qml/details/AccountDetailsContent.qml:340
 msgctxt "AccountDetailsContent|"
 msgid "Kaidan"
 msgstr "Kaidan"
 
-#: src/qml/details/AccountDetailsContent.qml:340
+#: src/qml/details/AccountDetailsContent.qml:344
 msgctxt "AccountDetailsContent|"
 msgid "Web"
 msgstr "Web"
 
-#: src/qml/details/AccountDetailsContent.qml:364
+#: src/qml/details/AccountDetailsContent.qml:368
 msgctxt "AccountDetailsContent|"
 msgid "Provider"
 msgstr "Leverancier"
 
-#: src/qml/details/AccountDetailsContent.qml:368
+#: src/qml/details/AccountDetailsContent.qml:372
 msgctxt "AccountDetailsContent|"
 msgid "Visit website"
 msgstr "Website bezoeken"
 
-#: src/qml/details/AccountDetailsContent.qml:369
+#: src/qml/details/AccountDetailsContent.qml:373
 msgctxt "AccountDetailsContent|"
 msgid "Open your provider's website in a web browser"
 msgstr "De website van uw leverancier openen in een webbrowser"
 
-#: src/qml/details/AccountDetailsContent.qml:375
+#: src/qml/details/AccountDetailsContent.qml:379
 msgctxt "AccountDetailsContent|"
 msgid "Copy website address"
 msgstr "Website-adres kopiëren"
 
-#: src/qml/details/AccountDetailsContent.qml:376
+#: src/qml/details/AccountDetailsContent.qml:380
 msgctxt "AccountDetailsContent|"
 msgid "Copy your provider's web address to the clipboard"
 msgstr "Het webadres van uw leverancier naar het klembord kopiëren"
 
-#: src/qml/details/AccountDetailsContent.qml:380
+#: src/qml/details/AccountDetailsContent.qml:384
 msgctxt "AccountDetailsContent|"
 msgid "Website address copied to clipboard"
 msgstr "Websiteadres gekopieerd naar het klembord"
 
-#: src/qml/details/AccountDetailsContent.qml:386
+#: src/qml/details/AccountDetailsContent.qml:390
 msgctxt "AccountDetailsContent|"
 msgid "Open support chat"
 msgstr "Chat voor ondersteuning openen"
 
-#: src/qml/details/AccountDetailsContent.qml:387
+#: src/qml/details/AccountDetailsContent.qml:391
 msgctxt "AccountDetailsContent|"
 msgid "Start chat with your provider's support contact"
 msgstr "Chat starten met de ondersteuning van uw leverancier"
 
-#: src/qml/details/AccountDetailsContent.qml:394
+#: src/qml/details/AccountDetailsContent.qml:398
 msgctxt "AccountDetailsContent|"
 msgid "Support"
 msgstr "Ondersteuning"
 
-#: src/qml/details/AccountDetailsContent.qml:409
+#: src/qml/details/AccountDetailsContent.qml:413
 #, qt-format
 msgctxt "AccountDetailsContent|as in 'get help'"
 msgid "Support %1"
 msgstr "Ondersteuning %1"
 
-#: src/qml/details/AccountDetailsContent.qml:427
+#: src/qml/details/AccountDetailsContent.qml:431
 msgctxt "AccountDetailsContent|"
 msgid "Open support group"
 msgstr "Ondersteuningsgroep openen"
 
-#: src/qml/details/AccountDetailsContent.qml:428
+#: src/qml/details/AccountDetailsContent.qml:432
 msgctxt "AccountDetailsContent|"
 msgid "Join your provider's public support group"
 msgstr "Doe mee met de publieke ondersteuningsgroep van uw leverancier"
 
-#: src/qml/details/AccountDetailsContent.qml:443
+#: src/qml/details/AccountDetailsContent.qml:447
 #, qt-format
 msgctxt "AccountDetailsContent|as in 'get help'"
 msgid "Group Support %1"
 msgstr "Groepsondersteuning %1"
 
-#: src/qml/details/AccountDetailsContent.qml:457
+#: src/qml/details/AccountDetailsContent.qml:461
 msgctxt "AccountDetailsContent|"
 msgid "Blocked Chat Addresses"
 msgstr "Geblokkeerde chatadressen"
 
-#: src/qml/details/AccountDetailsContent.qml:461
+#: src/qml/details/AccountDetailsContent.qml:465
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Block a specific user (e.g., user@example.org) or all users of the same "
@@ -1100,67 +1203,71 @@ msgstr ""
 "Een specifieke gebruiker blokkeren (bijv., gebruiker@voorbeeld.org) of alle "
 "gebruikers van dezelfde server (bijv., voorbeeld.org)"
 
-#: src/qml/details/AccountDetailsContent.qml:488
+#: src/qml/details/AccountDetailsContent.qml:492
 msgctxt "AccountDetailsContent|"
 msgid "You must be connected to block or unblock chat addresses"
 msgstr "U moet verbonden zijn om chatadressen te blokkeren of te deblokkeren"
 
-#: src/qml/details/AccountDetailsContent.qml:496
+#: src/qml/details/AccountDetailsContent.qml:500
 msgctxt "AccountDetailsContent|"
 msgid "user@example.org"
 msgstr "gebruiker@voorbeeld.org"
 
-#: src/qml/details/AccountDetailsContent.qml:511
+#: src/qml/details/AccountDetailsContent.qml:515
 msgctxt "AccountDetailsContent|"
 msgid "Block chat address"
 msgstr "Chatadres blokkeren"
 
-#: src/qml/details/AccountDetailsContent.qml:569
+#: src/qml/details/AccountDetailsContent.qml:573
 msgctxt "AccountDetailsContent|"
 msgid "Change chat address…"
 msgstr "Chatadres wijzigen…"
 
-#: src/qml/details/AccountDetailsContent.qml:597
+#: src/qml/details/AccountDetailsContent.qml:601
 msgctxt "AccountDetailsContent|"
 msgid "Unblock"
 msgstr "Deblokkeren"
 
-#: src/qml/details/AccountDetailsContent.qml:617
+#: src/qml/details/AccountDetailsContent.qml:621
 msgctxt "AccountDetailsContent|"
 msgid "Notes"
 msgstr "Notities"
 
-#: src/qml/details/AccountDetailsContent.qml:623
+#: src/qml/details/AccountDetailsContent.qml:627
 msgctxt "AccountDetailsContent|"
 msgid "Add chat for notes"
 msgstr "Chat voor notities toevoegen"
 
-#: src/qml/details/AccountDetailsContent.qml:624
+#: src/qml/details/AccountDetailsContent.qml:628
 msgctxt "AccountDetailsContent|"
 msgid "Adding notes chat…"
 msgstr "Notities van chat toevoegen…"
 
-#: src/qml/details/AccountDetailsContent.qml:625
+#: src/qml/details/AccountDetailsContent.qml:629
 msgctxt "AccountDetailsContent|"
 msgid "Add a chat for synchronizing your notes across all your devices"
 msgstr ""
 "Een chat toevoegen voor synchroniseren van uw notities over al uw apparaten"
 
-#: src/qml/details/AccountDetailsContent.qml:638
+#: src/qml/details/AccountDetailsContent.qml:642
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid ""
+#| "The notes chat could not be added to your contact list because your "
+#| "server does not support that"
 msgctxt "AccountDetailsContent|"
 msgid ""
-"The notes chat could not be added to your contact list because your server "
-"does not support that"
+"The notes chat could not be added because your provider does not support that"
 msgstr ""
 "De notities die niet toegevoegd konden worden aan uw lijst met "
 "contactpersonen omdat uw server dat niet ondersteunt"
 
-#: src/qml/details/AccountDetailsContent.qml:673
+#: src/qml/details/AccountDetailsContent.qml:677
 msgctxt "AccountDetailsContent|"
 msgid "Password Change"
 msgstr "Wachtwoordwijziging"
 
-#: src/qml/details/AccountDetailsContent.qml:677
+#: src/qml/details/AccountDetailsContent.qml:681
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Change your password. You need to enter the new password on all your other "
@@ -1169,59 +1276,59 @@ msgstr ""
 "Wijzig uw wachtwoord. U zult het nieuwe wachtwoord in moeten voeren op al uw "
 "andere apparaten!"
 
-#: src/qml/details/AccountDetailsContent.qml:682
+#: src/qml/details/AccountDetailsContent.qml:686
 msgctxt "AccountDetailsContent|"
 msgid "Current password"
 msgstr "Huidig wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:683
+#: src/qml/details/AccountDetailsContent.qml:687
 msgctxt "AccountDetailsContent|"
 msgid "Enter your current password"
 msgstr "Uw huidige wachtwoord invoeren"
 
-#: src/qml/details/AccountDetailsContent.qml:699
+#: src/qml/details/AccountDetailsContent.qml:703
 msgctxt "AccountDetailsContent|"
 msgid "New password"
 msgstr "Nieuw wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:699
-#: src/qml/details/AccountDetailsContent.qml:953
+#: src/qml/details/AccountDetailsContent.qml:703
+#: src/qml/details/AccountDetailsContent.qml:957
 msgctxt "AccountDetailsContent|"
 msgid "Password"
 msgstr "Wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:700
+#: src/qml/details/AccountDetailsContent.qml:704
 msgctxt "AccountDetailsContent|"
 msgid "Enter your new password"
 msgstr "Uw nieuwe wachtwoord invoeren"
 
-#: src/qml/details/AccountDetailsContent.qml:702
+#: src/qml/details/AccountDetailsContent.qml:706
 msgctxt "AccountDetailsContent|"
 msgid "Enter a different password to change it"
 msgstr "Voer een ander wachtwoord in om het te wijzigen"
 
-#: src/qml/details/AccountDetailsContent.qml:721
+#: src/qml/details/AccountDetailsContent.qml:725
 msgctxt "AccountDetailsContent|"
 msgid "Change password"
 msgstr "Wachtwoord wijzigen"
 
-#: src/qml/details/AccountDetailsContent.qml:757
+#: src/qml/details/AccountDetailsContent.qml:761
 #, qt-format
 msgctxt "AccountDetailsContent|%1 is an error message"
 msgid "Failed to change password: %1"
 msgstr "Wijzigen van wachtwoord is mislukt: %1"
 
-#: src/qml/details/AccountDetailsContent.qml:763
+#: src/qml/details/AccountDetailsContent.qml:767
 msgctxt "AccountDetailsContent|"
 msgid "Password changed successfully"
 msgstr "Wachtwoord is met succes gewijzigd"
 
-#: src/qml/details/AccountDetailsContent.qml:786
+#: src/qml/details/AccountDetailsContent.qml:790
 msgctxt "AccountDetailsContent|"
 msgid "Password Visibility"
 msgstr "Zichtbaarheid van wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:790
+#: src/qml/details/AccountDetailsContent.qml:794
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Configure this device to not expose your password for changing it or "
@@ -1235,12 +1342,12 @@ msgstr ""
 "wachtwoord ergens anders op te slaan. Dit kan niet ongedaan worden gemaakt!</"
 "b>"
 
-#: src/qml/details/AccountDetailsContent.qml:796
+#: src/qml/details/AccountDetailsContent.qml:800
 msgctxt "AccountDetailsContent|"
 msgid "Don't show password as text"
 msgstr "Wachtwoord niet als tekst tonen"
 
-#: src/qml/details/AccountDetailsContent.qml:797
+#: src/qml/details/AccountDetailsContent.qml:801
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Allow to add additional devices using the login QR code but never show the "
@@ -1249,17 +1356,17 @@ msgstr ""
 "Sta toe om additionele apparaten toe te voegen met de QR-code voor aanmelden "
 "maar toon nooit het wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:804
+#: src/qml/details/AccountDetailsContent.qml:808
 msgctxt "AccountDetailsContent|"
 msgid "Removing password from text…"
 msgstr "Wachtwoord uit tekst verwijderen…"
 
-#: src/qml/details/AccountDetailsContent.qml:810
+#: src/qml/details/AccountDetailsContent.qml:814
 msgctxt "AccountDetailsContent|"
 msgid "Don't expose password in any way"
 msgstr "Toon op geen manier het wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:811
+#: src/qml/details/AccountDetailsContent.qml:815
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Neither allow to add additional devices using the login QR code nor show the "
@@ -1268,17 +1375,17 @@ msgstr ""
 "Sta ook niet toe om additionele apparaten toe te voegen met de QR-code voor "
 "aanmelden en toon nooit het wachtwoord"
 
-#: src/qml/details/AccountDetailsContent.qml:818
+#: src/qml/details/AccountDetailsContent.qml:822
 msgctxt "AccountDetailsContent|"
 msgid "Removing password from text and QR code…"
 msgstr "Wachtwoord uit tekst en QR-code verwijderen…"
 
-#: src/qml/details/AccountDetailsContent.qml:827
+#: src/qml/details/AccountDetailsContent.qml:831
 msgctxt "AccountDetailsContent|"
 msgid "Connection"
 msgstr "Verbinding"
 
-#: src/qml/details/AccountDetailsContent.qml:831
+#: src/qml/details/AccountDetailsContent.qml:835
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Configure the hostname and port to connect to (empty fields for default "
@@ -1287,33 +1394,33 @@ msgstr ""
 "Hostnaam en poort om verbinding mee te maken configureren (lege velden voor "
 "standaard waarden)"
 
-#: src/qml/details/AccountDetailsContent.qml:859
+#: src/qml/details/AccountDetailsContent.qml:863
 msgctxt "AccountDetailsContent|"
 msgid "Apply changes"
 msgstr "Wijzigingen toepassen"
 
-#: src/qml/details/AccountDetailsContent.qml:860
+#: src/qml/details/AccountDetailsContent.qml:864
 msgctxt "AccountDetailsContent|"
 msgid "Applying changes…"
 msgstr "Wijzigingen worden toegepast…"
 
-#: src/qml/details/AccountDetailsContent.qml:890
+#: src/qml/details/AccountDetailsContent.qml:894
 #, qt-format
 msgctxt "AccountDetailsContent|%1 is an error message"
 msgid "Connection settings could not be changed: %1"
 msgstr "Verbindingsinstellingen konden niet gewijzigd worden: %1"
 
-#: src/qml/details/AccountDetailsContent.qml:903
+#: src/qml/details/AccountDetailsContent.qml:907
 msgctxt "AccountDetailsContent|"
 msgid "Connection settings changed"
 msgstr "Verbindingsinstellingen gewijzigd"
 
-#: src/qml/details/AccountDetailsContent.qml:913
+#: src/qml/details/AccountDetailsContent.qml:917
 msgctxt "AccountDetailsContent|"
 msgid "Switch Device"
 msgstr "Wissel van apparaat"
 
-#: src/qml/details/AccountDetailsContent.qml:917
+#: src/qml/details/AccountDetailsContent.qml:921
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Never show the information in this section to anyone else. It would allow "
@@ -1322,52 +1429,52 @@ msgstr ""
 "De informatie in deze sectie nooit aan iemand anders tonen. Het zou "
 "ongelimiteerde toegang bieden tot uw account!"
 
-#: src/qml/details/AccountDetailsContent.qml:923
+#: src/qml/details/AccountDetailsContent.qml:927
 msgctxt "AccountDetailsContent|"
 msgid "Show login QR code"
 msgstr "QR-code voor aanmelden tonen"
 
-#: src/qml/details/AccountDetailsContent.qml:924
+#: src/qml/details/AccountDetailsContent.qml:928
 msgctxt "AccountDetailsContent|"
 msgid "Scan the QR code by another device to log in on it"
 msgstr "De QR-code scannen door een ander apparaat om u er op aan te melden"
 
-#: src/qml/details/AccountDetailsContent.qml:940
+#: src/qml/details/AccountDetailsContent.qml:944
 msgctxt "AccountDetailsContent|"
 msgid "Show credentials"
 msgstr "Credentials tonen"
 
-#: src/qml/details/AccountDetailsContent.qml:941
+#: src/qml/details/AccountDetailsContent.qml:945
 msgctxt "AccountDetailsContent|"
 msgid "Enter the credentials in another device to log in on it"
 msgstr "Voer de credentials in in een ander apparaat om u er op aan te melden"
 
-#: src/qml/details/AccountDetailsContent.qml:947
+#: src/qml/details/AccountDetailsContent.qml:951
 msgctxt "AccountDetailsContent|"
 msgid "Chat address"
 msgstr "Chatadres"
 
-#: src/qml/details/AccountDetailsContent.qml:964
+#: src/qml/details/AccountDetailsContent.qml:968
 msgctxt "AccountDetailsContent|"
 msgid "Migration"
 msgstr "Migratie"
 
-#: src/qml/details/AccountDetailsContent.qml:969
+#: src/qml/details/AccountDetailsContent.qml:973
 msgctxt "AccountDetailsContent|"
 msgid "Migrate account"
 msgstr "Account migreren"
 
-#: src/qml/details/AccountDetailsContent.qml:970
+#: src/qml/details/AccountDetailsContent.qml:974
 msgctxt "AccountDetailsContent|"
 msgid "Preparing account migration…"
 msgstr "Migratie van account voorbereiden…"
 
-#: src/qml/details/AccountDetailsContent.qml:972
+#: src/qml/details/AccountDetailsContent.qml:976
 msgctxt "AccountDetailsContent|"
 msgid "This may take a while"
 msgstr "Dit kan even duren"
 
-#: src/qml/details/AccountDetailsContent.qml:972
+#: src/qml/details/AccountDetailsContent.qml:976
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Migrate account data (except chat history) to another account. Your current "
@@ -1378,17 +1485,17 @@ msgstr ""
 "U huidige account zal uit deze toepassing worden verwijderd. Maak een "
 "reservekopie van uw credentials en chatgeschiedenis indien nodig!"
 
-#: src/qml/details/AccountDetailsContent.qml:993
+#: src/qml/details/AccountDetailsContent.qml:997
 msgctxt "AccountDetailsContent|"
 msgid "Removal"
 msgstr "Verwijdering"
 
-#: src/qml/details/AccountDetailsContent.qml:999
+#: src/qml/details/AccountDetailsContent.qml:1003
 msgctxt "AccountDetailsContent|"
 msgid "Remove from Kaidan"
 msgstr "Uit Kaidan verwijderen"
 
-#: src/qml/details/AccountDetailsContent.qml:1000
+#: src/qml/details/AccountDetailsContent.qml:1004
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Remove account from this app. Back up your credentials and chat history if "
@@ -1397,17 +1504,17 @@ msgstr ""
 "Account uit deze toepassing verwijderen. Maak een reservekopie van uw "
 "credentials en chatgeschiedenis indien nodig!"
 
-#: src/qml/details/AccountDetailsContent.qml:1008
+#: src/qml/details/AccountDetailsContent.qml:1012
 msgctxt "AccountDetailsContent|"
 msgid "Removing account…"
 msgstr "Account wordt verwijderd…"
 
-#: src/qml/details/AccountDetailsContent.qml:1015
+#: src/qml/details/AccountDetailsContent.qml:1019
 msgctxt "AccountDetailsContent|"
 msgid "Delete completely"
 msgstr "Geheel verwijderen"
 
-#: src/qml/details/AccountDetailsContent.qml:1016
+#: src/qml/details/AccountDetailsContent.qml:1020
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Delete account from provider. You will not be able to use your account again!"
@@ -1415,12 +1522,12 @@ msgstr ""
 "Account verwijderen uit de leverancier. U zult niet in staat zijn uw account "
 "opnieuw te gebruiken!"
 
-#: src/qml/details/AccountDetailsContent.qml:1024
+#: src/qml/details/AccountDetailsContent.qml:1028
 msgctxt "AccountDetailsContent|"
 msgid "Deleting account…"
 msgstr "Account wordt verwijderd…"
 
-#: src/qml/details/AccountDetailsContent.qml:1031
+#: src/qml/details/AccountDetailsContent.qml:1035
 #, qt-format
 msgctxt "AccountDetailsContent|%1 is an error message"
 msgid ""
@@ -1474,13 +1581,19 @@ msgid "You have no other trusted device to encrypt for"
 msgstr "U hebt geen ander vertrouwd apparaat om voor te versleutelen"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
+#, fuzzy
+#| msgctxt "AccountKeyAuthenticationButton|"
+#| msgid "You have other devices that do not use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
-msgid "You have other devices that do not use OMEMO 2"
+msgid "You have other devices that do not use OMEMO"
 msgstr "U hebt andere apparaten die geen OMEMO 2 gebruiken"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
+#, fuzzy
+#| msgctxt "AccountKeyAuthenticationButton|"
+#| msgid "You have no known other device using OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
-msgid "You have no known other device using OMEMO 2"
+msgid "You have no known other device using OMEMO"
 msgstr "U hebt geen bekend ander apparaat dat OMEMO 2 gebruikt"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
@@ -1520,89 +1633,70 @@ msgctxt "AvatarChangePage|"
 msgid "Save selection"
 msgstr "Selectie opslaan"
 
-#: src/qml/details/ContactDetailsContent.qml:52
-msgctxt "ContactDetailsContent|"
-msgid "Encryption"
-msgstr "Versleuteling"
-
-#: src/qml/details/ContactDetailsContent.qml:56
-msgctxt "ContactDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
-
-#: src/qml/details/ContactDetailsContent.qml:57
-msgctxt "ContactDetailsContent|"
-msgid ""
-"End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-"your chat partners can read or modify the data you exchange."
-msgstr ""
-"End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u en "
-"uw chat-partners de uitgewisselde gegevens kan lezen of wijzigen."
-
-#: src/qml/details/ContactDetailsContent.qml:77
-#: src/qml/details/ContactDetailsContent.qml:82
+#: src/qml/details/ContactDetailsContent.qml:63
+#: src/qml/details/ContactDetailsContent.qml:68
 msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via QR code"
 msgstr "Dit chatadres van de contactpersoon via QR-code delen"
 
-#: src/qml/details/ContactDetailsContent.qml:86
+#: src/qml/details/ContactDetailsContent.qml:72
 msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via text"
 msgstr "Dit chatadres van de contactpersoon via tekst delen"
 
-#: src/qml/details/ContactDetailsContent.qml:89
+#: src/qml/details/ContactDetailsContent.qml:75
 msgctxt "ContactDetailsContent|"
 msgid "Contact copied to clipboard"
 msgstr "Contactpersoon gekopieerd naar het klembord"
 
-#: src/qml/details/ContactDetailsContent.qml:93
+#: src/qml/details/ContactDetailsContent.qml:79
 msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via a web page with usage help"
 msgstr ""
 "Chatadres van deze contactpersoon delen via een webpagina met hulp bij "
 "gebruik"
 
-#: src/qml/details/ContactDetailsContent.qml:104
+#: src/qml/details/ContactDetailsContent.qml:90
 msgctxt "ContactDetailsContent|"
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: src/qml/details/ContactDetailsContent.qml:108
+#: src/qml/details/ContactDetailsContent.qml:94
 msgctxt "ContactDetailsContent|"
 msgid "Incoming messages"
 msgstr "Inkomende berichten"
 
-#: src/qml/details/ContactDetailsContent.qml:109
+#: src/qml/details/ContactDetailsContent.qml:95
 msgctxt "ContactDetailsContent|"
 msgid "Show notification and play sound on message arrival"
 msgstr "Meldingen tonen en geluid laten horen bij aankomst van bericht"
 
-#: src/qml/details/ContactDetailsContent.qml:112
+#: src/qml/details/ContactDetailsContent.qml:98
 msgctxt "ContactDetailsContent|"
 msgid "Account default"
 msgstr "Standaard van account"
 
-#: src/qml/details/ContactDetailsContent.qml:116
+#: src/qml/details/ContactDetailsContent.qml:102
 msgctxt "ContactDetailsContent|"
 msgid "Never"
 msgstr "Nooit"
 
-#: src/qml/details/ContactDetailsContent.qml:120
+#: src/qml/details/ContactDetailsContent.qml:106
 msgctxt "ContactDetailsContent|"
 msgid "Always"
 msgstr "Altijd"
 
-#: src/qml/details/ContactDetailsContent.qml:133
+#: src/qml/details/ContactDetailsContent.qml:119
 msgctxt "ContactDetailsContent|"
 msgid "Privacy"
 msgstr "Privacy"
 
-#: src/qml/details/ContactDetailsContent.qml:137
+#: src/qml/details/ContactDetailsContent.qml:123
 msgctxt "ContactDetailsContent|"
 msgid "Request personal data"
 msgstr "Verzoek om persoonlijke gegevens"
 
-#: src/qml/details/ContactDetailsContent.qml:138
+#: src/qml/details/ContactDetailsContent.qml:124
 msgctxt "ContactDetailsContent|"
 msgid ""
 "Ask your contact to share the availability, devices and other personal "
@@ -1611,86 +1705,86 @@ msgstr ""
 "Vraag uw contactpersoon om de beschikbaarheid, apparaten en andere personele "
 "informatie te delen"
 
-#: src/qml/details/ContactDetailsContent.qml:144
+#: src/qml/details/ContactDetailsContent.qml:130
 msgctxt "ContactDetailsContent|"
 msgid "Cancel personal data sharing"
 msgstr "Delen van persoonlijke gegevens annuleren"
 
-#: src/qml/details/ContactDetailsContent.qml:145
+#: src/qml/details/ContactDetailsContent.qml:131
 msgctxt "ContactDetailsContent|"
 msgid "Stop sharing your availability, devices and other personal information"
 msgstr ""
 "Stoppen met delen van uw beschikbaarheid, apparaten en andere personele "
 "informatie"
 
-#: src/qml/details/ContactDetailsContent.qml:151
+#: src/qml/details/ContactDetailsContent.qml:137
 msgctxt "ContactDetailsContent|"
 msgid "Send typing notifications"
 msgstr "Meldingen over typen verzenden"
 
-#: src/qml/details/ContactDetailsContent.qml:152
+#: src/qml/details/ContactDetailsContent.qml:138
 msgctxt "ContactDetailsContent|"
 msgid "Indicate when you are typing"
 msgstr "Geef aan wanneer u typt"
 
-#: src/qml/details/ContactDetailsContent.qml:158
+#: src/qml/details/ContactDetailsContent.qml:144
 msgctxt "ContactDetailsContent|"
 msgid "Send read notifications"
 msgstr "Meldingen over lezen verzenden"
 
-#: src/qml/details/ContactDetailsContent.qml:159
+#: src/qml/details/ContactDetailsContent.qml:145
 msgctxt "ContactDetailsContent|"
 msgid "Indicate which messages you have read"
 msgstr "Geef aan welk bericht u hebt gelezen"
 
-#: src/qml/details/ContactDetailsContent.qml:170
+#: src/qml/details/ContactDetailsContent.qml:156
 msgctxt "ContactDetailsContent|"
 msgid "Unblock"
 msgstr "Deblokkeren"
 
-#: src/qml/details/ContactDetailsContent.qml:173
-#: src/qml/details/ContactDetailsContent.qml:193
+#: src/qml/details/ContactDetailsContent.qml:159
+#: src/qml/details/ContactDetailsContent.qml:179
 msgctxt "ContactDetailsContent|"
 msgid "Block and report"
 msgstr "Blokkeren en rapporteren"
 
-#: src/qml/details/ContactDetailsContent.qml:173
-#: src/qml/details/ContactDetailsContent.qml:193
+#: src/qml/details/ContactDetailsContent.qml:159
+#: src/qml/details/ContactDetailsContent.qml:179
 msgctxt "ContactDetailsContent|"
 msgid "Block"
 msgstr "Blokkeren"
 
-#: src/qml/details/ContactDetailsContent.qml:177
+#: src/qml/details/ContactDetailsContent.qml:163
 msgctxt "ContactDetailsContent|"
 msgid "Unblock this contact"
 msgstr "Deze contactpersoon deblokkeren"
 
-#: src/qml/details/ContactDetailsContent.qml:180
+#: src/qml/details/ContactDetailsContent.qml:166
 msgctxt "ContactDetailsContent|"
 msgid "Block and (optionally) report this contact"
 msgstr "Blokkeren en (optioneel) deze contactpersoon rapporteren"
 
-#: src/qml/details/ContactDetailsContent.qml:180
+#: src/qml/details/ContactDetailsContent.qml:166
 msgctxt "ContactDetailsContent|"
 msgid "Block this contact"
 msgstr "Deze contactpersoon blokkeren"
 
-#: src/qml/details/ContactDetailsContent.qml:217
+#: src/qml/details/ContactDetailsContent.qml:203
 msgctxt "ContactDetailsContent|"
 msgid "Removal"
 msgstr "Verwijdering"
 
-#: src/qml/details/ContactDetailsContent.qml:222
+#: src/qml/details/ContactDetailsContent.qml:208
 msgctxt "ContactDetailsContent|"
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: src/qml/details/ContactDetailsContent.qml:223
+#: src/qml/details/ContactDetailsContent.qml:209
 msgctxt "ContactDetailsContent|"
 msgid "Remove contact and complete chat history"
 msgstr "Contactpersoon verwijderen en de complete chatgeschiedenis"
 
-#: src/qml/details/ContactDetailsContent.qml:231
+#: src/qml/details/ContactDetailsContent.qml:217
 msgctxt "ContactDetailsContent|"
 msgid "Removing contact…"
 msgstr "Contactpersoon verwijderen…"
@@ -1739,8 +1833,11 @@ msgstr ""
 "Uw contactpersoon heeft geen vertrouwd apparaat om voor te versleutelen"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
+#, fuzzy
+#| msgctxt "ContactKeyAuthenticationButton|"
+#| msgid "Your contact has no known device using OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
-msgid "Your contact has no known device using OMEMO 2"
+msgid "Your contact has no known device using OMEMO"
 msgstr "Uw contactpersoon heeft geen bekend apparaat dat OMEMO 2 gebruikt"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
@@ -1859,127 +1956,108 @@ msgctxt "GroupChatDetailsContent|"
 msgid "You must be connected to change the participants"
 msgstr "Uw moet verbonden zijn om de deelnemers te wijzigen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:206
-msgctxt "GroupChatDetailsContent|"
-msgid "Encryption"
-msgstr "Versleuteling"
-
-#: src/qml/details/GroupChatDetailsContent.qml:210
-msgctxt "GroupChatDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
-
-#: src/qml/details/GroupChatDetailsContent.qml:211
-msgctxt "GroupChatDetailsContent|"
-msgid ""
-"End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-"your chat partners can read or modify the data you exchange."
-msgstr ""
-"End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u en "
-"uw chat-partners de uitgewisselde gegevens kan lezen of wijzigen."
-
-#: src/qml/details/GroupChatDetailsContent.qml:277
-#: src/qml/details/GroupChatDetailsContent.qml:282
+#: src/qml/details/GroupChatDetailsContent.qml:263
+#: src/qml/details/GroupChatDetailsContent.qml:268
 msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via QR code"
 msgstr "Chatadres van deze groep via QR-code delen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:286
+#: src/qml/details/GroupChatDetailsContent.qml:272
 msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via text"
 msgstr "Chatadres van deze groep via tekst delen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:289
+#: src/qml/details/GroupChatDetailsContent.qml:275
 msgctxt "GroupChatDetailsContent|"
 msgid "Group address copied to clipboard"
 msgstr "Groepsadres gekopieerd naar klembord"
 
-#: src/qml/details/GroupChatDetailsContent.qml:293
+#: src/qml/details/GroupChatDetailsContent.qml:279
 msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via a web page with usage help"
 msgstr "Chatadres van deze groep delen via een webpagina met hulp bij gebruik"
 
-#: src/qml/details/GroupChatDetailsContent.qml:299
+#: src/qml/details/GroupChatDetailsContent.qml:285
 msgctxt "GroupChatDetailsContent|"
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:303
+#: src/qml/details/GroupChatDetailsContent.qml:289
 msgctxt "GroupChatDetailsContent|"
 msgid "Incoming messages"
 msgstr "Inkomende berichten"
 
-#: src/qml/details/GroupChatDetailsContent.qml:304
+#: src/qml/details/GroupChatDetailsContent.qml:290
 msgctxt "GroupChatDetailsContent|"
 msgid "Show notification and play sound on message arrival"
 msgstr "Meldingen tonen en geluid laten horen bij aankomst van bericht"
 
-#: src/qml/details/GroupChatDetailsContent.qml:307
+#: src/qml/details/GroupChatDetailsContent.qml:293
 msgctxt "GroupChatDetailsContent|"
 msgid "Account default"
 msgstr "Standaard van account"
 
-#: src/qml/details/GroupChatDetailsContent.qml:311
+#: src/qml/details/GroupChatDetailsContent.qml:297
 msgctxt "GroupChatDetailsContent|"
 msgid "Never"
 msgstr "Nooit"
 
-#: src/qml/details/GroupChatDetailsContent.qml:315
+#: src/qml/details/GroupChatDetailsContent.qml:301
 msgctxt "GroupChatDetailsContent|"
 msgid "On mention"
 msgstr "Bij vermelding"
 
-#: src/qml/details/GroupChatDetailsContent.qml:319
+#: src/qml/details/GroupChatDetailsContent.qml:305
 msgctxt "GroupChatDetailsContent|"
 msgid "Always"
 msgstr "Altijd"
 
-#: src/qml/details/GroupChatDetailsContent.qml:332
+#: src/qml/details/GroupChatDetailsContent.qml:318
 msgctxt "GroupChatDetailsContent|"
 msgid "Privacy"
 msgstr "Privacy"
 
-#: src/qml/details/GroupChatDetailsContent.qml:336
+#: src/qml/details/GroupChatDetailsContent.qml:322
 msgctxt "GroupChatDetailsContent|"
 msgid "Send typing notifications"
 msgstr "Meldingen over typen verzenden"
 
-#: src/qml/details/GroupChatDetailsContent.qml:337
+#: src/qml/details/GroupChatDetailsContent.qml:323
 msgctxt "GroupChatDetailsContent|"
 msgid "Indicate when you are typing"
 msgstr "Geef aan wanneer u typt"
 
-#: src/qml/details/GroupChatDetailsContent.qml:343
+#: src/qml/details/GroupChatDetailsContent.qml:329
 msgctxt "GroupChatDetailsContent|"
 msgid "Send read notifications"
 msgstr "Meldingen over lezen verzenden"
 
-#: src/qml/details/GroupChatDetailsContent.qml:344
+#: src/qml/details/GroupChatDetailsContent.qml:330
 msgctxt "GroupChatDetailsContent|"
 msgid "Indicate which messages you have read"
 msgstr "Geef aan welk bericht u hebt gelezen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:356
+#: src/qml/details/GroupChatDetailsContent.qml:342
 msgctxt "GroupChatDetailsContent|"
 msgid "Leaving & Deletion"
 msgstr "Verlaten & verwijderen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:362
+#: src/qml/details/GroupChatDetailsContent.qml:348
 msgctxt "GroupChatDetailsContent|"
 msgid "Leave"
 msgstr "Verlaten"
 
-#: src/qml/details/GroupChatDetailsContent.qml:363
+#: src/qml/details/GroupChatDetailsContent.qml:349
 msgctxt "GroupChatDetailsContent|"
 msgid "Leave group and remove complete chat history"
 msgstr "Groep verlaten en complete chatgeschiedenis verwijderen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:372
+#: src/qml/details/GroupChatDetailsContent.qml:358
 msgctxt "GroupChatDetailsContent|"
 msgid "Leaving group chat…"
 msgstr "Groep-chat verlaten…"
 
-#: src/qml/details/GroupChatDetailsContent.qml:378
+#: src/qml/details/GroupChatDetailsContent.qml:364
 #, qt-format
 msgctxt ""
 "GroupChatDetailsContent|%1 is a group JID, %2 is either empty or ': ' "
@@ -1987,24 +2065,24 @@ msgctxt ""
 msgid "The group %1 could not be left%2"
 msgstr "De groep %1 kon niet worden verlaten %2"
 
-#: src/qml/details/GroupChatDetailsContent.qml:386
+#: src/qml/details/GroupChatDetailsContent.qml:372
 msgctxt "GroupChatDetailsContent|"
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: src/qml/details/GroupChatDetailsContent.qml:387
+#: src/qml/details/GroupChatDetailsContent.qml:373
 msgctxt "GroupChatDetailsContent|"
 msgid "Delete group. Nobody will be able to join the group again!"
 msgstr ""
 "Groep verwijderen. Niemand zal in staat zijn opnieuw aan de groep mee te "
 "doen!"
 
-#: src/qml/details/GroupChatDetailsContent.qml:396
+#: src/qml/details/GroupChatDetailsContent.qml:382
 msgctxt "GroupChatDetailsContent|"
 msgid "Deleting group chat…"
 msgstr "Groep-chat verwijderen…"
 
-#: src/qml/details/GroupChatDetailsContent.qml:402
+#: src/qml/details/GroupChatDetailsContent.qml:388
 #, qt-format
 msgctxt ""
 "GroupChatDetailsContent|%1 is a group JID, %2 is either empty or ': ' "
@@ -2070,8 +2148,11 @@ msgid "No participant has a trusted device to encrypt for"
 msgstr "Geen deelnemer heeft een vertrouwd apparaat om voor te versleutelen"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
+#, fuzzy
+#| msgctxt "GroupChatUserKeyAuthenticationButton|"
+#| msgid "No participant has a known device using OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
-msgid "No participant has a known device using OMEMO 2"
+msgid "No participant has a known device using OMEMO"
 msgstr "Geen deelnemer heeft een bekend apparaat dat OMEMO 2 gebruikt"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
@@ -2125,41 +2206,22 @@ msgstr ""
 "Niet alle bestanden konden worden verwijderd:\n"
 "%1"
 
-#: src/qml/details/NotesChatDetailsContent.qml:22
-msgctxt "NotesChatDetailsContent|"
-msgid "Encryption"
-msgstr "Versleuteling"
-
-#: src/qml/details/NotesChatDetailsContent.qml:26
-msgctxt "NotesChatDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
-
-#: src/qml/details/NotesChatDetailsContent.qml:27
-msgctxt "NotesChatDetailsContent|"
-msgid ""
-"End-to-end encryption with OMEMO 2 ensures that nobody else than you can "
-"read or modify the data that is synchronized across your devices."
-msgstr ""
-"End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u de "
-"gegevens die gesynchroniseerd zijn tussen uw apparaten kan lezen of wijzigen."
-
-#: src/qml/details/NotesChatDetailsContent.qml:49
+#: src/qml/details/NotesChatDetailsContent.qml:35
 msgctxt "NotesChatDetailsContent|"
 msgid "Removal"
 msgstr "Verwijdering"
 
-#: src/qml/details/NotesChatDetailsContent.qml:54
+#: src/qml/details/NotesChatDetailsContent.qml:40
 msgctxt "NotesChatDetailsContent|"
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: src/qml/details/NotesChatDetailsContent.qml:55
+#: src/qml/details/NotesChatDetailsContent.qml:41
 msgctxt "NotesChatDetailsContent|"
 msgid "Remove notes chat and complete chat history"
 msgstr "Chatnotities verwijderen en de complete chatgeschiedenis"
 
-#: src/qml/details/NotesChatDetailsContent.qml:63
+#: src/qml/details/NotesChatDetailsContent.qml:49
 msgctxt "NotesChatDetailsContent|"
 msgid "Removing notes chat…"
 msgstr "Notities van chat worden verwijderd…"
@@ -2217,6 +2279,7 @@ msgid "Provider Details"
 msgstr "Details van leverancier"
 
 #: src/qml/details/RosterItemDetailsContent.qml:25
+#: src/qml/details/RosterItemDetailsContent.qml:57
 msgctxt "RosterItemDetailsContent|"
 msgid "Account default"
 msgstr "Standaard van account"
@@ -2231,12 +2294,59 @@ msgctxt "RosterItemDetailsContent|"
 msgid "Always"
 msgstr "Altijd"
 
+#: src/qml/details/RosterItemDetailsContent.qml:49
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "RosterItemDetailsContent|"
+msgid "Encryption"
+msgstr "Versleuteling"
+
+#: src/qml/details/RosterItemDetailsContent.qml:53
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "RosterItemDetailsContent|"
+msgid "Selected encryption"
+msgstr "Versleuteling"
+
+#: src/qml/details/RosterItemDetailsContent.qml:54
+msgctxt "RosterItemDetailsContent|"
+msgid ""
+"End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+"your chat partners can read or modify the data you exchange. Legacy OMEMO is "
+"used for devices not supporting OMEMO 2. It only encrypts the message text, "
+"not other data such as read markers or reactions. Files are not sent to "
+"those devices."
+msgstr ""
+
+#: src/qml/details/RosterItemDetailsContent.qml:61
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "OMEMO 2"
+msgctxt "RosterItemDetailsContent|"
+msgid "OMEMO 2"
+msgstr "OMEMO 2"
+
 #: src/qml/details/RosterItemDetailsContent.qml:65
+msgctxt "RosterItemDetailsContent|"
+msgid "OMEMO 2 and legacy OMEMO"
+msgstr ""
+
+#: src/qml/details/RosterItemDetailsContent.qml:69
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "RosterItemDetailsContent|"
+msgid "No encryption"
+msgstr "Versleuteling"
+
+#: src/qml/details/RosterItemDetailsContent.qml:97
 msgctxt "RosterItemDetailsContent|"
 msgid "New label"
 msgstr "Nieuw label"
 
-#: src/qml/details/RosterItemDetailsContent.qml:79
+#: src/qml/details/RosterItemDetailsContent.qml:111
 msgctxt "RosterItemDetailsContent|"
 msgid "Add label"
 msgstr "Label toevoegen"
@@ -2419,62 +2529,70 @@ msgctxt "ChatMessageContextMenu|"
 msgid "Open file in folder"
 msgstr "Bestand in map openen"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:85
+#: src/qml/elements/ChatMessageContextMenu.qml:87
 msgctxt "ChatMessageContextMenu|"
 msgid "Retry removal"
 msgstr "Verwijdering proberen"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:85
+#: src/qml/elements/ChatMessageContextMenu.qml:93
+#, fuzzy
+#| msgctxt "MessageBackground|"
+#| msgid "Unencrypted"
+msgctxt "ChatMessageContextMenu|"
+msgid "Resend unencrypted"
+msgstr "Niet-versleuteld"
+
+#: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend"
 msgstr "Opnieuw verzenden"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:99
+#: src/qml/elements/ChatMessageContextMenu.qml:111
 msgctxt "ChatMessageContextMenu|"
 msgid "React"
 msgstr "Reageer"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:121
+#: src/qml/elements/ChatMessageContextMenu.qml:133
 msgctxt "ChatMessageContextMenu|"
 msgid "Reply"
 msgstr "Beantwoorden"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:139
+#: src/qml/elements/ChatMessageContextMenu.qml:151
 msgctxt "ChatMessageContextMenu|"
 msgid "Quote"
 msgstr "Citaat"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:147
+#: src/qml/elements/ChatMessageContextMenu.qml:159
 msgctxt "ChatMessageContextMenu|"
 msgid "Forward"
 msgstr "Doorsturen"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:161
+#: src/qml/elements/ChatMessageContextMenu.qml:173
 msgctxt "ChatMessageContextMenu|"
 msgid "Copy"
 msgstr "Kopiëren"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:175
+#: src/qml/elements/ChatMessageContextMenu.qml:187
 msgctxt "ChatMessageContextMenu|"
 msgid "Edit"
 msgstr "Bewerken"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:186
+#: src/qml/elements/ChatMessageContextMenu.qml:198
 msgctxt "ChatMessageContextMenu|"
 msgid "Mark"
 msgstr "Markeren"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:194
+#: src/qml/elements/ChatMessageContextMenu.qml:206
 msgctxt "ChatMessageContextMenu|"
 msgid "Block and report"
 msgstr "Blokkeren en rapporteren"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:209
+#: src/qml/elements/ChatMessageContextMenu.qml:221
 msgctxt "ChatMessageContextMenu|"
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:209
+#: src/qml/elements/ChatMessageContextMenu.qml:221
 msgctxt "ChatMessageContextMenu|"
 msgid "Remove from this device"
 msgstr "Van dit apparaat verwijderen"
@@ -3935,7 +4053,7 @@ msgctxt "StartPage|"
 msgid "Create account manually"
 msgstr "Account handmatig aanmaken"
 
-#: src/QmlUtils.cpp:231
+#: src/QmlUtils.cpp:232
 msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Onbekende grootte"
@@ -3980,7 +4098,7 @@ msgctxt "RosterController|%1 is a contact JID"
 msgid "Stopping %1 to see your personal data failed"
 msgstr "%1 stoppen om uw persoonlijke gegevens te zien is mislukt"
 
-#: src/RosterController.cpp:272
+#: src/RosterController.cpp:283
 msgctxt "RosterController|"
 msgid "Could not remove contact as a result of not being connected."
 msgstr "Kan de contactpersoon niet verwijderen omdat er geen verbinding is."
@@ -3995,7 +4113,7 @@ msgctxt "QObject|"
 msgid "Notes"
 msgstr "Notities"
 
-#: src/RosterModel.cpp:763
+#: src/RosterModel.cpp:739
 msgctxt "RosterModel|"
 msgid "Yesterday"
 msgstr "Gisteren"
@@ -4029,6 +4147,71 @@ msgstr "Verjaardag"
 msgctxt "VCardModel|"
 msgid "Website"
 msgstr "Website"
+
+#~ msgctxt "MessageController|"
+#~ msgid "Message could not be sent"
+#~ msgstr "Bericht kon niet worden verzonden"
+
+#~ msgctxt "OmemoController|"
+#~ msgid "End-to-end encryption via OMEMO 2 could not be set up"
+#~ msgstr "Eind-tot-eind versleuteling via OMEMO 2 kon niet ingesteld worden"
+
+#~ msgctxt "AccountDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange."
+#~ msgstr ""
+#~ "End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u "
+#~ "en uw chat-partners de uitgewisselde gegevens kan lezen of wijzigen."
+
+#~ msgctxt "ContactDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Versleuteling"
+
+#~ msgctxt "ContactDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#~ msgctxt "ContactDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange."
+#~ msgstr ""
+#~ "End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u "
+#~ "en uw chat-partners de uitgewisselde gegevens kan lezen of wijzigen."
+
+#~ msgctxt "GroupChatDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Versleuteling"
+
+#~ msgctxt "GroupChatDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#~ msgctxt "GroupChatDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange."
+#~ msgstr ""
+#~ "End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u "
+#~ "en uw chat-partners de uitgewisselde gegevens kan lezen of wijzigen."
+
+#~ msgctxt "NotesChatDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Versleuteling"
+
+#~ msgctxt "NotesChatDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#~ msgctxt "NotesChatDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you can "
+#~ "read or modify the data that is synchronized across your devices."
+#~ msgstr ""
+#~ "End-to-end versleuteling met OMEMO 2 verzekert dat niemand anders dan u "
+#~ "de gegevens die gesynchroniseerd zijn tussen uw apparaten kan lezen of "
+#~ "wijzigen."
 
 #~ msgctxt "ContactDetailsContent|"
 #~ msgid "Block all communication including status and notifications"
@@ -4346,10 +4529,6 @@ msgstr "Website"
 #~ msgctxt "SendMediaSheet|"
 #~ msgid "Choose files"
 #~ msgstr "Bestanden kiezen"
-
-#~ msgctxt "SendMediaSheet|"
-#~ msgid "Enter description…"
-#~ msgstr "Beschrijving invoeren…"
 
 #~ msgctxt "SendMediaSheet|"
 #~ msgid "Compose message"
@@ -5180,10 +5359,6 @@ msgstr "Website"
 #~ msgctxt "UserProfileSheet|"
 #~ msgid "Mute notifications"
 #~ msgstr "Meldingen uitschakelen"
-
-#~ msgctxt "UserProfileSheet|"
-#~ msgid "Enable OMEMO 2 encryption"
-#~ msgstr "Versleuteling met OMEMO 2 inschakelen"
 
 #~ msgctxt "UserProfileSheet|"
 #~ msgid "Scan contact's QR code"

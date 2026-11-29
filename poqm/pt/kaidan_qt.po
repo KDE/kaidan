@@ -18,7 +18,7 @@ msgstr ""
 "X-POFile-SpellExtra: Spoiler XMPP QR spoiler CAPTCHA Kaidan áudios OMEMO\n"
 "X-POFile-SpellExtra: avatar Mastodon\n"
 
-#: src/Account.cpp:490
+#: src/Account.cpp:489
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Connection"
@@ -26,7 +26,7 @@ msgctxt "Connection|"
 msgid "Disconnected"
 msgstr "Ligação"
 
-#: src/Account.cpp:492
+#: src/Account.cpp:491
 #, fuzzy
 #| msgctxt "Kaidan|"
 #| msgid "Connecting…"
@@ -34,7 +34,7 @@ msgctxt "Connection|"
 msgid "Connecting…"
 msgstr "A ligar…"
 
-#: src/Account.cpp:494
+#: src/Account.cpp:493
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Connection"
@@ -42,7 +42,7 @@ msgctxt "Connection|"
 msgid "Connected"
 msgstr "Ligação"
 
-#: src/Account.cpp:505
+#: src/Account.cpp:504
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Invalid username or password."
@@ -50,7 +50,7 @@ msgctxt "Connection|"
 msgid "Invalid username or password."
 msgstr "O nome de utilizador ou a senha são inválidos."
 
-#: src/Account.cpp:507
+#: src/Account.cpp:506
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Cannot connect to the server. Please check your internet connection."
@@ -60,7 +60,7 @@ msgstr ""
 "Não é possível contactar o servidor. Por favor, verifique a sua ligação à "
 "Internet."
 
-#: src/Account.cpp:509
+#: src/Account.cpp:508
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Error while trying to connect securely."
@@ -68,7 +68,7 @@ msgctxt "Connection|"
 msgid "Error while trying to connect securely."
 msgstr "Erro ao tentar-se ligar de forma segura."
 
-#: src/Account.cpp:511
+#: src/Account.cpp:510
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "The server doesn't support secure connections."
@@ -76,7 +76,7 @@ msgctxt "Connection|"
 msgid "The server doesn't support secure connections."
 msgstr "O servidor não suporta ligações seguras."
 
-#: src/Account.cpp:513
+#: src/Account.cpp:512
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid ""
@@ -90,7 +90,7 @@ msgstr ""
 "Não foi possível contactar o servidor. Verifique a sua ligação à Internet ou "
 "o nome do seu servidor."
 
-#: src/Account.cpp:515
+#: src/Account.cpp:514
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "The server is offline or blocked by a firewall."
@@ -98,7 +98,7 @@ msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
 msgstr "O servidor está desligado ou bloqueado por uma 'firewall'."
 
-#: src/Account.cpp:517
+#: src/Account.cpp:516
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Authentification protocol not supported by the server."
@@ -106,7 +106,7 @@ msgctxt "Connection|"
 msgid "Authentication protocol not supported by the server."
 msgstr "O protocolo de autenticação não é compatível com o servidor."
 
-#: src/Account.cpp:519
+#: src/Account.cpp:518
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "The connection could not be refreshed."
@@ -114,7 +114,7 @@ msgctxt "Connection|"
 msgid "The connection could not be refreshed."
 msgstr "Não foi possível actualizar a ligação."
 
-#: src/Account.cpp:521
+#: src/Account.cpp:520
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid ""
@@ -128,7 +128,7 @@ msgstr ""
 "O acesso à Internet não é permitido. Por favor, verifique a configuração de "
 "acesso à Internet do seu sistema."
 
-#: src/Account.cpp:523
+#: src/Account.cpp:522
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "This server does not support registration."
@@ -136,12 +136,12 @@ msgctxt "Connection|"
 msgid "This server does not support registration."
 msgstr "Este servidor não suporta qualquer registo."
 
-#: src/Account.cpp:525
+#: src/Account.cpp:524
 msgctxt "Connection|"
 msgid "Could not log in. Confirm the email message you received first."
 msgstr ""
 
-#: src/Account.cpp:527
+#: src/Account.cpp:526
 msgctxt "Connection|"
 msgid "Could not connect to the server."
 msgstr ""
@@ -166,7 +166,7 @@ msgctxt ""
 msgid "Account %1 (%2) migrated to %3 (%4)"
 msgstr "Contas"
 
-#: src/AuthenticatedEncryptionKeyModel.cpp:78
+#: src/AuthenticatedEncryptionKeyModel.cpp:29
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Switch device"
@@ -197,7 +197,7 @@ msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr ""
 
-#: src/ChatController.cpp:181
+#: src/ChatController.cpp:239
 #, fuzzy, qt-format
 #| msgctxt "QmlUtils|"
 #| msgid "%1 is typing…"
@@ -205,7 +205,7 @@ msgctxt "ChatController|%1 is a username"
 msgid "%1 is typing…"
 msgstr "%1 está a escrever…"
 
-#: src/ChatController.cpp:183
+#: src/ChatController.cpp:241
 #, fuzzy, qt-format
 #| msgctxt "QmlUtils|"
 #| msgid "%1 paused typing"
@@ -213,23 +213,24 @@ msgctxt "ChatController|%1 is a username"
 msgid "%1 paused typing"
 msgstr "%1 parou de escrever"
 
-#: src/ChatHintModel.cpp:232
+#: src/ChatHintModel.cpp:269
 msgctxt "ChatHintModel|"
 msgid "Your account is disabled - Messages are exchanged once connected"
 msgstr ""
 
-#: src/ChatHintModel.cpp:233 src/ChatHintModel.cpp:243
-#: src/ChatHintModel.cpp:291 src/ChatHintModel.cpp:312
+#: src/ChatHintModel.cpp:270 src/ChatHintModel.cpp:280
+#: src/ChatHintModel.cpp:330 src/ChatHintModel.cpp:378
+#: src/ChatHintModel.cpp:399
 msgctxt "ChatHintModel|"
 msgid "Dismiss"
 msgstr ""
 
-#: src/ChatHintModel.cpp:233
+#: src/ChatHintModel.cpp:270
 msgctxt "ChatHintModel|"
 msgid "Enable"
 msgstr ""
 
-#: src/ChatHintModel.cpp:235
+#: src/ChatHintModel.cpp:272
 #, fuzzy
 #| msgctxt "NewMedia|"
 #| msgid "Initializing…"
@@ -237,7 +238,7 @@ msgctxt "ChatHintModel|"
 msgid "Enabling…"
 msgstr "A inicializar…"
 
-#: src/ChatHintModel.cpp:242
+#: src/ChatHintModel.cpp:279
 #, fuzzy
 #| msgctxt "MessageReactionDetailsSheet|"
 #| msgid "%1 could not be removed"
@@ -245,12 +246,12 @@ msgctxt "ChatHintModel|"
 msgid "Could not connect"
 msgstr "Não foi possível remover o %1"
 
-#: src/ChatHintModel.cpp:243
+#: src/ChatHintModel.cpp:280
 msgctxt "ChatHintModel|"
 msgid "Show error"
 msgstr ""
 
-#: src/ChatHintModel.cpp:245
+#: src/ChatHintModel.cpp:282
 #, fuzzy
 #| msgctxt "Kaidan|"
 #| msgid "Connecting…"
@@ -258,7 +259,7 @@ msgctxt "ChatHintModel|"
 msgid "Connecting…"
 msgstr "A ligar…"
 
-#: src/ChatHintModel.cpp:258
+#: src/ChatHintModel.cpp:295
 #, fuzzy, qt-format
 #| msgctxt "ContactDetailsContent|"
 #| msgid ""
@@ -273,7 +274,7 @@ msgid ""
 msgstr ""
 "Pedir a disponibilidade, os dispositivos e outros dados pessoais do contacto"
 
-#: src/ChatHintModel.cpp:265
+#: src/ChatHintModel.cpp:302
 #, fuzzy, qt-format
 #| msgctxt "ContactDetailsContent|"
 #| msgid ""
@@ -288,17 +289,17 @@ msgid ""
 msgstr ""
 "Pedir a disponibilidade, os dispositivos e outros dados pessoais do contacto"
 
-#: src/ChatHintModel.cpp:274
+#: src/ChatHintModel.cpp:311
 msgctxt "ChatHintModel|"
 msgid "Refuse"
 msgstr ""
 
-#: src/ChatHintModel.cpp:274
+#: src/ChatHintModel.cpp:311
 msgctxt "ChatHintModel|"
 msgid "Allow"
 msgstr ""
 
-#: src/ChatHintModel.cpp:276
+#: src/ChatHintModel.cpp:313
 #, fuzzy
 #| msgctxt "LoadingArea|"
 #| msgid "Loading…"
@@ -306,12 +307,92 @@ msgctxt "ChatHintModel|"
 msgid "Allowing…"
 msgstr "A carregar…"
 
-#: src/ChatHintModel.cpp:290
+#: src/ChatHintModel.cpp:331
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "ChatHintModel|"
+msgid "Disable encryption"
+msgstr "Encriptação"
+
+#: src/ChatHintModel.cpp:335
+msgctxt "ChatHintModel|"
+msgid "They are only sent if you disable the encryption for this chat"
+msgstr ""
+
+#: src/ChatHintModel.cpp:340
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because the group members only use legacy OMEMO "
+"- They are sent if you allow it for this chat"
+msgstr ""
+
+#: src/ChatHintModel.cpp:341
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
+"sent if you allow it for this chat"
+msgstr ""
+
+#: src/ChatHintModel.cpp:342
+msgctxt "ChatHintModel|"
+msgid "Allow legacy OMEMO"
+msgstr ""
+
+#: src/ChatHintModel.cpp:344
+#, fuzzy
+#| msgctxt "SendMediaSheet|"
+#| msgid "Enter description…"
+msgctxt "ChatHintModel|"
+msgid "Changing encryption…"
+msgstr "Indique uma descrição…"
+
+#: src/ChatHintModel.cpp:348
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because you have no other devices supporting "
+"encryption - %1"
+msgstr ""
+
+#: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
+#: src/ChatHintModel.cpp:370
+#, fuzzy
+#| msgctxt "SendMediaSheet|"
+#| msgid "Enter description…"
+msgctxt "ChatHintModel|"
+msgid "Disabling encryption…"
+msgstr "Indique uma descrição…"
+
+#: src/ChatHintModel.cpp:355
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because the group members have no devices "
+"supporting encryption - %1"
+msgstr ""
+
+#: src/ChatHintModel.cpp:356
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid ""
+"Messages cannot be encrypted because %1 has no devices supporting encryption "
+"- %2"
+msgstr ""
+
+#: src/ChatHintModel.cpp:367
+#, qt-format
+msgctxt "ChatHintModel|"
+msgid "Messages cannot be encrypted because there are no trusted devices - %1"
+msgstr ""
+
+#: src/ChatHintModel.cpp:377
 msgctxt "ChatHintModel|"
 msgid "This group has no users"
 msgstr ""
 
-#: src/ChatHintModel.cpp:291
+#: src/ChatHintModel.cpp:378
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Invite friends"
@@ -319,7 +400,7 @@ msgctxt "ChatHintModel|"
 msgid "Invite contacts"
 msgstr "Convidar amigos"
 
-#: src/ChatHintModel.cpp:293
+#: src/ChatHintModel.cpp:380
 #, fuzzy
 #| msgctxt "WebRegistrationView|"
 #| msgid "Open registration web page"
@@ -327,7 +408,7 @@ msgctxt "ChatHintModel|"
 msgid "Opening invitation area"
 msgstr "Abrir a página Web do registo"
 
-#: src/ChatHintModel.cpp:311
+#: src/ChatHintModel.cpp:398
 #, fuzzy
 #| msgctxt "MessageReactionDetailsSheet|"
 #| msgid "%1 could not be added"
@@ -335,18 +416,23 @@ msgctxt "ChatHintModel|"
 msgid "This group is deleted"
 msgstr "Não foi possível adicionar o %1"
 
-#: src/ChatHintModel.cpp:312
+#: src/ChatHintModel.cpp:399
 msgctxt "ChatHintModel|"
 msgid "Leave"
 msgstr ""
 
-#: src/ChatHintModel.cpp:314
+#: src/ChatHintModel.cpp:401
 #, fuzzy
 #| msgctxt "QObject|"
 #| msgid "Free for chat"
 msgctxt "ChatHintModel|"
 msgid "Leaving group chat"
 msgstr "Livre para conversação"
+
+#: src/EncryptionKeyModel.cpp:104
+msgctxt "EncryptionKeyModel|"
+msgid "Device with legacy OMEMO"
+msgstr ""
 
 #: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
 #, fuzzy
@@ -395,7 +481,7 @@ msgctxt "FileSharingController|%1 is an error message"
 msgid "Transfer failed: %1"
 msgstr "O envio falhou: %1"
 
-#: src/Globals.h:99
+#: src/Globals.h:101
 #, fuzzy
 #| msgctxt "AvatarChangePage|"
 #| msgid "Save selection"
@@ -562,12 +648,12 @@ msgctxt "QObject|"
 msgid "No information"
 msgstr "Mais informações"
 
-#: src/Message.cpp:372
+#: src/Message.cpp:377
 msgctxt "Message|"
 msgid "Spoiler"
 msgstr "Spoiler"
 
-#: src/Message.cpp:382
+#: src/Message.cpp:387
 #, fuzzy
 #| msgctxt "MediaUtils|"
 #| msgid "Location"
@@ -575,13 +661,13 @@ msgctxt "Message|"
 msgid "Location"
 msgstr "Local"
 
-#: src/Message.cpp:479
+#: src/Message.cpp:484
 #, qt-format
 msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
 msgstr ""
 
-#: src/MessageComposition.cpp:252
+#: src/MessageComposition.cpp:251
 #, fuzzy
 #| msgctxt "MessageHandler|"
 #| msgid "Message correction was not successful"
@@ -589,18 +675,18 @@ msgctxt "MessageComposition|"
 msgid "Message correction was not successful"
 msgstr "Não foi possível corrigir a mensagem"
 
-#: src/MessageComposition.cpp:526
+#: src/MessageComposition.cpp:518
 msgctxt "FileSelectionModel|"
 msgid "Unknown size"
 msgstr "Tamanho desconhecido"
 
-#: src/MessageComposition.cpp:562
+#: src/MessageComposition.cpp:554
 #, qt-format
 msgctxt "FileSelectionModel|"
 msgid "Voice message cannot be sent because it is larger than %2"
 msgstr ""
 
-#: src/MessageComposition.cpp:595
+#: src/MessageComposition.cpp:587
 #, qt-format
 msgctxt ""
 "FileSelectionModel|%1 is a filename, %2 is a human-readable storage amount "
@@ -608,15 +694,12 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr ""
 
-#: src/MessageController.cpp:261
-#, fuzzy
-#| msgctxt "MessageHandler|"
-#| msgid "Message could not be sent."
+#: src/MessageController.cpp:290
 msgctxt "MessageController|"
-msgid "Message could not be sent"
-msgstr "Não foi possível enviar a mensagem."
+msgid "Message could not be encrypted because there are no trusted devices."
+msgstr ""
 
-#: src/MessageController.cpp:265
+#: src/MessageController.cpp:291
 #, fuzzy
 #| msgctxt "MessageHandler|"
 #| msgid "Message could not be sent."
@@ -624,7 +707,12 @@ msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Não foi possível enviar a mensagem."
 
-#: src/MessageController.cpp:611
+#: src/MessageController.cpp:656
+msgctxt "MessageController|"
+msgid "legacy OMEMO"
+msgstr ""
+
+#: src/MessageController.cpp:662
 #, fuzzy, qt-format
 #| msgctxt "MessageHandler|"
 #| msgid "This message is encrypted with %1 but could not be decrypted"
@@ -633,7 +721,7 @@ msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 "Esta mensagem está encriptada com o %1 mas não é possível descodificá-la"
 
-#: src/MessageController.cpp:1051
+#: src/MessageController.cpp:1109
 #, fuzzy, qt-format
 #| msgctxt "MessageModel|"
 #| msgid "Reaction could not be sent: %s"
@@ -641,19 +729,19 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Não foi possível enviar a reacção: %s"
 
-#: src/MessageController.cpp:1184
+#: src/MessageController.cpp:1193
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1206
+#: src/MessageController.cpp:1215
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1228
+#: src/MessageController.cpp:1237
 #, fuzzy, qt-format
 #| msgctxt "MessageHandler|"
 #| msgid "Message could not be sent."
@@ -661,7 +749,7 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Não foi possível enviar a mensagem."
 
-#: src/MessageModel.cpp:308
+#: src/MessageModel.cpp:307
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -669,7 +757,7 @@ msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Remoção"
 
-#: src/MessageModel.cpp:310
+#: src/MessageModel.cpp:309
 #, fuzzy
 #| msgctxt "SendMediaSheet|"
 #| msgid "Remove file"
@@ -677,27 +765,27 @@ msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Remover o ficheiro"
 
-#: src/MessageModel.cpp:317
+#: src/MessageModel.cpp:316
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "Pendente"
 
-#: src/MessageModel.cpp:319
+#: src/MessageModel.cpp:318
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Enviado"
 
-#: src/MessageModel.cpp:321
+#: src/MessageModel.cpp:320
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Entregue"
 
-#: src/MessageModel.cpp:323
+#: src/MessageModel.cpp:322
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "Erro"
 
-#: src/MessageModel.cpp:629 src/MessageModel.cpp:726
+#: src/MessageModel.cpp:619 src/MessageModel.cpp:710
 #, fuzzy, qt-format
 #| msgctxt "MessageModel|"
 #| msgid "Reaction could not be sent: %s"
@@ -705,7 +793,7 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Não foi possível enviar a reacção: %s"
 
-#: src/MessageModel.cpp:811
+#: src/MessageModel.cpp:789
 #, fuzzy, qt-format
 #| msgctxt "MessageModel|"
 #| msgid "Reactions could not be sent: %s"
@@ -713,12 +801,12 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Não foi possível enviar as reacções: %s"
 
-#: src/MessageModel.cpp:1395
+#: src/MessageModel.cpp:1393
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr ""
 
-#: src/MessageModel.cpp:1398
+#: src/MessageModel.cpp:1396
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr ""
@@ -875,14 +963,6 @@ msgstr ""
 msgctxt "NotificationController|"
 msgid "Requests to receive your personal data"
 msgstr "Pedir o estado"
-
-#: src/OmemoController.cpp:107
-#, fuzzy
-#| msgctxt "OmemoManager|"
-#| msgid "End-to-end encryption via OMEMO 2 could not be set up"
-msgctxt "OmemoController|"
-msgid "End-to-end encryption via OMEMO 2 could not be set up"
-msgstr "Não foi possível configurar a encriptação ponto-a-ponto por OMEMO 2"
 
 #: src/PresenceCache.cpp:36
 msgctxt "QObject|"
@@ -1046,21 +1126,21 @@ msgid "You can share media up to %1."
 msgstr "Permite partilhar conteúdos até:"
 
 #: src/qml/details/AccountDetailsContent.qml:25
-#: src/qml/details/AccountDetailsContent.qml:266
-#: src/qml/details/AccountDetailsContent.qml:289
+#: src/qml/details/AccountDetailsContent.qml:271
+#: src/qml/details/AccountDetailsContent.qml:294
 msgctxt "AccountDetailsContent|"
 msgid "Never"
 msgstr ""
 
 #: src/qml/details/AccountDetailsContent.qml:29
-#: src/qml/details/AccountDetailsContent.qml:270
+#: src/qml/details/AccountDetailsContent.qml:275
 msgctxt "AccountDetailsContent|"
 msgid "If personal data is shared"
 msgstr ""
 
 #: src/qml/details/AccountDetailsContent.qml:33
-#: src/qml/details/AccountDetailsContent.qml:274
-#: src/qml/details/AccountDetailsContent.qml:297
+#: src/qml/details/AccountDetailsContent.qml:279
+#: src/qml/details/AccountDetailsContent.qml:302
 msgctxt "AccountDetailsContent|"
 msgid "Always"
 msgstr ""
@@ -1076,26 +1156,40 @@ msgid "Set value"
 msgstr "Definir o valor"
 
 #: src/qml/details/AccountDetailsContent.qml:129
+#: src/qml/details/AccountDetailsContent.qml:133
 msgctxt "AccountDetailsContent|"
 msgid "Encryption"
 msgstr "Encriptação"
-
-#: src/qml/details/AccountDetailsContent.qml:133
-msgctxt "AccountDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
 
 #: src/qml/details/AccountDetailsContent.qml:134
 msgctxt "AccountDetailsContent|"
 msgid ""
 "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-"your chat partners can read or modify the data you exchange."
+"your chat partners can read or modify the data you exchange. Legacy OMEMO is "
+"used for devices not supporting OMEMO 2. It only encrypts the message text, "
+"not other data such as read markers or reactions. Files are not sent to "
+"those devices."
 msgstr ""
-"A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não ser "
-"você e os seus colaboradores na conversa possam ler ou modificar os dados "
-"que trocar."
 
-#: src/qml/details/AccountDetailsContent.qml:191
+#: src/qml/details/AccountDetailsContent.qml:137
+msgctxt "AccountDetailsContent|"
+msgid "OMEMO 2"
+msgstr "OMEMO 2"
+
+#: src/qml/details/AccountDetailsContent.qml:141
+msgctxt "AccountDetailsContent|"
+msgid "OMEMO 2 and legacy OMEMO"
+msgstr ""
+
+#: src/qml/details/AccountDetailsContent.qml:145
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "AccountDetailsContent|"
+msgid "No encryption"
+msgstr "Encriptação"
+
+#: src/qml/details/AccountDetailsContent.qml:196
 #, fuzzy
 #| msgctxt "DetailsHeader|"
 #| msgid "Change name…"
@@ -1103,7 +1197,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Change label…"
 msgstr "Mudar o nome…"
 
-#: src/qml/details/AccountDetailsContent.qml:219
+#: src/qml/details/AccountDetailsContent.qml:224
 #, fuzzy
 #| msgctxt "SendMediaSheet|"
 #| msgid "Remove file"
@@ -1111,8 +1205,8 @@ msgctxt "AccountDetailsContent|"
 msgid "Remove label"
 msgstr "Remover o ficheiro"
 
-#: src/qml/details/AccountDetailsContent.qml:231
 #: src/qml/details/AccountDetailsContent.qml:236
+#: src/qml/details/AccountDetailsContent.qml:241
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via QR code"
@@ -1120,7 +1214,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via QR code"
 msgstr "Partilhar com um código QR o endereço de conversação deste contacto"
 
-#: src/qml/details/AccountDetailsContent.qml:240
+#: src/qml/details/AccountDetailsContent.qml:245
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via text"
@@ -1128,7 +1222,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via text"
 msgstr "Partilhar por texto o endereço de conversação deste contacto"
 
-#: src/qml/details/AccountDetailsContent.qml:243
+#: src/qml/details/AccountDetailsContent.qml:248
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Website address copied to clipboard"
@@ -1136,7 +1230,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Account address copied to clipboard"
 msgstr "O endereço da página Web foi copiado para a área de transferência."
 
-#: src/qml/details/AccountDetailsContent.qml:247
+#: src/qml/details/AccountDetailsContent.qml:252
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via text"
@@ -1144,7 +1238,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via a web page with usage help"
 msgstr "Partilhar por texto o endereço de conversação deste contacto"
 
-#: src/qml/details/AccountDetailsContent.qml:258
+#: src/qml/details/AccountDetailsContent.qml:263
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Notifications"
@@ -1152,7 +1246,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/qml/details/AccountDetailsContent.qml:262
+#: src/qml/details/AccountDetailsContent.qml:267
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Incoming messages"
@@ -1160,7 +1254,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Incoming contact messages"
 msgstr "Mensagens recebidas"
 
-#: src/qml/details/AccountDetailsContent.qml:263
+#: src/qml/details/AccountDetailsContent.qml:268
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Show notification and play sound on message arrival"
@@ -1168,7 +1262,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Show notification and play sound on message arrival from a contact"
 msgstr "Mostrar uma notificação e tocar um som à chegada de uma mensagem"
 
-#: src/qml/details/AccountDetailsContent.qml:285
+#: src/qml/details/AccountDetailsContent.qml:290
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Incoming messages"
@@ -1176,7 +1270,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Incoming group messages"
 msgstr "Mensagens recebidas"
 
-#: src/qml/details/AccountDetailsContent.qml:286
+#: src/qml/details/AccountDetailsContent.qml:291
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Show notification and play sound on message arrival"
@@ -1184,7 +1278,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Show notification and play sound on message arrival from a group"
 msgstr "Mostrar uma notificação e tocar um som à chegada de uma mensagem"
 
-#: src/qml/details/AccountDetailsContent.qml:293
+#: src/qml/details/AccountDetailsContent.qml:298
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Connection"
@@ -1192,7 +1286,7 @@ msgctxt "AccountDetailsContent|"
 msgid "On mention"
 msgstr "Ligação"
 
-#: src/qml/details/AccountDetailsContent.qml:310
+#: src/qml/details/AccountDetailsContent.qml:315
 #, fuzzy
 #| msgctxt "MediaUtils|"
 #| msgid "Location"
@@ -1200,7 +1294,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Locations"
 msgstr "Local"
 
-#: src/qml/details/AccountDetailsContent.qml:314
+#: src/qml/details/AccountDetailsContent.qml:319
 msgctxt "AccountDetailsContent|"
 msgid ""
 "For displaying locations in Kaidan, online data from the third party "
@@ -1208,17 +1302,17 @@ msgid ""
 "submitting the location."
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:319
+#: src/qml/details/AccountDetailsContent.qml:324
 msgctxt "AccountDetailsContent|"
 msgid "Location map previews"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:320
+#: src/qml/details/AccountDetailsContent.qml:325
 msgctxt "AccountDetailsContent|"
 msgid "Display previews of locations"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:328
+#: src/qml/details/AccountDetailsContent.qml:332
 #, fuzzy
 #| msgctxt "MediaUtils|"
 #| msgid "Send location"
@@ -1226,7 +1320,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Opening locations"
 msgstr "Enviar a localização"
 
-#: src/qml/details/AccountDetailsContent.qml:329
+#: src/qml/details/AccountDetailsContent.qml:333
 #, fuzzy
 #| msgctxt "MediaUtils|"
 #| msgid "Send location"
@@ -1234,7 +1328,7 @@ msgctxt "AccountDetailsContent|"
 msgid "How to open locations"
 msgstr "Enviar a localização"
 
-#: src/qml/details/AccountDetailsContent.qml:332
+#: src/qml/details/AccountDetailsContent.qml:336
 #, fuzzy
 #| msgctxt "MultimediaSettings|"
 #| msgid "Reset to defaults"
@@ -1242,7 +1336,7 @@ msgctxt "AccountDetailsContent|"
 msgid "System default"
 msgstr "Repor as predefinições"
 
-#: src/qml/details/AccountDetailsContent.qml:336
+#: src/qml/details/AccountDetailsContent.qml:340
 #, fuzzy
 #| msgctxt "AboutPage|"
 #| msgid "About Kaidan"
@@ -1250,57 +1344,57 @@ msgctxt "AccountDetailsContent|"
 msgid "Kaidan"
 msgstr "Acerca do Kaidan"
 
-#: src/qml/details/AccountDetailsContent.qml:340
+#: src/qml/details/AccountDetailsContent.qml:344
 msgctxt "AccountDetailsContent|"
 msgid "Web"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:364
+#: src/qml/details/AccountDetailsContent.qml:368
 msgctxt "AccountDetailsContent|"
 msgid "Provider"
 msgstr "Fornecedor"
 
-#: src/qml/details/AccountDetailsContent.qml:368
+#: src/qml/details/AccountDetailsContent.qml:372
 msgctxt "AccountDetailsContent|"
 msgid "Visit website"
 msgstr "Visitar a página Web"
 
-#: src/qml/details/AccountDetailsContent.qml:369
+#: src/qml/details/AccountDetailsContent.qml:373
 msgctxt "AccountDetailsContent|"
 msgid "Open your provider's website in a web browser"
 msgstr "Abrir a página Web do seu fornecedor num navegador"
 
-#: src/qml/details/AccountDetailsContent.qml:375
+#: src/qml/details/AccountDetailsContent.qml:379
 msgctxt "AccountDetailsContent|"
 msgid "Copy website address"
 msgstr "Copiar o endereço da página Web"
 
-#: src/qml/details/AccountDetailsContent.qml:376
+#: src/qml/details/AccountDetailsContent.qml:380
 msgctxt "AccountDetailsContent|"
 msgid "Copy your provider's web address to the clipboard"
 msgstr "Copiar o endereço Web do seu fornecedor para a área de transferência"
 
-#: src/qml/details/AccountDetailsContent.qml:380
+#: src/qml/details/AccountDetailsContent.qml:384
 msgctxt "AccountDetailsContent|"
 msgid "Website address copied to clipboard"
 msgstr "O endereço da página Web foi copiado para a área de transferência."
 
-#: src/qml/details/AccountDetailsContent.qml:386
+#: src/qml/details/AccountDetailsContent.qml:390
 msgctxt "AccountDetailsContent|"
 msgid "Open support chat"
 msgstr "Abrir uma conversa de suporte"
 
-#: src/qml/details/AccountDetailsContent.qml:387
+#: src/qml/details/AccountDetailsContent.qml:391
 msgctxt "AccountDetailsContent|"
 msgid "Start chat with your provider's support contact"
 msgstr "Iniciar uma conversa com o contacto de suporte do seu fornecedor"
 
-#: src/qml/details/AccountDetailsContent.qml:394
+#: src/qml/details/AccountDetailsContent.qml:398
 msgctxt "AccountDetailsContent|"
 msgid "Support"
 msgstr "Suporte"
 
-#: src/qml/details/AccountDetailsContent.qml:409
+#: src/qml/details/AccountDetailsContent.qml:413
 #, fuzzy, qt-format
 #| msgctxt "ChatSupportSheet|"
 #| msgid "Support %1"
@@ -1308,17 +1402,17 @@ msgctxt "AccountDetailsContent|as in 'get help'"
 msgid "Support %1"
 msgstr "Suporte do %1"
 
-#: src/qml/details/AccountDetailsContent.qml:427
+#: src/qml/details/AccountDetailsContent.qml:431
 msgctxt "AccountDetailsContent|"
 msgid "Open support group"
 msgstr "Abrir o grupo de suporte"
 
-#: src/qml/details/AccountDetailsContent.qml:428
+#: src/qml/details/AccountDetailsContent.qml:432
 msgctxt "AccountDetailsContent|"
 msgid "Join your provider's public support group"
 msgstr "Juntar-se ao grupo de suporte do seu fornecedor"
 
-#: src/qml/details/AccountDetailsContent.qml:443
+#: src/qml/details/AccountDetailsContent.qml:447
 #, fuzzy, qt-format
 #| msgctxt "ChatSupportSheet|"
 #| msgid "Group Support %1"
@@ -1326,7 +1420,7 @@ msgctxt "AccountDetailsContent|as in 'get help'"
 msgid "Group Support %1"
 msgstr "Grupo de Suporte do %1"
 
-#: src/qml/details/AccountDetailsContent.qml:457
+#: src/qml/details/AccountDetailsContent.qml:461
 #, fuzzy
 #| msgctxt "JidField|"
 #| msgid "Chat address"
@@ -1334,19 +1428,19 @@ msgctxt "AccountDetailsContent|"
 msgid "Blocked Chat Addresses"
 msgstr "Endereço de conversação"
 
-#: src/qml/details/AccountDetailsContent.qml:461
+#: src/qml/details/AccountDetailsContent.qml:465
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Block a specific user (e.g., user@example.org) or all users of the same "
 "server (e.g., example.org)"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:488
+#: src/qml/details/AccountDetailsContent.qml:492
 msgctxt "AccountDetailsContent|"
 msgid "You must be connected to block or unblock chat addresses"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:496
+#: src/qml/details/AccountDetailsContent.qml:500
 #, fuzzy
 #| msgctxt "JidField|"
 #| msgid "user@example.org"
@@ -1354,7 +1448,7 @@ msgctxt "AccountDetailsContent|"
 msgid "user@example.org"
 msgstr "utilizador@exemplo.org"
 
-#: src/qml/details/AccountDetailsContent.qml:511
+#: src/qml/details/AccountDetailsContent.qml:515
 #, fuzzy
 #| msgctxt "AccountTransferPage|"
 #| msgid "Copy chat address"
@@ -1362,7 +1456,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Block chat address"
 msgstr "Copiar o endereço de conversação"
 
-#: src/qml/details/AccountDetailsContent.qml:569
+#: src/qml/details/AccountDetailsContent.qml:573
 #, fuzzy
 #| msgctxt "AccountTransferPage|"
 #| msgid "Copy chat address"
@@ -1370,22 +1464,22 @@ msgctxt "AccountDetailsContent|"
 msgid "Change chat address…"
 msgstr "Copiar o endereço de conversação"
 
-#: src/qml/details/AccountDetailsContent.qml:597
+#: src/qml/details/AccountDetailsContent.qml:601
 msgctxt "AccountDetailsContent|"
 msgid "Unblock"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:617
+#: src/qml/details/AccountDetailsContent.qml:621
 msgctxt "AccountDetailsContent|"
 msgid "Notes"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:623
+#: src/qml/details/AccountDetailsContent.qml:627
 msgctxt "AccountDetailsContent|"
 msgid "Add chat for notes"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:624
+#: src/qml/details/AccountDetailsContent.qml:628
 #, fuzzy
 #| msgctxt "ContactAdditionContent|"
 #| msgid "Adding contact…"
@@ -1393,24 +1487,23 @@ msgctxt "AccountDetailsContent|"
 msgid "Adding notes chat…"
 msgstr "A adicionar o contacto…"
 
-#: src/qml/details/AccountDetailsContent.qml:625
+#: src/qml/details/AccountDetailsContent.qml:629
 msgctxt "AccountDetailsContent|"
 msgid "Add a chat for synchronizing your notes across all your devices"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:638
+#: src/qml/details/AccountDetailsContent.qml:642
 msgctxt "AccountDetailsContent|"
 msgid ""
-"The notes chat could not be added to your contact list because your server "
-"does not support that"
+"The notes chat could not be added because your provider does not support that"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:673
+#: src/qml/details/AccountDetailsContent.qml:677
 msgctxt "AccountDetailsContent|"
 msgid "Password Change"
 msgstr "Mudança de Senha"
 
-#: src/qml/details/AccountDetailsContent.qml:677
+#: src/qml/details/AccountDetailsContent.qml:681
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Change your password. You need to enter the new password on all your other "
@@ -1419,7 +1512,7 @@ msgstr ""
 "Mude a sua senha. Terá de introduzir a nova senha de novo em todos os seus "
 "outros dispositivos!"
 
-#: src/qml/details/AccountDetailsContent.qml:682
+#: src/qml/details/AccountDetailsContent.qml:686
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Change password"
@@ -1427,7 +1520,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Current password"
 msgstr "Modificar a senha"
 
-#: src/qml/details/AccountDetailsContent.qml:683
+#: src/qml/details/AccountDetailsContent.qml:687
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Enter correct password"
@@ -1435,7 +1528,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Enter your current password"
 msgstr "Indique a senha correcta"
 
-#: src/qml/details/AccountDetailsContent.qml:699
+#: src/qml/details/AccountDetailsContent.qml:703
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Change password"
@@ -1443,8 +1536,8 @@ msgctxt "AccountDetailsContent|"
 msgid "New password"
 msgstr "Modificar a senha"
 
-#: src/qml/details/AccountDetailsContent.qml:699
-#: src/qml/details/AccountDetailsContent.qml:953
+#: src/qml/details/AccountDetailsContent.qml:703
+#: src/qml/details/AccountDetailsContent.qml:957
 #, fuzzy
 #| msgctxt "PasswordField|"
 #| msgid "Password"
@@ -1452,7 +1545,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Password"
 msgstr "Senha"
 
-#: src/qml/details/AccountDetailsContent.qml:700
+#: src/qml/details/AccountDetailsContent.qml:704
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Enter correct password"
@@ -1460,7 +1553,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Enter your new password"
 msgstr "Indique a senha correcta"
 
-#: src/qml/details/AccountDetailsContent.qml:702
+#: src/qml/details/AccountDetailsContent.qml:706
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Enter different password to change it"
@@ -1468,12 +1561,12 @@ msgctxt "AccountDetailsContent|"
 msgid "Enter a different password to change it"
 msgstr "Indique uma senha diferente para a alterar"
 
-#: src/qml/details/AccountDetailsContent.qml:721
+#: src/qml/details/AccountDetailsContent.qml:725
 msgctxt "AccountDetailsContent|"
 msgid "Change password"
 msgstr "Modificar a senha"
 
-#: src/qml/details/AccountDetailsContent.qml:757
+#: src/qml/details/AccountDetailsContent.qml:761
 #, fuzzy, qt-format
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Failed to change password: %1"
@@ -1481,12 +1574,12 @@ msgctxt "AccountDetailsContent|%1 is an error message"
 msgid "Failed to change password: %1"
 msgstr "Não foi possível modificar a senha: %1"
 
-#: src/qml/details/AccountDetailsContent.qml:763
+#: src/qml/details/AccountDetailsContent.qml:767
 msgctxt "AccountDetailsContent|"
 msgid "Password changed successfully"
 msgstr "A senha foi modificada com sucesso"
 
-#: src/qml/details/AccountDetailsContent.qml:786
+#: src/qml/details/AccountDetailsContent.qml:790
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Password Security"
@@ -1494,7 +1587,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Password Visibility"
 msgstr "Segurança da Senha"
 
-#: src/qml/details/AccountDetailsContent.qml:790
+#: src/qml/details/AccountDetailsContent.qml:794
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Configure this device to not expose your password for changing it or "
@@ -1507,12 +1600,12 @@ msgstr ""
 "conta para outro dispositivo mais tarde, <b>pense em guardar a senha noutro "
 "lugar qualquer. Isto não pode ser anulado!</b>"
 
-#: src/qml/details/AccountDetailsContent.qml:796
+#: src/qml/details/AccountDetailsContent.qml:800
 msgctxt "AccountDetailsContent|"
 msgid "Don't show password as text"
 msgstr "Não mostrar a senha como texto"
 
-#: src/qml/details/AccountDetailsContent.qml:797
+#: src/qml/details/AccountDetailsContent.qml:801
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Allow to add additional devices using the login QR code but never show the "
@@ -1521,7 +1614,7 @@ msgstr ""
 "Permitir adicionar dispositivos extra que usem o código QR de autenticação "
 "mas nunca mostrem a senha."
 
-#: src/qml/details/AccountDetailsContent.qml:804
+#: src/qml/details/AccountDetailsContent.qml:808
 #, fuzzy
 #| msgctxt "ContactAdditionContent|"
 #| msgid "Adding contact…"
@@ -1529,12 +1622,12 @@ msgctxt "AccountDetailsContent|"
 msgid "Removing password from text…"
 msgstr "A adicionar o contacto…"
 
-#: src/qml/details/AccountDetailsContent.qml:810
+#: src/qml/details/AccountDetailsContent.qml:814
 msgctxt "AccountDetailsContent|"
 msgid "Don't expose password in any way"
 msgstr "Não expor a senha de forma alguma"
 
-#: src/qml/details/AccountDetailsContent.qml:811
+#: src/qml/details/AccountDetailsContent.qml:815
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Neither allow to add additional devices using the login QR code nor show the "
@@ -1543,17 +1636,17 @@ msgstr ""
 "Não permitir adicionar dispositivos extra que usem o código QR de "
 "autenticação ou mostrar a senha"
 
-#: src/qml/details/AccountDetailsContent.qml:818
+#: src/qml/details/AccountDetailsContent.qml:822
 msgctxt "AccountDetailsContent|"
 msgid "Removing password from text and QR code…"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:827
+#: src/qml/details/AccountDetailsContent.qml:831
 msgctxt "AccountDetailsContent|"
 msgid "Connection"
 msgstr "Ligação"
 
-#: src/qml/details/AccountDetailsContent.qml:831
+#: src/qml/details/AccountDetailsContent.qml:835
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Configure the hostname and port to connect to (empty fields for default "
@@ -1562,17 +1655,17 @@ msgstr ""
 "Configurar o servidor e o porto onde se ligar (campos vazios para usar os "
 "valores predefinidos)"
 
-#: src/qml/details/AccountDetailsContent.qml:859
+#: src/qml/details/AccountDetailsContent.qml:863
 msgctxt "AccountDetailsContent|"
 msgid "Apply changes"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:860
+#: src/qml/details/AccountDetailsContent.qml:864
 msgctxt "AccountDetailsContent|"
 msgid "Applying changes…"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:890
+#: src/qml/details/AccountDetailsContent.qml:894
 #, fuzzy, qt-format
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Connection settings could not be changed: %1"
@@ -1580,12 +1673,12 @@ msgctxt "AccountDetailsContent|%1 is an error message"
 msgid "Connection settings could not be changed: %1"
 msgstr "Não foi possível modificar a configuração da ligação: %1"
 
-#: src/qml/details/AccountDetailsContent.qml:903
+#: src/qml/details/AccountDetailsContent.qml:907
 msgctxt "AccountDetailsContent|"
 msgid "Connection settings changed"
 msgstr "A configuração da ligação foi modificada"
 
-#: src/qml/details/AccountDetailsContent.qml:913
+#: src/qml/details/AccountDetailsContent.qml:917
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Switch device"
@@ -1593,7 +1686,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Switch Device"
 msgstr "Mudar de dispositivo"
 
-#: src/qml/details/AccountDetailsContent.qml:917
+#: src/qml/details/AccountDetailsContent.qml:921
 #, fuzzy
 #| msgctxt "AccountTransferPage|"
 #| msgid ""
@@ -1615,7 +1708,7 @@ msgstr ""
 "Nunca mostre este código QR a ninguém. Iria permitir o acesso ilimitado a "
 "esta conta!"
 
-#: src/qml/details/AccountDetailsContent.qml:923
+#: src/qml/details/AccountDetailsContent.qml:927
 #, fuzzy
 #| msgctxt "QrCodeOnboardingPage|"
 #| msgid "Scan QR code"
@@ -1623,7 +1716,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Show login QR code"
 msgstr "Analisar o código QR"
 
-#: src/qml/details/AccountDetailsContent.qml:924
+#: src/qml/details/AccountDetailsContent.qml:928
 #, fuzzy
 #| msgctxt "AccountTransferPage|"
 #| msgid ""
@@ -1643,12 +1736,12 @@ msgstr ""
 "Nunca mostre este código QR a ninguém. Iria permitir o acesso ilimitado a "
 "esta conta!"
 
-#: src/qml/details/AccountDetailsContent.qml:940
+#: src/qml/details/AccountDetailsContent.qml:944
 msgctxt "AccountDetailsContent|"
 msgid "Show credentials"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:941
+#: src/qml/details/AccountDetailsContent.qml:945
 #, fuzzy
 #| msgctxt "AccountTransferPage|"
 #| msgid ""
@@ -1668,7 +1761,7 @@ msgstr ""
 "Nunca mostre este código QR a ninguém. Iria permitir o acesso ilimitado a "
 "esta conta!"
 
-#: src/qml/details/AccountDetailsContent.qml:947
+#: src/qml/details/AccountDetailsContent.qml:951
 #, fuzzy
 #| msgctxt "JidField|"
 #| msgid "Chat address"
@@ -1676,7 +1769,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Chat address"
 msgstr "Endereço de conversação"
 
-#: src/qml/details/AccountDetailsContent.qml:964
+#: src/qml/details/AccountDetailsContent.qml:968
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "More information"
@@ -1684,7 +1777,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Migration"
 msgstr "Mais informações"
 
-#: src/qml/details/AccountDetailsContent.qml:969
+#: src/qml/details/AccountDetailsContent.qml:973
 #, fuzzy
 #| msgctxt "RegistrationLoginDecisionPage|"
 #| msgid "Register a new account"
@@ -1692,7 +1785,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Migrate account"
 msgstr "Registar uma nova conta"
 
-#: src/qml/details/AccountDetailsContent.qml:970
+#: src/qml/details/AccountDetailsContent.qml:974
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Accounts"
@@ -1700,12 +1793,12 @@ msgctxt "AccountDetailsContent|"
 msgid "Preparing account migration…"
 msgstr "Contas"
 
-#: src/qml/details/AccountDetailsContent.qml:972
+#: src/qml/details/AccountDetailsContent.qml:976
 msgctxt "AccountDetailsContent|"
 msgid "This may take a while"
 msgstr ""
 
-#: src/qml/details/AccountDetailsContent.qml:972
+#: src/qml/details/AccountDetailsContent.qml:976
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid ""
@@ -1720,17 +1813,17 @@ msgstr ""
 "Remove a conta desta aplicação. Salvaguarde as suas credenciais e histórico "
 "das conversas se necessário!"
 
-#: src/qml/details/AccountDetailsContent.qml:993
+#: src/qml/details/AccountDetailsContent.qml:997
 msgctxt "AccountDetailsContent|"
 msgid "Removal"
 msgstr "Remoção"
 
-#: src/qml/details/AccountDetailsContent.qml:999
+#: src/qml/details/AccountDetailsContent.qml:1003
 msgctxt "AccountDetailsContent|"
 msgid "Remove from Kaidan"
 msgstr "Remover do Kaidan"
 
-#: src/qml/details/AccountDetailsContent.qml:1000
+#: src/qml/details/AccountDetailsContent.qml:1004
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Remove account from this app. Back up your credentials and chat history if "
@@ -1739,7 +1832,7 @@ msgstr ""
 "Remove a conta desta aplicação. Salvaguarde as suas credenciais e histórico "
 "das conversas se necessário!"
 
-#: src/qml/details/AccountDetailsContent.qml:1008
+#: src/qml/details/AccountDetailsContent.qml:1012
 #, fuzzy
 #| msgctxt "ContactAdditionContent|"
 #| msgid "Adding contact…"
@@ -1747,19 +1840,19 @@ msgctxt "AccountDetailsContent|"
 msgid "Removing account…"
 msgstr "A adicionar o contacto…"
 
-#: src/qml/details/AccountDetailsContent.qml:1015
+#: src/qml/details/AccountDetailsContent.qml:1019
 msgctxt "AccountDetailsContent|"
 msgid "Delete completely"
 msgstr "Remover por completo"
 
-#: src/qml/details/AccountDetailsContent.qml:1016
+#: src/qml/details/AccountDetailsContent.qml:1020
 msgctxt "AccountDetailsContent|"
 msgid ""
 "Delete account from provider. You will not be able to use your account again!"
 msgstr ""
 "Remove a conta do fornecedor. Não poderá mais usar a sua conta de novo!"
 
-#: src/qml/details/AccountDetailsContent.qml:1024
+#: src/qml/details/AccountDetailsContent.qml:1028
 #, fuzzy
 #| msgctxt "RegistrationLoginDecisionPage|"
 #| msgid "Use an existing account"
@@ -1767,7 +1860,7 @@ msgctxt "AccountDetailsContent|"
 msgid "Deleting account…"
 msgstr "Usar uma conta existente"
 
-#: src/qml/details/AccountDetailsContent.qml:1031
+#: src/qml/details/AccountDetailsContent.qml:1035
 #, fuzzy, qt-format
 #| msgctxt "ClientWorker|"
 #| msgid ""
@@ -1848,7 +1941,7 @@ msgstr ""
 #| msgctxt "AccountDetailsContent|"
 #| msgid "<b>Your</b> other devices don't use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
-msgid "You have other devices that do not use OMEMO 2"
+msgid "You have other devices that do not use OMEMO"
 msgstr "Os <b>seus</b> outros dispositivos não usam o OMEMO 2"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
@@ -1856,7 +1949,7 @@ msgstr "Os <b>seus</b> outros dispositivos não usam o OMEMO 2"
 #| msgctxt "ContactDetailsContent|"
 #| msgid "<b>You</b> have no other devices supporting OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
-msgid "You have no known other device using OMEMO 2"
+msgid "You have no known other device using OMEMO"
 msgstr "<b>Você</b> não tem outros dispositivos que suportem o OMEMO 2"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
@@ -1894,43 +1987,23 @@ msgctxt "AvatarChangePage|"
 msgid "Save selection"
 msgstr "Gravar a selecção"
 
-#: src/qml/details/ContactDetailsContent.qml:52
-msgctxt "ContactDetailsContent|"
-msgid "Encryption"
-msgstr "Encriptação"
-
-#: src/qml/details/ContactDetailsContent.qml:56
-msgctxt "ContactDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
-
-#: src/qml/details/ContactDetailsContent.qml:57
-msgctxt "ContactDetailsContent|"
-msgid ""
-"End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-"your chat partners can read or modify the data you exchange."
-msgstr ""
-"A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não ser "
-"você e os seus colaboradores na conversa possam ler ou modificar os dados "
-"que trocar."
-
-#: src/qml/details/ContactDetailsContent.qml:77
-#: src/qml/details/ContactDetailsContent.qml:82
+#: src/qml/details/ContactDetailsContent.qml:63
+#: src/qml/details/ContactDetailsContent.qml:68
 msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via QR code"
 msgstr "Partilhar com um código QR o endereço de conversação deste contacto"
 
-#: src/qml/details/ContactDetailsContent.qml:86
+#: src/qml/details/ContactDetailsContent.qml:72
 msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via text"
 msgstr "Partilhar por texto o endereço de conversação deste contacto"
 
-#: src/qml/details/ContactDetailsContent.qml:89
+#: src/qml/details/ContactDetailsContent.qml:75
 msgctxt "ContactDetailsContent|"
 msgid "Contact copied to clipboard"
 msgstr "O contacto foi copiado para a área de transferência"
 
-#: src/qml/details/ContactDetailsContent.qml:93
+#: src/qml/details/ContactDetailsContent.qml:79
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via text"
@@ -1938,7 +2011,7 @@ msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via a web page with usage help"
 msgstr "Partilhar por texto o endereço de conversação deste contacto"
 
-#: src/qml/details/ContactDetailsContent.qml:104
+#: src/qml/details/ContactDetailsContent.qml:90
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Notifications"
@@ -1946,7 +2019,7 @@ msgctxt "ContactDetailsContent|"
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/qml/details/ContactDetailsContent.qml:108
+#: src/qml/details/ContactDetailsContent.qml:94
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Incoming messages"
@@ -1954,7 +2027,7 @@ msgctxt "ContactDetailsContent|"
 msgid "Incoming messages"
 msgstr "Mensagens recebidas"
 
-#: src/qml/details/ContactDetailsContent.qml:109
+#: src/qml/details/ContactDetailsContent.qml:95
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Show notification and play sound on message arrival"
@@ -1962,7 +2035,7 @@ msgctxt "ContactDetailsContent|"
 msgid "Show notification and play sound on message arrival"
 msgstr "Mostrar uma notificação e tocar um som à chegada de uma mensagem"
 
-#: src/qml/details/ContactDetailsContent.qml:112
+#: src/qml/details/ContactDetailsContent.qml:98
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Accounts"
@@ -1970,22 +2043,22 @@ msgctxt "ContactDetailsContent|"
 msgid "Account default"
 msgstr "Contas"
 
-#: src/qml/details/ContactDetailsContent.qml:116
+#: src/qml/details/ContactDetailsContent.qml:102
 msgctxt "ContactDetailsContent|"
 msgid "Never"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:120
+#: src/qml/details/ContactDetailsContent.qml:106
 msgctxt "ContactDetailsContent|"
 msgid "Always"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:133
+#: src/qml/details/ContactDetailsContent.qml:119
 msgctxt "ContactDetailsContent|"
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/qml/details/ContactDetailsContent.qml:137
+#: src/qml/details/ContactDetailsContent.qml:123
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Request status"
@@ -1993,7 +2066,7 @@ msgctxt "ContactDetailsContent|"
 msgid "Request personal data"
 msgstr "Pedir o estado"
 
-#: src/qml/details/ContactDetailsContent.qml:138
+#: src/qml/details/ContactDetailsContent.qml:124
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid ""
@@ -2005,12 +2078,12 @@ msgid ""
 msgstr ""
 "Pedir a disponibilidade, os dispositivos e outros dados pessoais do contacto"
 
-#: src/qml/details/ContactDetailsContent.qml:144
+#: src/qml/details/ContactDetailsContent.qml:130
 msgctxt "ContactDetailsContent|"
 msgid "Cancel personal data sharing"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:145
+#: src/qml/details/ContactDetailsContent.qml:131
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Provide your availability, devices and other personal information"
@@ -2018,12 +2091,12 @@ msgctxt "ContactDetailsContent|"
 msgid "Stop sharing your availability, devices and other personal information"
 msgstr "Pedir a sua disponibilidade, dispositivos e outros dados pessoais"
 
-#: src/qml/details/ContactDetailsContent.qml:151
+#: src/qml/details/ContactDetailsContent.qml:137
 msgctxt "ContactDetailsContent|"
 msgid "Send typing notifications"
 msgstr "Enviar as notificações de escrita"
 
-#: src/qml/details/ContactDetailsContent.qml:152
+#: src/qml/details/ContactDetailsContent.qml:138
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Indicate which messages you have read"
@@ -2031,64 +2104,64 @@ msgctxt "ContactDetailsContent|"
 msgid "Indicate when you are typing"
 msgstr "Indicar as mensagens que leu"
 
-#: src/qml/details/ContactDetailsContent.qml:158
+#: src/qml/details/ContactDetailsContent.qml:144
 msgctxt "ContactDetailsContent|"
 msgid "Send read notifications"
 msgstr "Enviar as notificações de leitura"
 
-#: src/qml/details/ContactDetailsContent.qml:159
+#: src/qml/details/ContactDetailsContent.qml:145
 msgctxt "ContactDetailsContent|"
 msgid "Indicate which messages you have read"
 msgstr "Indicar as mensagens que leu"
 
-#: src/qml/details/ContactDetailsContent.qml:170
+#: src/qml/details/ContactDetailsContent.qml:156
 msgctxt "ContactDetailsContent|"
 msgid "Unblock"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:173
-#: src/qml/details/ContactDetailsContent.qml:193
+#: src/qml/details/ContactDetailsContent.qml:159
+#: src/qml/details/ContactDetailsContent.qml:179
 msgctxt "ContactDetailsContent|"
 msgid "Block and report"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:173
-#: src/qml/details/ContactDetailsContent.qml:193
+#: src/qml/details/ContactDetailsContent.qml:159
+#: src/qml/details/ContactDetailsContent.qml:179
 msgctxt "ContactDetailsContent|"
 msgid "Block"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:177
+#: src/qml/details/ContactDetailsContent.qml:163
 msgctxt "ContactDetailsContent|"
 msgid "Unblock this contact"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:180
+#: src/qml/details/ContactDetailsContent.qml:166
 msgctxt "ContactDetailsContent|"
 msgid "Block and (optionally) report this contact"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:180
+#: src/qml/details/ContactDetailsContent.qml:166
 msgctxt "ContactDetailsContent|"
 msgid "Block this contact"
 msgstr ""
 
-#: src/qml/details/ContactDetailsContent.qml:217
+#: src/qml/details/ContactDetailsContent.qml:203
 msgctxt "ContactDetailsContent|"
 msgid "Removal"
 msgstr "Remoção"
 
-#: src/qml/details/ContactDetailsContent.qml:222
+#: src/qml/details/ContactDetailsContent.qml:208
 msgctxt "ContactDetailsContent|"
 msgid "Remove"
 msgstr "Remover"
 
-#: src/qml/details/ContactDetailsContent.qml:223
+#: src/qml/details/ContactDetailsContent.qml:209
 msgctxt "ContactDetailsContent|"
 msgid "Remove contact and complete chat history"
 msgstr "Remover o contacto e o histórico completo de conversas"
 
-#: src/qml/details/ContactDetailsContent.qml:231
+#: src/qml/details/ContactDetailsContent.qml:217
 #, fuzzy
 #| msgctxt "ContactAdditionContent|"
 #| msgid "Adding contact…"
@@ -2173,7 +2246,7 @@ msgstr ""
 #| msgctxt "ContactDetailsContent|"
 #| msgid "<b>You</b> have no other devices supporting OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
-msgid "Your contact has no known device using OMEMO 2"
+msgid "Your contact has no known device using OMEMO"
 msgstr "<b>Você</b> não tem outros dispositivos que suportem o OMEMO 2"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
@@ -2321,39 +2394,8 @@ msgctxt "GroupChatDetailsContent|"
 msgid "You must be connected to change the participants"
 msgstr ""
 
-#: src/qml/details/GroupChatDetailsContent.qml:206
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
-msgctxt "GroupChatDetailsContent|"
-msgid "Encryption"
-msgstr "Encriptação"
-
-#: src/qml/details/GroupChatDetailsContent.qml:210
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
-msgctxt "GroupChatDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
-
-#: src/qml/details/GroupChatDetailsContent.qml:211
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-#| "your chat partners can read or modify the data you exchange."
-msgctxt "GroupChatDetailsContent|"
-msgid ""
-"End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-"your chat partners can read or modify the data you exchange."
-msgstr ""
-"A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não ser "
-"você e os seus colaboradores na conversa possam ler ou modificar os dados "
-"que trocar."
-
-#: src/qml/details/GroupChatDetailsContent.qml:277
-#: src/qml/details/GroupChatDetailsContent.qml:282
+#: src/qml/details/GroupChatDetailsContent.qml:263
+#: src/qml/details/GroupChatDetailsContent.qml:268
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via QR code"
@@ -2361,7 +2403,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via QR code"
 msgstr "Partilhar com um código QR o endereço de conversação deste contacto"
 
-#: src/qml/details/GroupChatDetailsContent.qml:286
+#: src/qml/details/GroupChatDetailsContent.qml:272
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via text"
@@ -2369,7 +2411,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via text"
 msgstr "Partilhar por texto o endereço de conversação deste contacto"
 
-#: src/qml/details/GroupChatDetailsContent.qml:289
+#: src/qml/details/GroupChatDetailsContent.qml:275
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Website address copied to clipboard"
@@ -2377,7 +2419,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Group address copied to clipboard"
 msgstr "O endereço da página Web foi copiado para a área de transferência."
 
-#: src/qml/details/GroupChatDetailsContent.qml:293
+#: src/qml/details/GroupChatDetailsContent.qml:279
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Share this contact's chat address via text"
@@ -2385,7 +2427,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via a web page with usage help"
 msgstr "Partilhar por texto o endereço de conversação deste contacto"
 
-#: src/qml/details/GroupChatDetailsContent.qml:299
+#: src/qml/details/GroupChatDetailsContent.qml:285
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Notifications"
@@ -2393,7 +2435,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/qml/details/GroupChatDetailsContent.qml:303
+#: src/qml/details/GroupChatDetailsContent.qml:289
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Incoming messages"
@@ -2401,7 +2443,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Incoming messages"
 msgstr "Mensagens recebidas"
 
-#: src/qml/details/GroupChatDetailsContent.qml:304
+#: src/qml/details/GroupChatDetailsContent.qml:290
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Show notification and play sound on message arrival"
@@ -2409,7 +2451,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Show notification and play sound on message arrival"
 msgstr "Mostrar uma notificação e tocar um som à chegada de uma mensagem"
 
-#: src/qml/details/GroupChatDetailsContent.qml:307
+#: src/qml/details/GroupChatDetailsContent.qml:293
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Accounts"
@@ -2417,22 +2459,22 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Account default"
 msgstr "Contas"
 
-#: src/qml/details/GroupChatDetailsContent.qml:311
+#: src/qml/details/GroupChatDetailsContent.qml:297
 msgctxt "GroupChatDetailsContent|"
 msgid "Never"
 msgstr ""
 
-#: src/qml/details/GroupChatDetailsContent.qml:315
+#: src/qml/details/GroupChatDetailsContent.qml:301
 msgctxt "GroupChatDetailsContent|"
 msgid "On mention"
 msgstr ""
 
-#: src/qml/details/GroupChatDetailsContent.qml:319
+#: src/qml/details/GroupChatDetailsContent.qml:305
 msgctxt "GroupChatDetailsContent|"
 msgid "Always"
 msgstr ""
 
-#: src/qml/details/GroupChatDetailsContent.qml:332
+#: src/qml/details/GroupChatDetailsContent.qml:318
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Privacy"
@@ -2440,7 +2482,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/qml/details/GroupChatDetailsContent.qml:336
+#: src/qml/details/GroupChatDetailsContent.qml:322
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Send typing notifications"
@@ -2448,7 +2490,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Send typing notifications"
 msgstr "Enviar as notificações de escrita"
 
-#: src/qml/details/GroupChatDetailsContent.qml:337
+#: src/qml/details/GroupChatDetailsContent.qml:323
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Indicate which messages you have read"
@@ -2456,7 +2498,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Indicate when you are typing"
 msgstr "Indicar as mensagens que leu"
 
-#: src/qml/details/GroupChatDetailsContent.qml:343
+#: src/qml/details/GroupChatDetailsContent.qml:329
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Send read notifications"
@@ -2464,7 +2506,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Send read notifications"
 msgstr "Enviar as notificações de leitura"
 
-#: src/qml/details/GroupChatDetailsContent.qml:344
+#: src/qml/details/GroupChatDetailsContent.qml:330
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Indicate which messages you have read"
@@ -2472,7 +2514,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Indicate which messages you have read"
 msgstr "Indicar as mensagens que leu"
 
-#: src/qml/details/GroupChatDetailsContent.qml:356
+#: src/qml/details/GroupChatDetailsContent.qml:342
 #, fuzzy
 #| msgctxt "AvatarChangePage|"
 #| msgid "Save selection"
@@ -2480,12 +2522,12 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Leaving & Deletion"
 msgstr "Gravar a selecção"
 
-#: src/qml/details/GroupChatDetailsContent.qml:362
+#: src/qml/details/GroupChatDetailsContent.qml:348
 msgctxt "GroupChatDetailsContent|"
 msgid "Leave"
 msgstr ""
 
-#: src/qml/details/GroupChatDetailsContent.qml:363
+#: src/qml/details/GroupChatDetailsContent.qml:349
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Remove contact and complete chat history"
@@ -2493,7 +2535,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Leave group and remove complete chat history"
 msgstr "Remover o contacto e o histórico completo de conversas"
 
-#: src/qml/details/GroupChatDetailsContent.qml:372
+#: src/qml/details/GroupChatDetailsContent.qml:358
 #, fuzzy
 #| msgctxt "QObject|"
 #| msgid "Free for chat"
@@ -2501,7 +2543,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Leaving group chat…"
 msgstr "Livre para conversação"
 
-#: src/qml/details/GroupChatDetailsContent.qml:378
+#: src/qml/details/GroupChatDetailsContent.qml:364
 #, fuzzy, qt-format
 #| msgctxt "MessageReactionDetailsSheet|"
 #| msgid "%1 could not be added"
@@ -2511,7 +2553,7 @@ msgctxt ""
 msgid "The group %1 could not be left%2"
 msgstr "Não foi possível adicionar o %1"
 
-#: src/qml/details/GroupChatDetailsContent.qml:386
+#: src/qml/details/GroupChatDetailsContent.qml:372
 #, fuzzy
 #| msgctxt "ChatMessageContextMenu|"
 #| msgid "Delete file"
@@ -2519,7 +2561,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Delete"
 msgstr "Apagar o ficheiro"
 
-#: src/qml/details/GroupChatDetailsContent.qml:387
+#: src/qml/details/GroupChatDetailsContent.qml:373
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid ""
@@ -2530,7 +2572,7 @@ msgid "Delete group. Nobody will be able to join the group again!"
 msgstr ""
 "Remove a conta do fornecedor. Não poderá mais usar a sua conta de novo!"
 
-#: src/qml/details/GroupChatDetailsContent.qml:396
+#: src/qml/details/GroupChatDetailsContent.qml:382
 #, fuzzy
 #| msgctxt "RegistrationLoginDecisionPage|"
 #| msgid "Use an existing account"
@@ -2538,7 +2580,7 @@ msgctxt "GroupChatDetailsContent|"
 msgid "Deleting group chat…"
 msgstr "Usar uma conta existente"
 
-#: src/qml/details/GroupChatDetailsContent.qml:402
+#: src/qml/details/GroupChatDetailsContent.qml:388
 #, fuzzy, qt-format
 #| msgctxt "MessageReactionDetailsSheet|"
 #| msgid "%1 could not be added"
@@ -2640,7 +2682,7 @@ msgstr ""
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Your <b>contact</b> doesn't use OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
-msgid "No participant has a known device using OMEMO 2"
+msgid "No participant has a known device using OMEMO"
 msgstr "O seu outro <b>contacto> não usa o OMEMO 2"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
@@ -2707,38 +2749,7 @@ msgid ""
 "%1"
 msgstr ""
 
-#: src/qml/details/NotesChatDetailsContent.qml:22
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
-msgctxt "NotesChatDetailsContent|"
-msgid "Encryption"
-msgstr "Encriptação"
-
-#: src/qml/details/NotesChatDetailsContent.qml:26
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
-msgctxt "NotesChatDetailsContent|"
-msgid "OMEMO 2"
-msgstr "OMEMO 2"
-
-#: src/qml/details/NotesChatDetailsContent.qml:27
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
-#| "your chat partners can read or modify the data you exchange."
-msgctxt "NotesChatDetailsContent|"
-msgid ""
-"End-to-end encryption with OMEMO 2 ensures that nobody else than you can "
-"read or modify the data that is synchronized across your devices."
-msgstr ""
-"A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não ser "
-"você e os seus colaboradores na conversa possam ler ou modificar os dados "
-"que trocar."
-
-#: src/qml/details/NotesChatDetailsContent.qml:49
+#: src/qml/details/NotesChatDetailsContent.qml:35
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -2746,7 +2757,7 @@ msgctxt "NotesChatDetailsContent|"
 msgid "Removal"
 msgstr "Remoção"
 
-#: src/qml/details/NotesChatDetailsContent.qml:54
+#: src/qml/details/NotesChatDetailsContent.qml:40
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Remove"
@@ -2754,7 +2765,7 @@ msgctxt "NotesChatDetailsContent|"
 msgid "Remove"
 msgstr "Remover"
 
-#: src/qml/details/NotesChatDetailsContent.qml:55
+#: src/qml/details/NotesChatDetailsContent.qml:41
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Remove contact and complete chat history"
@@ -2762,7 +2773,7 @@ msgctxt "NotesChatDetailsContent|"
 msgid "Remove notes chat and complete chat history"
 msgstr "Remover o contacto e o histórico completo de conversas"
 
-#: src/qml/details/NotesChatDetailsContent.qml:63
+#: src/qml/details/NotesChatDetailsContent.qml:49
 #, fuzzy
 #| msgctxt "ContactAdditionContent|"
 #| msgid "Adding contact…"
@@ -2845,6 +2856,7 @@ msgid "Provider Details"
 msgstr "Detalhes…"
 
 #: src/qml/details/RosterItemDetailsContent.qml:25
+#: src/qml/details/RosterItemDetailsContent.qml:57
 #, fuzzy
 #| msgctxt "GlobalDrawer|"
 #| msgid "Accounts"
@@ -2862,7 +2874,54 @@ msgctxt "RosterItemDetailsContent|"
 msgid "Always"
 msgstr ""
 
+#: src/qml/details/RosterItemDetailsContent.qml:49
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "RosterItemDetailsContent|"
+msgid "Encryption"
+msgstr "Encriptação"
+
+#: src/qml/details/RosterItemDetailsContent.qml:53
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "RosterItemDetailsContent|"
+msgid "Selected encryption"
+msgstr "Encriptação"
+
+#: src/qml/details/RosterItemDetailsContent.qml:54
+msgctxt "RosterItemDetailsContent|"
+msgid ""
+"End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+"your chat partners can read or modify the data you exchange. Legacy OMEMO is "
+"used for devices not supporting OMEMO 2. It only encrypts the message text, "
+"not other data such as read markers or reactions. Files are not sent to "
+"those devices."
+msgstr ""
+
+#: src/qml/details/RosterItemDetailsContent.qml:61
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "OMEMO 2"
+msgctxt "RosterItemDetailsContent|"
+msgid "OMEMO 2"
+msgstr "OMEMO 2"
+
 #: src/qml/details/RosterItemDetailsContent.qml:65
+msgctxt "RosterItemDetailsContent|"
+msgid "OMEMO 2 and legacy OMEMO"
+msgstr ""
+
+#: src/qml/details/RosterItemDetailsContent.qml:69
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "RosterItemDetailsContent|"
+msgid "No encryption"
+msgstr "Encriptação"
+
+#: src/qml/details/RosterItemDetailsContent.qml:97
 #, fuzzy
 #| msgctxt "SendMediaSheet|"
 #| msgid "Remove file"
@@ -2870,7 +2929,7 @@ msgctxt "RosterItemDetailsContent|"
 msgid "New label"
 msgstr "Remover o ficheiro"
 
-#: src/qml/details/RosterItemDetailsContent.qml:79
+#: src/qml/details/RosterItemDetailsContent.qml:111
 msgctxt "RosterItemDetailsContent|"
 msgid "Add label"
 msgstr ""
@@ -3123,7 +3182,7 @@ msgctxt "ChatMessageContextMenu|"
 msgid "Open file in folder"
 msgstr "Remover o ficheiro"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:85
+#: src/qml/elements/ChatMessageContextMenu.qml:87
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -3131,12 +3190,20 @@ msgctxt "ChatMessageContextMenu|"
 msgid "Retry removal"
 msgstr "Remoção"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:85
+#: src/qml/elements/ChatMessageContextMenu.qml:93
+#, fuzzy
+#| msgctxt "ChatMessage|"
+#| msgid "Unencrypted"
+msgctxt "ChatMessageContextMenu|"
+msgid "Resend unencrypted"
+msgstr "Não-encriptada"
+
+#: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:99
+#: src/qml/elements/ChatMessageContextMenu.qml:111
 #, fuzzy
 #| msgctxt "MessageReactionDetailsSheet|"
 #| msgid "Reactions"
@@ -3144,42 +3211,42 @@ msgctxt "ChatMessageContextMenu|"
 msgid "React"
 msgstr "Reacções"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:121
+#: src/qml/elements/ChatMessageContextMenu.qml:133
 msgctxt "ChatMessageContextMenu|"
 msgid "Reply"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:139
+#: src/qml/elements/ChatMessageContextMenu.qml:151
 msgctxt "ChatMessageContextMenu|"
 msgid "Quote"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:147
+#: src/qml/elements/ChatMessageContextMenu.qml:159
 msgctxt "ChatMessageContextMenu|"
 msgid "Forward"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:161
+#: src/qml/elements/ChatMessageContextMenu.qml:173
 msgctxt "ChatMessageContextMenu|"
 msgid "Copy"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:175
+#: src/qml/elements/ChatMessageContextMenu.qml:187
 msgctxt "ChatMessageContextMenu|"
 msgid "Edit"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:186
+#: src/qml/elements/ChatMessageContextMenu.qml:198
 msgctxt "ChatMessageContextMenu|"
 msgid "Mark"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:194
+#: src/qml/elements/ChatMessageContextMenu.qml:206
 msgctxt "ChatMessageContextMenu|"
 msgid "Block and report"
 msgstr ""
 
-#: src/qml/elements/ChatMessageContextMenu.qml:209
+#: src/qml/elements/ChatMessageContextMenu.qml:221
 #, fuzzy
 #| msgctxt "ContactDetailsContent|"
 #| msgid "Remove"
@@ -3187,7 +3254,7 @@ msgctxt "ChatMessageContextMenu|"
 msgid "Remove"
 msgstr "Remover"
 
-#: src/qml/elements/ChatMessageContextMenu.qml:209
+#: src/qml/elements/ChatMessageContextMenu.qml:221
 msgctxt "ChatMessageContextMenu|"
 msgid "Remove from this device"
 msgstr "Remover deste dispositivo"
@@ -5110,7 +5177,7 @@ msgctxt "StartPage|"
 msgid "Create account manually"
 msgstr "Criar uma conta manualmente"
 
-#: src/QmlUtils.cpp:231
+#: src/QmlUtils.cpp:232
 msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Tamanho desconhecido"
@@ -5169,7 +5236,7 @@ msgctxt "RosterController|%1 is a contact JID"
 msgid "Stopping %1 to see your personal data failed"
 msgstr "Permitir ao %s ver o seu estado"
 
-#: src/RosterController.cpp:272
+#: src/RosterController.cpp:283
 #, fuzzy
 #| msgctxt "RosterManager|"
 #| msgid "Could not remove contact, as a result of not being connected."
@@ -5190,7 +5257,7 @@ msgctxt "QObject|"
 msgid "Notes"
 msgstr ""
 
-#: src/RosterModel.cpp:763
+#: src/RosterModel.cpp:739
 msgctxt "RosterModel|"
 msgid "Yesterday"
 msgstr ""
@@ -5224,6 +5291,102 @@ msgstr "Aniversário"
 msgctxt "VCardModel|"
 msgid "Website"
 msgstr "Página Web"
+
+#, fuzzy
+#~| msgctxt "MessageHandler|"
+#~| msgid "Message could not be sent."
+#~ msgctxt "MessageController|"
+#~ msgid "Message could not be sent"
+#~ msgstr "Não foi possível enviar a mensagem."
+
+#, fuzzy
+#~| msgctxt "OmemoManager|"
+#~| msgid "End-to-end encryption via OMEMO 2 could not be set up"
+#~ msgctxt "OmemoController|"
+#~ msgid "End-to-end encryption via OMEMO 2 could not be set up"
+#~ msgstr "Não foi possível configurar a encriptação ponto-a-ponto por OMEMO 2"
+
+#~ msgctxt "AccountDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange."
+#~ msgstr ""
+#~ "A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não "
+#~ "ser você e os seus colaboradores na conversa possam ler ou modificar os "
+#~ "dados que trocar."
+
+#~ msgctxt "ContactDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Encriptação"
+
+#~ msgctxt "ContactDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#~ msgctxt "ContactDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange."
+#~ msgstr ""
+#~ "A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não "
+#~ "ser você e os seus colaboradores na conversa possam ler ou modificar os "
+#~ "dados que trocar."
+
+#, fuzzy
+#~| msgctxt "AccountDetailsContent|"
+#~| msgid "Encryption"
+#~ msgctxt "GroupChatDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Encriptação"
+
+#, fuzzy
+#~| msgctxt "AccountDetailsContent|"
+#~| msgid "OMEMO 2"
+#~ msgctxt "GroupChatDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#, fuzzy
+#~| msgctxt "AccountDetailsContent|"
+#~| msgid ""
+#~| "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~| "your chat partners can read or modify the data you exchange."
+#~ msgctxt "GroupChatDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange."
+#~ msgstr ""
+#~ "A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não "
+#~ "ser você e os seus colaboradores na conversa possam ler ou modificar os "
+#~ "dados que trocar."
+
+#, fuzzy
+#~| msgctxt "AccountDetailsContent|"
+#~| msgid "Encryption"
+#~ msgctxt "NotesChatDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Encriptação"
+
+#, fuzzy
+#~| msgctxt "AccountDetailsContent|"
+#~| msgid "OMEMO 2"
+#~ msgctxt "NotesChatDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#, fuzzy
+#~| msgctxt "AccountDetailsContent|"
+#~| msgid ""
+#~| "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~| "your chat partners can read or modify the data you exchange."
+#~ msgctxt "NotesChatDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you can "
+#~ "read or modify the data that is synchronized across your devices."
+#~ msgstr ""
+#~ "A encriptação ponto-a-ponto com o OMEMO 2 garante que mais ninguém a não "
+#~ "ser você e os seus colaboradores na conversa possam ler ou modificar os "
+#~ "dados que trocar."
 
 #, fuzzy
 #~| msgctxt "FileSharingController|"
@@ -5592,10 +5755,6 @@ msgstr "Página Web"
 #~ msgctxt "SendMediaSheet|"
 #~ msgid "Choose files"
 #~ msgstr "Escolher os ficheiros"
-
-#~ msgctxt "SendMediaSheet|"
-#~ msgid "Enter description…"
-#~ msgstr "Indique uma descrição…"
 
 #~ msgctxt "SendMediaSheet|"
 #~ msgid "Compose message"
