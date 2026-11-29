@@ -180,7 +180,7 @@ void MessageComposition::send(const QString &customBody)
         message.setPreparedBody(customBody);
     }
 
-    message.encryption = m_chatController->activeEncryption();
+    message.encryption = m_messageController->currentEncryption(message);
     message.deliveryState = DeliveryState::Pending;
     message.isSpoiler = m_isSpoiler;
     message.spoilerHint = m_spoilerHint;

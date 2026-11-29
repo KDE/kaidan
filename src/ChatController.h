@@ -80,8 +80,6 @@ public:
     MessageModel *messageModel() const;
     Q_SIGNAL void messageModelChanged();
 
-    QXmpp::EncryptionMethod activeEncryption() const;
-
     // whether messages are encrypted by the encryption rule of the chat
     bool isEncryptionEnabled() const;
     Q_SIGNAL void isEncryptionEnabledChanged();

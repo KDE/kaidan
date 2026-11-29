@@ -59,6 +59,11 @@ public:
 
     void sendPendingData();
 
+    /**
+     * Returns the encryption of the message's chat, which is stored for a message until it is sent.
+     */
+    QXmpp::EncryptionMethod currentEncryption(const Message &message) const;
+
     void sendChatState(const QString &chatJid, bool isGroupChat, const QXmppMessage::State state);
     Q_SIGNAL void chatStateReceived(const QString &senderJid, QXmppMessage::State state);
 
@@ -132,7 +137,6 @@ private:
     static std::optional<File> parseOobUrl(const QXmppOutOfBandUrl &url, qint64 fileGroupId);
 
     void sendPendingMessages();
-    QXmpp::EncryptionMethod currentEncryption(const Message &message) const;
     void updateEncryptionOfPendingMessages(const QString &chatJid = {});
     void sendPendingMessageReactions();
     void sendPendingMessageRetractions();
