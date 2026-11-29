@@ -27,7 +27,6 @@
 #include <QXmppMessageRetraction.h>
 #include <QXmppMixInvitation.h>
 #include <QXmppOutOfBandUrl.h>
-#include <QXmppRosterManager.h>
 #include <QXmppThumbnail.h>
 #include <QXmppUtils.h>
 // Kaidan
