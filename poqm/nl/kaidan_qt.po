@@ -2,8 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-06 11:37+0100\n"
-"Last-Translator: freek <freekdekruijf@kde.nl>\n"
+"PO-Revision-Date: 2026-11-29 16:14+0100\n"
+"Last-Translator: Freek de Kruijf <freekdekruijf@kde.nl>\n"
 "Language-Team: \n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Language: nl\n"
 "X-Qt-Contexts: true\n"
-"X-Generator: Lokalize 26.04.1\n"
+"X-Generator: Lokalize 26.08.3\n"
 
 #: src/Account.cpp:489
 msgctxt "Connection|"
@@ -239,17 +239,15 @@ msgid "Allowing…"
 msgstr "Bezig met toestaan…"
 
 #: src/ChatHintModel.cpp:331
-#, fuzzy
-#| msgctxt "UserProfileSheet|"
-#| msgid "Enable OMEMO 2 encryption"
 msgctxt "ChatHintModel|"
 msgid "Disable encryption"
-msgstr "Versleuteling met OMEMO 2 inschakelen"
+msgstr "Versleuteling uitschakelen"
 
 #: src/ChatHintModel.cpp:335
 msgctxt "ChatHintModel|"
 msgid "They are only sent if you disable the encryption for this chat"
 msgstr ""
+"Ze worden alleen verstuurd als u de versleuteling voor deze chat uitschakelt"
 
 #: src/ChatHintModel.cpp:340
 msgctxt "ChatHintModel|"
@@ -257,6 +255,9 @@ msgid ""
 "Messages cannot be encrypted because the group members only use legacy OMEMO "
 "- They are sent if you allow it for this chat"
 msgstr ""
+"Berichten kunnen niet worden versleuteld omdat de groepsleden uitsluitend "
+"gebruikmaken  van verouderde OMEMO-versies - ze worden wel verstuurd als u "
+"dit voor deze chat toestaat"
 
 #: src/ChatHintModel.cpp:341
 #, qt-format
@@ -265,19 +266,18 @@ msgid ""
 "Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
 "sent if you allow it for this chat"
 msgstr ""
+"Berichten kunnen niet worden versleuteld omdat %1 alleen verouderde OMEMO "
+"gebruikt – ze worden wel verstuurd als u dit voor deze chat toestaat."
 
 #: src/ChatHintModel.cpp:342
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
-msgstr ""
+msgstr "Verouderde OMEMO toestaan"
 
 #: src/ChatHintModel.cpp:344
-#, fuzzy
-#| msgctxt "SendMediaSheet|"
-#| msgid "Enter description…"
 msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
-msgstr "Beschrijving invoeren…"
+msgstr "Versleuteling wijzigen…"
 
 #: src/ChatHintModel.cpp:348
 #, qt-format
@@ -286,15 +286,14 @@ msgid ""
 "Messages cannot be encrypted because you have no other devices supporting "
 "encryption - %1"
 msgstr ""
+"Berichten kunnen niet worden versleuteld omdat u geen andere apparaten hebt "
+"die versleuteling ondersteunen - %1"
 
 #: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
 #: src/ChatHintModel.cpp:370
-#, fuzzy
-#| msgctxt "SendMediaSheet|"
-#| msgid "Enter description…"
 msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
-msgstr "Beschrijving invoeren…"
+msgstr "Versleuteling uitschakelen…"
 
 #: src/ChatHintModel.cpp:355
 #, qt-format
@@ -303,22 +302,26 @@ msgid ""
 "Messages cannot be encrypted because the group members have no devices "
 "supporting encryption - %1"
 msgstr ""
+"Berichten kunnen niet worden versleuteld omdat de groepsleden geen apparaten "
+"hebben die versleuteling ondersteunen - %1"
 
 #: src/ChatHintModel.cpp:356
-#, fuzzy, qt-format
-#| msgctxt "FileSelectionModel|"
-#| msgid "Voice message cannot be sent because it is larger than %2"
+#, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
 "Messages cannot be encrypted because %1 has no devices supporting encryption "
 "- %2"
-msgstr "Geluidsbericht kan niet verzonden worden omdat het groter is dan %2"
+msgstr ""
+"Berichten kunnen niet worden versleuteld omdat %1 geen apparaten heeft die "
+"versleuteling ondersteunen - %2"
 
 #: src/ChatHintModel.cpp:367
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr ""
+"Berichten kunnen niet worden versleuteld omdat er geen vertrouwde apparaten "
+"zijn - %1"
 
 #: src/ChatHintModel.cpp:377
 msgctxt "ChatHintModel|"
@@ -353,7 +356,7 @@ msgstr "Groeps-chat wordt verlaten"
 #: src/EncryptionKeyModel.cpp:104
 msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
-msgstr ""
+msgstr "Apparaat met verouderde OMEMO"
 
 #: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
 msgctxt "FileSharingController|"
@@ -564,23 +567,23 @@ msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
 msgstr "Uitnodiging aan groep %1"
 
-#: src/MessageComposition.cpp:251
+#: src/MessageComposition.cpp:252
 msgctxt "MessageComposition|"
 msgid "Message correction was not successful"
 msgstr "Het corrigeren van het bericht is mislukt"
 
-#: src/MessageComposition.cpp:518
+#: src/MessageComposition.cpp:519
 msgctxt "FileSelectionModel|"
 msgid "Unknown size"
 msgstr "Onbekende grootte"
 
-#: src/MessageComposition.cpp:554
+#: src/MessageComposition.cpp:555
 #, qt-format
 msgctxt "FileSelectionModel|"
 msgid "Voice message cannot be sent because it is larger than %2"
 msgstr "Geluidsbericht kan niet verzonden worden omdat het groter is dan %2"
 
-#: src/MessageComposition.cpp:587
+#: src/MessageComposition.cpp:588
 #, qt-format
 msgctxt ""
 "FileSelectionModel|%1 is a filename, %2 is a human-readable storage amount "
@@ -588,39 +591,40 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "'%1' kan niet verzonden worden omdat het groter is dan %2"
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:289
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
+"Bericht kon niet worden versleuteld omdat er geen vertrouwde apparaten zijn."
 
-#: src/MessageController.cpp:291
+#: src/MessageController.cpp:290
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Het bericht kon niet worden verzonden."
 
-#: src/MessageController.cpp:656
+#: src/MessageController.cpp:651
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
-msgstr ""
+msgstr "verouderde OMEMO"
 
-#: src/MessageController.cpp:662
+#: src/MessageController.cpp:657
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Dit bericht is versleuteld met %1, maar kon niet ontcijferd worden"
 
-#: src/MessageController.cpp:1109
+#: src/MessageController.cpp:1104
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reactie kon niet worden verzonden: %1"
 
-#: src/MessageController.cpp:1193
+#: src/MessageController.cpp:1188
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "Te oud om te worden verwijderd voor iedereen"
 
-#: src/MessageController.cpp:1215
+#: src/MessageController.cpp:1210
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
@@ -629,7 +633,7 @@ msgstr ""
 "Deze persoon heeft geprobeerd een bericht in te trekken, maar dit wordt niet "
 "ondersteund door uw toepassing."
 
-#: src/MessageController.cpp:1237
+#: src/MessageController.cpp:1232
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
@@ -987,6 +991,12 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"End-to-end-versleuteling met OMEMO 2 zorgt ervoor dat niemand anders dan u "
+"en uw chatpartners de gegevens die u beiden uitwisselt kunnen lezen of "
+"aanpassen. Voor apparaten die OMEMO 2 niet ondersteunen, wordt de oudere "
+"versie van OMEMO gebruikt. Hierbij wordt alleen de tekst van het bericht "
+"versleuteld en geen andere gegevens zoals leesbevestigingen of reacties. "
+"Bestanden worden niet naar dergelijke apparaten verstuurd."
 
 #: src/qml/details/AccountDetailsContent.qml:137
 msgctxt "AccountDetailsContent|"
@@ -996,15 +1006,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/AccountDetailsContent.qml:141
 msgctxt "AccountDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 en verouderde OMEMO"
 
 #: src/qml/details/AccountDetailsContent.qml:145
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "AccountDetailsContent|"
 msgid "No encryption"
-msgstr "Versleuteling"
+msgstr "Geen versleuteling"
 
 #: src/qml/details/AccountDetailsContent.qml:196
 msgctxt "AccountDetailsContent|"
@@ -1250,17 +1257,12 @@ msgstr ""
 "Een chat toevoegen voor synchroniseren van uw notities over al uw apparaten"
 
 #: src/qml/details/AccountDetailsContent.qml:642
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "The notes chat could not be added to your contact list because your "
-#| "server does not support that"
 msgctxt "AccountDetailsContent|"
 msgid ""
 "The notes chat could not be added because your provider does not support that"
 msgstr ""
-"De notities die niet toegevoegd konden worden aan uw lijst met "
-"contactpersonen omdat uw server dat niet ondersteunt"
+"De chatfunctie voor notities kon niet worden toegevoegd omdat uw provider "
+"dit niet ondersteunt."
 
 #: src/qml/details/AccountDetailsContent.qml:677
 msgctxt "AccountDetailsContent|"
@@ -1581,20 +1583,14 @@ msgid "You have no other trusted device to encrypt for"
 msgstr "U hebt geen ander vertrouwd apparaat om voor te versleutelen"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have other devices that do not use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have other devices that do not use OMEMO"
-msgstr "U hebt andere apparaten die geen OMEMO 2 gebruiken"
+msgstr "U hebt andere apparaten die geen OMEMO gebruiken"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have no known other device using OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have no known other device using OMEMO"
-msgstr "U hebt geen bekend ander apparaat dat OMEMO 2 gebruikt"
+msgstr "U hebt geen bekend ander apparaat dat OMEMO gebruikt"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
 msgctxt "AccountKeyAuthenticationButton|"
@@ -1833,12 +1829,9 @@ msgstr ""
 "Uw contactpersoon heeft geen vertrouwd apparaat om voor te versleutelen"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "ContactKeyAuthenticationButton|"
-#| msgid "Your contact has no known device using OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
 msgid "Your contact has no known device using OMEMO"
-msgstr "Uw contactpersoon heeft geen bekend apparaat dat OMEMO 2 gebruikt"
+msgstr "Uw contactpersoon heeft geen bekend apparaat dat OMEMO gebruikt"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
 msgctxt "ContactKeyAuthenticationButton|"
@@ -2148,12 +2141,9 @@ msgid "No participant has a trusted device to encrypt for"
 msgstr "Geen deelnemer heeft een vertrouwd apparaat om voor te versleutelen"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "GroupChatUserKeyAuthenticationButton|"
-#| msgid "No participant has a known device using OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
 msgid "No participant has a known device using OMEMO"
-msgstr "Geen deelnemer heeft een bekend apparaat dat OMEMO 2 gebruikt"
+msgstr "Geen deelnemer heeft een bekend apparaat dat OMEMO gebruikt"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
 msgctxt "GroupChatUserKeyAuthenticationButton|"
@@ -2295,20 +2285,14 @@ msgid "Always"
 msgstr "Altijd"
 
 #: src/qml/details/RosterItemDetailsContent.qml:49
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Encryption"
 msgstr "Versleuteling"
 
 #: src/qml/details/RosterItemDetailsContent.qml:53
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Selected encryption"
-msgstr "Versleuteling"
+msgstr "Geselecteerde versleuteling"
 
 #: src/qml/details/RosterItemDetailsContent.qml:54
 msgctxt "RosterItemDetailsContent|"
@@ -2319,11 +2303,14 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"End-to-end-versleuteling met OMEMO 2 zorgt ervoor dat niemand anders dan u "
+"en uw chatpartners de gegevens die u beiden uitwisselt kunnen lezen of "
+"aanpassen. Voor apparaten die OMEMO 2 niet ondersteunen, wordt de oudere "
+"versie van OMEMO gebruikt. Hierbij wordt alleen de tekst van het bericht "
+"versleuteld en geen andere gegevens zoals leesbevestigingen of reacties. "
+"Bestanden worden niet naar dergelijke apparaten verstuurd."
 
 #: src/qml/details/RosterItemDetailsContent.qml:61
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2"
 msgstr "OMEMO 2"
@@ -2331,15 +2318,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/RosterItemDetailsContent.qml:65
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 en verouderde OMEMO"
 
 #: src/qml/details/RosterItemDetailsContent.qml:69
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "No encryption"
-msgstr "Versleuteling"
+msgstr "Geen versleuteling"
 
 #: src/qml/details/RosterItemDetailsContent.qml:97
 msgctxt "RosterItemDetailsContent|"
@@ -2535,12 +2519,9 @@ msgid "Retry removal"
 msgstr "Verwijdering proberen"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:93
-#, fuzzy
-#| msgctxt "MessageBackground|"
-#| msgid "Unencrypted"
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend unencrypted"
-msgstr "Niet-versleuteld"
+msgstr "Niet-versleuteld verzenden"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
@@ -4058,25 +4039,25 @@ msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Onbekende grootte"
 
-#: src/RosterController.cpp:127
+#: src/RosterController.cpp:128
 #, qt-format
 msgctxt "RosterController|%1 is a JID, %2 an error message"
 msgid "%1 could not be added: %2"
 msgstr "%1 kon niet worden toegevoegd: %2"
 
-#: src/RosterController.cpp:134
+#: src/RosterController.cpp:135
 msgctxt "RosterController|"
 msgid "Could not add contact as a result of not being connected."
 msgstr "Kan geen contactpersoon toevoegen omdat er geen verbinding is."
 
-#: src/RosterController.cpp:144
+#: src/RosterController.cpp:145
 msgctxt "RosterController|"
 msgid "Could not rename contact as a result of not being connected."
 msgstr ""
 "De naam van de contactpersoon kon niet worden veranderd, doordat er geen "
 "verbinding beschikbaar is."
 
-#: src/RosterController.cpp:154
+#: src/RosterController.cpp:155
 #, qt-format
 msgctxt "RosterController|%1 is a contact JID, %2 an error message"
 msgid ""
@@ -4086,19 +4067,19 @@ msgstr ""
 "Verzoek om de persoonlijke gegevens van %1 te zien is mislukt vanwege een "
 "probleem met de verbinding: %2"
 
-#: src/RosterController.cpp:167
+#: src/RosterController.cpp:168
 #, qt-format
 msgctxt "RosterController|%1 is a contact JID"
 msgid "Allowing %1 to see your personal data failed"
 msgstr "%1 toestaan om uw persoonlijke gegevens te zien is mislukt"
 
-#: src/RosterController.cpp:179
+#: src/RosterController.cpp:180
 #, qt-format
 msgctxt "RosterController|%1 is a contact JID"
 msgid "Stopping %1 to see your personal data failed"
 msgstr "%1 stoppen om uw persoonlijke gegevens te zien is mislukt"
 
-#: src/RosterController.cpp:283
+#: src/RosterController.cpp:284
 msgctxt "RosterController|"
 msgid "Could not remove contact as a result of not being connected."
 msgstr "Kan de contactpersoon niet verwijderen omdat er geen verbinding is."

@@ -588,17 +588,17 @@ msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
 msgstr "Kutsu ryhmään %1"
 
-#: src/MessageComposition.cpp:251
+#: src/MessageComposition.cpp:252
 msgctxt "MessageComposition|"
 msgid "Message correction was not successful"
 msgstr "Viestin korjaaminen ei onnistunut"
 
-#: src/MessageComposition.cpp:518
+#: src/MessageComposition.cpp:519
 msgctxt "FileSelectionModel|"
 msgid "Unknown size"
 msgstr "Tuntematon koko"
 
-#: src/MessageComposition.cpp:554
+#: src/MessageComposition.cpp:555
 #, fuzzy, qt-format
 #| msgctxt "FileSelectionModel|"
 #| msgid "'%1' cannot be sent because it is larger than %2"
@@ -606,7 +606,7 @@ msgctxt "FileSelectionModel|"
 msgid "Voice message cannot be sent because it is larger than %2"
 msgstr "”%1”: ei voida lähettää, koska on yli %2"
 
-#: src/MessageComposition.cpp:587
+#: src/MessageComposition.cpp:588
 #, fuzzy, qt-format
 #| msgctxt "FileSelectionModel|"
 #| msgid "'%1' cannot be sent because it is larger than %2"
@@ -616,22 +616,22 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "”%1”: ei voida lähettää, koska on yli %2"
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:289
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:291
+#: src/MessageController.cpp:290
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Viestiä ei voitu lähettää."
 
-#: src/MessageController.cpp:656
+#: src/MessageController.cpp:651
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:662
+#: src/MessageController.cpp:657
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "This message is encrypted with %1 but could not be decrypted"
@@ -639,7 +639,7 @@ msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Viesti on salattu (%1), mutta salausta ei voi purkaa"
 
-#: src/MessageController.cpp:1109
+#: src/MessageController.cpp:1104
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -647,19 +647,19 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reaktiota ei voitu lähettää: %1"
 
-#: src/MessageController.cpp:1193
+#: src/MessageController.cpp:1188
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1215
+#: src/MessageController.cpp:1210
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1237
+#: src/MessageController.cpp:1232
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Message could not be sent"
@@ -4299,7 +4299,7 @@ msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Tuntematon koko"
 
-#: src/RosterController.cpp:127
+#: src/RosterController.cpp:128
 #, fuzzy, qt-format
 #| msgctxt "RosterController|"
 #| msgid "%1 could not be added: %2"
@@ -4307,17 +4307,17 @@ msgctxt "RosterController|%1 is a JID, %2 an error message"
 msgid "%1 could not be added: %2"
 msgstr "Ei voitu lisätä käyttäjää %1: %2"
 
-#: src/RosterController.cpp:134
+#: src/RosterController.cpp:135
 msgctxt "RosterController|"
 msgid "Could not add contact as a result of not being connected."
 msgstr "Yhteystietoa ei voitu lisätä, koska ei olla verkossa."
 
-#: src/RosterController.cpp:144
+#: src/RosterController.cpp:145
 msgctxt "RosterController|"
 msgid "Could not rename contact as a result of not being connected."
 msgstr "Nimeä ei voitu muuttaa, koska ei olla verkossa."
 
-#: src/RosterController.cpp:154
+#: src/RosterController.cpp:155
 #, fuzzy, qt-format
 #| msgctxt "RosterController|"
 #| msgid ""
@@ -4331,7 +4331,7 @@ msgstr ""
 "Yhteysongelman vuoksi käyttäjän %1 pyyntö nähdä henkilökohtaisia tietojasi "
 "epäonnistui: %2"
 
-#: src/RosterController.cpp:167
+#: src/RosterController.cpp:168
 #, fuzzy, qt-format
 #| msgctxt "RosterController|"
 #| msgid "Allowing %1 to see your personal data failed"
@@ -4339,7 +4339,7 @@ msgctxt "RosterController|%1 is a contact JID"
 msgid "Allowing %1 to see your personal data failed"
 msgstr "Käyttäjän %1 salliminen henkilökohtaisiin tietoihisi epäonnistui"
 
-#: src/RosterController.cpp:179
+#: src/RosterController.cpp:180
 #, fuzzy, qt-format
 #| msgctxt "RosterController|"
 #| msgid "Stopping %1 to see your personal data failed"
@@ -4347,7 +4347,7 @@ msgctxt "RosterController|%1 is a contact JID"
 msgid "Stopping %1 to see your personal data failed"
 msgstr "Käyttäjän %1 pääsyä henkilökohtaisiin tietoihisi ei saatu lopetetuksi"
 
-#: src/RosterController.cpp:283
+#: src/RosterController.cpp:284
 msgctxt "RosterController|"
 msgid "Could not remove contact as a result of not being connected."
 msgstr "Yhteystietoa ei voitu poistaa, koska ei olla verkossa."

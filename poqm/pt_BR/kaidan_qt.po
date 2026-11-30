@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-06 08:17-0300\n"
+"PO-Revision-Date: 2026-11-29 05:39-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@kde.org>\n"
 "Language-Team: Brazilian Portuguese <kde-i18n-pt_BR@kde.org>\n"
 "Language: pt_BR\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Language: pt_BR\n"
 "X-Qt-Contexts: true\n"
-"X-Generator: Lokalize 26.08.2\n"
+"X-Generator: Lokalize 26.08.3\n"
 
 #: src/Account.cpp:489
 msgctxt "Connection|"
@@ -238,17 +238,15 @@ msgid "Allowing…"
 msgstr "Permitindo…"
 
 #: src/ChatHintModel.cpp:331
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "ChatHintModel|"
 msgid "Disable encryption"
-msgstr "Criptografia"
+msgstr "Desativar criptografia"
 
 #: src/ChatHintModel.cpp:335
 msgctxt "ChatHintModel|"
 msgid "They are only sent if you disable the encryption for this chat"
 msgstr ""
+"Elas só são enviadas se você desativar a criptografia para esta conversa"
 
 #: src/ChatHintModel.cpp:340
 msgctxt "ChatHintModel|"
@@ -256,6 +254,9 @@ msgid ""
 "Messages cannot be encrypted because the group members only use legacy OMEMO "
 "- They are sent if you allow it for this chat"
 msgstr ""
+"As mensagens não podem ser criptografadas porque os membros do grupo "
+"utilizam apenas uma versão legada do OMEMO — elas serão enviadas se você "
+"permitir isso para esta conversa"
 
 #: src/ChatHintModel.cpp:341
 #, qt-format
@@ -264,16 +265,19 @@ msgid ""
 "Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
 "sent if you allow it for this chat"
 msgstr ""
+"As mensagens não podem ser criptografadas porque %1 utiliza apenas a versão "
+"legada do OMEMO — elas serão enviadas se você permitir isso para esta "
+"conversa"
 
 #: src/ChatHintModel.cpp:342
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
-msgstr ""
+msgstr "Permitir OMEMO legado"
 
 #: src/ChatHintModel.cpp:344
 msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
-msgstr ""
+msgstr "Alterando a criptografia…"
 
 #: src/ChatHintModel.cpp:348
 #, qt-format
@@ -282,12 +286,14 @@ msgid ""
 "Messages cannot be encrypted because you have no other devices supporting "
 "encryption - %1"
 msgstr ""
+"As mensagens não podem ser criptografadas porque você não possui outros "
+"dispositivos que ofereçam suporte à criptografia - %1"
 
 #: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
 #: src/ChatHintModel.cpp:370
 msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
-msgstr ""
+msgstr "Desativando a criptografia…"
 
 #: src/ChatHintModel.cpp:355
 #, qt-format
@@ -296,22 +302,26 @@ msgid ""
 "Messages cannot be encrypted because the group members have no devices "
 "supporting encryption - %1"
 msgstr ""
+"As mensagens não podem ser criptografadas porque os membros do grupo não "
+"possuem dispositivos que ofereçam suporte à criptografia - %1"
 
 #: src/ChatHintModel.cpp:356
-#, fuzzy, qt-format
-#| msgctxt "FileSelectionModel|"
-#| msgid "Voice message cannot be sent because it is larger than %2"
+#, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
 "Messages cannot be encrypted because %1 has no devices supporting encryption "
 "- %2"
-msgstr "Mensagem de voz não pôde ser enviada porque é maior que %2"
+msgstr ""
+"As mensagens não podem ser criptografadas porque %1 não possui dispositivos "
+"que ofereçam suporte à criptografia - %2"
 
 #: src/ChatHintModel.cpp:367
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr ""
+"As mensagens não podem ser criptografadas porque não há dispositivos "
+"confiáveis ​​- %1"
 
 #: src/ChatHintModel.cpp:377
 msgctxt "ChatHintModel|"
@@ -346,7 +356,7 @@ msgstr "Deixar o grupo de bate-papo"
 #: src/EncryptionKeyModel.cpp:104
 msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
-msgstr ""
+msgstr "Dispositivo com OMEMO legado"
 
 #: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
 msgctxt "FileSharingController|"
@@ -558,23 +568,23 @@ msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
 msgstr "Convite para o grupo %1"
 
-#: src/MessageComposition.cpp:251
+#: src/MessageComposition.cpp:252
 msgctxt "MessageComposition|"
 msgid "Message correction was not successful"
 msgstr "Não foi possível a correção da mensagem"
 
-#: src/MessageComposition.cpp:518
+#: src/MessageComposition.cpp:519
 msgctxt "FileSelectionModel|"
 msgid "Unknown size"
 msgstr "Tamanho desconhecido"
 
-#: src/MessageComposition.cpp:554
+#: src/MessageComposition.cpp:555
 #, qt-format
 msgctxt "FileSelectionModel|"
 msgid "Voice message cannot be sent because it is larger than %2"
 msgstr "Mensagem de voz não pôde ser enviada porque é maior que %2"
 
-#: src/MessageComposition.cpp:587
+#: src/MessageComposition.cpp:588
 #, qt-format
 msgctxt ""
 "FileSelectionModel|%1 is a filename, %2 is a human-readable storage amount "
@@ -582,40 +592,42 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "'%1' não pode ser enviado porque é maior que %2"
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:289
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
+"Não foi possível criptografar a mensagem porque não há dispositivos "
+"confiáveis."
 
-#: src/MessageController.cpp:291
+#: src/MessageController.cpp:290
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Não foi possível enviar a mensagem."
 
-#: src/MessageController.cpp:656
+#: src/MessageController.cpp:651
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
-msgstr ""
+msgstr "OMEMO legado"
 
-#: src/MessageController.cpp:662
+#: src/MessageController.cpp:657
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 "Esta mensagem está criptografada com %1 mas não pode ser descriptografada"
 
-#: src/MessageController.cpp:1109
+#: src/MessageController.cpp:1104
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Não foi possível enviar a reação: %1"
 
-#: src/MessageController.cpp:1193
+#: src/MessageController.cpp:1188
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "Antigo demais para ser removido para todos"
 
-#: src/MessageController.cpp:1215
+#: src/MessageController.cpp:1210
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
@@ -624,7 +636,7 @@ msgstr ""
 "Esta pessoa tentou cancelar o envio de uma mensagem. No entanto, isso não é "
 "suportado pelo seu aplicativo."
 
-#: src/MessageController.cpp:1237
+#: src/MessageController.cpp:1232
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
@@ -982,6 +994,12 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"A criptografia de ponta a ponta com o OMEMO 2 garante que ninguém, além de "
+"você e das pessoas com quem você conversa, possa ler ou modificar os dados "
+"trocados. O OMEMO em sua versão anterior é utilizado para dispositivos que "
+"não oferecem suporte ao OMEMO 2; ele criptografa apenas o texto da mensagem, "
+"não abrangendo outros dados, como confirmações de leitura ou reações. "
+"Arquivos não são enviados para esses dispositivos."
 
 #: src/qml/details/AccountDetailsContent.qml:137
 msgctxt "AccountDetailsContent|"
@@ -991,15 +1009,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/AccountDetailsContent.qml:141
 msgctxt "AccountDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 e OMEMO legado"
 
 #: src/qml/details/AccountDetailsContent.qml:145
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "AccountDetailsContent|"
 msgid "No encryption"
-msgstr "Criptografia"
+msgstr "Sem criptografia"
 
 #: src/qml/details/AccountDetailsContent.qml:196
 msgctxt "AccountDetailsContent|"
@@ -1246,17 +1261,12 @@ msgstr ""
 "dispositivos"
 
 #: src/qml/details/AccountDetailsContent.qml:642
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "The notes chat could not be added to your contact list because your "
-#| "server does not support that"
 msgctxt "AccountDetailsContent|"
 msgid ""
 "The notes chat could not be added because your provider does not support that"
 msgstr ""
-"Os bate-papos de anotações não podem ser adicionados à sua lista de contatos "
-"porque seu servidor não suporta isto"
+"Não foi possível adicionar as anotações do bate-papo porque seu provedor não "
+"oferece suporte a isto"
 
 #: src/qml/details/AccountDetailsContent.qml:677
 msgctxt "AccountDetailsContent|"
@@ -1575,20 +1585,14 @@ msgstr ""
 "Você não possui nenhum outro dispositivo confiável para o qual criptografar"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have other devices that do not use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have other devices that do not use OMEMO"
-msgstr "Você possui outros dispositivos que não usam o OMEMO 2"
+msgstr "Você possui outros dispositivos que não usam o OMEMO"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have no known other device using OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have no known other device using OMEMO"
-msgstr "Você não possui nenhum dispositivo conhecido usando o OMEMO 2"
+msgstr "Você não possui nenhum dispositivo conhecido usando o OMEMO"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
 msgctxt "AccountKeyAuthenticationButton|"
@@ -1825,12 +1829,9 @@ msgid "Your contact has no trusted device to encrypt for"
 msgstr "Seu contato não possui dispositivo confiável para o qual criptografar"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "ContactKeyAuthenticationButton|"
-#| msgid "Your contact has no known device using OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
 msgid "Your contact has no known device using OMEMO"
-msgstr "Seu contato não possui dispositivo conhecido usando OMEMO 2"
+msgstr "Seu contato não possui dispositivo conhecido usando OMEMO"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
 msgctxt "ContactKeyAuthenticationButton|"
@@ -2142,12 +2143,9 @@ msgstr ""
 "Nenhum participante possui um dispositivo confiável para o qual criptografar"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "GroupChatUserKeyAuthenticationButton|"
-#| msgid "No participant has a known device using OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
 msgid "No participant has a known device using OMEMO"
-msgstr "Nenhum participante possui um dispositivo conhecido usando o OMEMO 2"
+msgstr "Nenhum participante possui um dispositivo conhecido usando o OMEMO"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
 msgctxt "GroupChatUserKeyAuthenticationButton|"
@@ -2289,20 +2287,14 @@ msgid "Always"
 msgstr "Sempre"
 
 #: src/qml/details/RosterItemDetailsContent.qml:49
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Encryption"
 msgstr "Criptografia"
 
 #: src/qml/details/RosterItemDetailsContent.qml:53
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Selected encryption"
-msgstr "Criptografia"
+msgstr "Criptografia selecionada"
 
 #: src/qml/details/RosterItemDetailsContent.qml:54
 msgctxt "RosterItemDetailsContent|"
@@ -2313,11 +2305,14 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"A criptografia de ponta a ponta com o OMEMO 2 garante que ninguém, além de "
+"você e das pessoas com quem você conversa, possa ler ou modificar os dados "
+"trocados. O OMEMO em sua versão anterior é utilizado para dispositivos que "
+"não oferecem suporte ao OMEMO 2; ele criptografa apenas o texto da mensagem, "
+"não abrangendo outros dados, como confirmações de leitura ou reações. "
+"Arquivos não são enviados para esses dispositivos."
 
 #: src/qml/details/RosterItemDetailsContent.qml:61
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2"
 msgstr "OMEMO 2"
@@ -2325,15 +2320,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/RosterItemDetailsContent.qml:65
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 e OMEMO legado"
 
 #: src/qml/details/RosterItemDetailsContent.qml:69
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "No encryption"
-msgstr "Criptografia"
+msgstr "Sem criptografia"
 
 #: src/qml/details/RosterItemDetailsContent.qml:97
 msgctxt "RosterItemDetailsContent|"
@@ -2530,12 +2522,9 @@ msgid "Retry removal"
 msgstr "Tentar remoção novamente"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:93
-#, fuzzy
-#| msgctxt "MessageBackground|"
-#| msgid "Unencrypted"
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend unencrypted"
-msgstr "Sem criptografia"
+msgstr "Reenviar sem criptografia"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
@@ -4046,23 +4035,23 @@ msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Tamanho desconhecido"
 
-#: src/RosterController.cpp:127
+#: src/RosterController.cpp:128
 #, qt-format
 msgctxt "RosterController|%1 is a JID, %2 an error message"
 msgid "%1 could not be added: %2"
 msgstr "Não foi possível adicionar %1: %2"
 
-#: src/RosterController.cpp:134
+#: src/RosterController.cpp:135
 msgctxt "RosterController|"
 msgid "Could not add contact as a result of not being connected."
 msgstr "Não foi possível adicionar contato porque você não está conectado."
 
-#: src/RosterController.cpp:144
+#: src/RosterController.cpp:145
 msgctxt "RosterController|"
 msgid "Could not rename contact as a result of not being connected."
 msgstr "Não foi possível renomear contato porque você não está conectado."
 
-#: src/RosterController.cpp:154
+#: src/RosterController.cpp:155
 #, qt-format
 msgctxt "RosterController|%1 is a contact JID, %2 an error message"
 msgid ""
@@ -4072,19 +4061,19 @@ msgstr ""
 "A solicitação para visualizar os dados pessoais de %1 falhou devido a um "
 "problema de conexão: %2"
 
-#: src/RosterController.cpp:167
+#: src/RosterController.cpp:168
 #, qt-format
 msgctxt "RosterController|%1 is a contact JID"
 msgid "Allowing %1 to see your personal data failed"
 msgstr "Falha ao permitir que %1 veja seus dados pessoais"
 
-#: src/RosterController.cpp:179
+#: src/RosterController.cpp:180
 #, qt-format
 msgctxt "RosterController|%1 is a contact JID"
 msgid "Stopping %1 to see your personal data failed"
 msgstr "Falha ao parar %1 de ver seus dados pessoais"
 
-#: src/RosterController.cpp:283
+#: src/RosterController.cpp:284
 msgctxt "RosterController|"
 msgid "Could not remove contact as a result of not being connected."
 msgstr "Não foi possível remover contato porque você não está conectado."
