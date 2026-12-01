@@ -503,6 +503,11 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     const auto accountJid = m_accountSettings->jid();
     const auto senderJid = QXmppUtils::jidToBareJid(msg.from());
 
+    // e.g. received twice or retrieved again via MAM, the message has been handled before
+    if (decryptionState == DecryptionState::AlreadyDecrypted) {
+        return;
+    }
+
     if (msg.type() == QXmppMessage::Error) {
         MessageDb::instance()->updateMessage(accountJid, senderJid, msg.id(), [errorText{msg.error().text()}](Message &msg) {
             msg.deliveryState = Enums::DeliveryState::Error;
