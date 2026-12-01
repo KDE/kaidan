@@ -42,5 +42,5 @@ public:
 private:
     EncryptionController *const m_encryptionController;
     QXmpp::OmemoManager *const m_manager;
-    QPropertyNotifier m_ownKeyNotifier;
+    QPropertyNotifier m_ownKeyIdNotifier;
 };

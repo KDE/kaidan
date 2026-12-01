@@ -113,8 +113,10 @@ ExplanationOptionsTogglePage {
 			}
 			listView.delegate: FormCard.FormTextDelegate {
 				text: model.label
-				description: "`" + Utils.displayableEncryptionKeyId(model.keyId) + "`"
-				descriptionItem.textFormat: Text.MarkdownText
+				description: Utils.formattedEncryptionKeyId(model.keyId, Kirigami.Theme.backgroundColor)
+				descriptionItem.textFormat: Text.StyledText
+				descriptionItem.Accessible.name: Utils.displayableEncryptionKeyId(model.keyId)
+				descriptionItem.font: Kirigami.Theme.fixedWidthFont
 				width: ListView.view.width
 				horizontalPadding: Kirigami.Units.smallSpacing * 6.5
 			}
@@ -136,30 +138,14 @@ ExplanationOptionsTogglePage {
 				encryptionController: root.account.encryptionController
 				accountJid: root.account.settings.jid
 			}
-			listView.delegate: FormCard.AbstractFormDelegate {
-				id: encryptionKeyDelegate
+			listView.delegate: CopyFormTextDelegate {
+				text: model.label
+				description: Utils.formattedEncryptionKeyId(model.keyId, Kirigami.Theme.backgroundColor)
+				descriptionItem.textFormat: Text.StyledText
+				descriptionItem.Accessible.name: Utils.displayableEncryptionKeyId(model.keyId)
+				descriptionItem.font: Kirigami.Theme.fixedWidthFont
+				textToCopy: model.keyId
 				width: ListView.view.width
-				leftPadding: 0
-				verticalPadding: 0
-				contentItem: RowLayout {
-					FormCard.FormTextDelegate {
-						id: encryptionKeyText
-						text: model.label
-						description: "`" + Utils.displayableEncryptionKeyId(model.keyId) + "`"
-						descriptionItem.textFormat: Text.MarkdownText
-						onClicked: encryptionKeyCopyButton.clicked()
-					}
-
-					IconButton {
-						id: encryptionKeyCopyButton
-						text: qsTr("Copy fingerprint")
-						icon.source: "edit-copy-symbolic"
-						onClicked: {
-							Utils.copyToClipboard(model.keyId)
-							passiveNotification(qsTr("Fingerprint copied to clipboard"))
-						}
-					}
-				}
 			}
 		}
 	}

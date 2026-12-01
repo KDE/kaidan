@@ -13,7 +13,7 @@ OmemoController::OmemoController(EncryptionController *encryptionController, QXm
     : QObject(parent)
     , m_encryptionController(encryptionController)
     , m_manager(manager)
-    , m_ownKeyNotifier(m_manager->ownKey().addNotifier([encryptionController] {
+    , m_ownKeyIdNotifier(m_manager->ownFingerprint().addNotifier([encryptionController] {
         Q_EMIT encryptionController->ownDeviceChanged();
     }))
 {
@@ -31,7 +31,7 @@ QList<QXmpp::Omemo::DeviceWatch> OmemoController::watchDevices(const QList<QStri
 
 EncryptionController::OwnDevice OmemoController::ownDevice()
 {
-    return {m_manager->effectiveDeviceLabel(), QString::fromUtf8(m_manager->ownKey().value().toHex())};
+    return {m_manager->effectiveDeviceLabel(), QString::fromLatin1(m_manager->ownFingerprint().value().toHex())};
 }
 
 void OmemoController::removeContactDevices(const QString &jid)

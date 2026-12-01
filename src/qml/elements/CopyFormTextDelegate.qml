@@ -8,15 +8,18 @@ import org.kde.kirigamiaddons.formcard as FormCard
 import im.kaidan.kaidan
 
 /**
- * This is a form text delegate with a button to copy its description.
+ * This is a form text delegate with a button to copy its description or another text.
  */
 FormCard.FormTextDelegate {
 	id: root
+
+	property string textToCopy: description
+
 	background: NonInteractiveFormDelegateBackground {}
 	trailing: IconButton {
 		id: copyButton
 		text: qsTr("Copy")
 		icon.source: "edit-copy-symbolic"
-		onClicked: Utils.copyToClipboard(root.description)
+		onClicked: Utils.copyToClipboard(root.textToCopy)
 	}
 }

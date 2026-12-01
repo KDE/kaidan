@@ -201,6 +201,19 @@ QString QmlUtils::displayableEncryptionKeyId(QString keyId)
     return keyIdParts.join(ENCRYPTION_KEY_ID_CHARACTER_GROUP_SEPARATOR);
 }
 
+QString QmlUtils::formattedEncryptionKeyId(const QString &keyId, const QColor &backgroundColor)
+{
+    const auto separator = ENCRYPTION_KEY_ID_CHARACTER_GROUP_SEPARATOR.toString();
+    const auto lightness = backgroundColor.lightnessF() < 0.5 ? 75.0 : 40.0;
+    QStringList coloredGroups;
+
+    for (const auto &group : displayableEncryptionKeyId(keyId).split(separator)) {
+        coloredGroups.append(QStringLiteral("<font color=\"%1\">%2</font>").arg(QXmppColorGeneration::generateColor(group, 60.0, lightness).name(), group));
+    }
+
+    return coloredGroups.join(separator);
+}
+
 QString QmlUtils::removeNewLinesFromString(const QString &input)
 {
     return input.simplified();

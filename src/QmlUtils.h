@@ -158,6 +158,15 @@ public:
     Q_INVOKABLE static QString displayableEncryptionKeyId(QString keyId);
 
     /**
+     * Returns displayableEncryptionKeyId() as styled text with each group colored as recommended by
+     * XEP-0384 for being shown on backgroundColor.
+     *
+     * Screen readers read the styled text as it is, so displayableEncryptionKeyId() needs to be set
+     * as the accessible name of the item showing it.
+     */
+    Q_INVOKABLE static QString formattedEncryptionKeyId(const QString &keyId, const QColor &backgroundColor);
+
+    /**
      * Returns a string without new lines, unneeded spaces, etc..
      *
      * See QString::simplified for more information.
