@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-23 18:11+0300\n"
+"PO-Revision-Date: 2026-11-30 20:44+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
@@ -231,17 +231,16 @@ msgid "Allowing…"
 msgstr "İzin veriliyor…"
 
 #: src/ChatHintModel.cpp:331
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "ChatHintModel|"
 msgid "Disable encryption"
-msgstr "Şifreleme"
+msgstr "Şifrelemeyi devre dışı bırak"
 
 #: src/ChatHintModel.cpp:335
 msgctxt "ChatHintModel|"
 msgid "They are only sent if you disable the encryption for this chat"
 msgstr ""
+"Bunlar yalnızca bu sohbet için olan şifrelemeyi devre dışı bırakırsanız "
+"gönderilir."
 
 #: src/ChatHintModel.cpp:340
 msgctxt "ChatHintModel|"
@@ -249,6 +248,8 @@ msgid ""
 "Messages cannot be encrypted because the group members only use legacy OMEMO "
 "- They are sent if you allow it for this chat"
 msgstr ""
+"İletiler şifrelenemiyor; çünkü grup üyeleri eski tür OMEMO şifrelemesi "
+"kullanıyorlar; bu sohbet izin verirseniz gönderilirler."
 
 #: src/ChatHintModel.cpp:341
 #, qt-format
@@ -257,16 +258,18 @@ msgid ""
 "Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
 "sent if you allow it for this chat"
 msgstr ""
+"İletiler şifrelenemiyor; çünkü %1 eski tür OMEMO şifrelemesi kullanıyor; bu "
+"sohbet izin verirseniz gönderilirler."
 
 #: src/ChatHintModel.cpp:342
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
-msgstr ""
+msgstr "Eski OMEMO türüne izin ver"
 
 #: src/ChatHintModel.cpp:344
 msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
-msgstr ""
+msgstr "Şifreleme değiştiriliyor…"
 
 #: src/ChatHintModel.cpp:348
 #, qt-format
@@ -275,12 +278,14 @@ msgid ""
 "Messages cannot be encrypted because you have no other devices supporting "
 "encryption - %1"
 msgstr ""
+"İletiler şifrelenemiyor; çünkü şifrelemeyi destekleyen başka hiçbir "
+"aygıtınız yok — %1"
 
 #: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
 #: src/ChatHintModel.cpp:370
 msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
-msgstr ""
+msgstr "Şifreleme devre dışı bırakılıyor…"
 
 #: src/ChatHintModel.cpp:355
 #, qt-format
@@ -289,22 +294,24 @@ msgid ""
 "Messages cannot be encrypted because the group members have no devices "
 "supporting encryption - %1"
 msgstr ""
+"İletiler şifrelenemiyor; çünkü grup üyelerinin şifrelemeyi destekleyen "
+"aygıtları yok — %1"
 
 #: src/ChatHintModel.cpp:356
-#, fuzzy, qt-format
-#| msgctxt "FileSelectionModel|"
-#| msgid "Voice message cannot be sent because it is larger than %2"
+#, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
 "Messages cannot be encrypted because %1 has no devices supporting encryption "
 "- %2"
-msgstr "Ses iletisi gönderilemiyor; çünkü %2 boyutundan büyük"
+msgstr ""
+"İletiler şifrelenemiyor; çünkü %1 kişisinin şifrelemeyi destekleyen aygıtı "
+"yok — %2"
 
 #: src/ChatHintModel.cpp:367
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid "Messages cannot be encrypted because there are no trusted devices - %1"
-msgstr ""
+msgstr "İletiler şifrelenemiyor; çünkü güvenilen hiçbir aygıt yok — %1"
 
 #: src/ChatHintModel.cpp:377
 msgctxt "ChatHintModel|"
@@ -339,7 +346,7 @@ msgstr "Grup sohbetinden ayrılınıyor…"
 #: src/EncryptionKeyModel.cpp:104
 msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
-msgstr ""
+msgstr "Eski OMEMO kullanan aygıt"
 
 #: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
 msgctxt "FileSharingController|"
@@ -577,7 +584,7 @@ msgstr "“%1” gönderilemiyor; çünkü %2 boyutundan büyük"
 #: src/MessageController.cpp:289
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
-msgstr ""
+msgstr "İleti şifrelenemedi; çünkü güvenilen hiçbir aygıt yok."
 
 #: src/MessageController.cpp:290
 msgctxt "MessageController|"
@@ -587,7 +594,7 @@ msgstr "İleti gönderilemedi."
 #: src/MessageController.cpp:651
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
-msgstr ""
+msgstr "Eski OMEMO"
 
 #: src/MessageController.cpp:657
 #, qt-format
@@ -973,6 +980,11 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"OMEMO 2 ile uçtan uca şifreleme, sizden ve sohbet ortaklarınızdan başka hiç "
+"kimsenin, gönderdiğiniz verileri okuyamamasını veya değiştirememesini "
+"sağlar. Eski OMEMO, OMEMO 2’yi desteklemeyen aygıtlar için kullanılır. "
+"Yalnızca ileti metnini şifreler, okuma işaretleri veya tepkiler gibi diğer "
+"verileri şifrelemez. Dosyalar bu aygıtlara gönderilmez."
 
 #: src/qml/details/AccountDetailsContent.qml:137
 msgctxt "AccountDetailsContent|"
@@ -982,15 +994,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/AccountDetailsContent.qml:141
 msgctxt "AccountDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 ve eski OMEMO"
 
 #: src/qml/details/AccountDetailsContent.qml:145
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "AccountDetailsContent|"
 msgid "No encryption"
-msgstr "Şifreleme"
+msgstr "Şifreleme yok"
 
 #: src/qml/details/AccountDetailsContent.qml:196
 msgctxt "AccountDetailsContent|"
@@ -1234,16 +1243,10 @@ msgstr ""
 "Notlarınızı tüm aygıtlarınız arasında eşzamanlamak için bir sohbet ekleyin"
 
 #: src/qml/details/AccountDetailsContent.qml:642
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "The notes chat could not be added to your contact list because your "
-#| "server does not support that"
 msgctxt "AccountDetailsContent|"
 msgid ""
 "The notes chat could not be added because your provider does not support that"
-msgstr ""
-"Notlar sohbeti kişi listenize eklenemedi; çünkü sunucunuz bunu desteklemiyor"
+msgstr "Notlar sohbeti eklenemedi; çünkü sağlayıcınız bunu desteklemiyor"
 
 #: src/qml/details/AccountDetailsContent.qml:677
 msgctxt "AccountDetailsContent|"
@@ -1561,20 +1564,14 @@ msgid "You have no other trusted device to encrypt for"
 msgstr "Şifreleyeceğiniz başka güvenilen aygıtınız yok"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have other devices that do not use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have other devices that do not use OMEMO"
-msgstr "OMEMO 2 kullanmayan başka aygıtlarınız var"
+msgstr "OMEMO kullanmayan başka aygıtlarınız var"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have no known other device using OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have no known other device using OMEMO"
-msgstr "OMEMO 2 kullanan başka bilinen aygıtınız yok"
+msgstr "OMEMO kullanan başka bilinen aygıtınız yok"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
 msgctxt "AccountKeyAuthenticationButton|"
@@ -1807,12 +1804,9 @@ msgid "Your contact has no trusted device to encrypt for"
 msgstr "Kişinizin şifrelenecek güvenilir aygıtı yok"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "ContactKeyAuthenticationButton|"
-#| msgid "Your contact has no known device using OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
 msgid "Your contact has no known device using OMEMO"
-msgstr "Kişinizin OMEMO 2 kullanan bilinen aygıtı yok"
+msgstr "Kişinizin OMEMO kullanan bilinen aygıtı yok"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
 msgctxt "ContactKeyAuthenticationButton|"
@@ -2121,12 +2115,9 @@ msgid "No participant has a trusted device to encrypt for"
 msgstr "Katılımcılardan hiçbirinin şifrelenecek güvenilir bir aygıtı yok"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "GroupChatUserKeyAuthenticationButton|"
-#| msgid "No participant has a known device using OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
 msgid "No participant has a known device using OMEMO"
-msgstr "Katılımcılardan hiçbirinin OMEMO 2 kullanan bilinen bir aygıtı yok"
+msgstr "Katılımcılardan hiçbirinin OMEMO kullanan bilinen bir aygıtı yok"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
 msgctxt "GroupChatUserKeyAuthenticationButton|"
@@ -2266,20 +2257,14 @@ msgid "Always"
 msgstr "Her zaman"
 
 #: src/qml/details/RosterItemDetailsContent.qml:49
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Encryption"
 msgstr "Şifreleme"
 
 #: src/qml/details/RosterItemDetailsContent.qml:53
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Selected encryption"
-msgstr "Şifreleme"
+msgstr "Seçili şifreleme"
 
 #: src/qml/details/RosterItemDetailsContent.qml:54
 msgctxt "RosterItemDetailsContent|"
@@ -2290,11 +2275,13 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"OMEMO 2 ile uçtan uca şifreleme, sizden ve sohbet ortaklarınızdan başka hiç "
+"kimsenin, gönderdiğiniz verileri okuyamamasını veya değiştirememesini "
+"sağlar. Eski OMEMO, OMEMO 2’yi desteklemeyen aygıtlar için kullanılır. "
+"Yalnızca ileti metnini şifreler, okuma işaretleri veya tepkiler gibi diğer "
+"verileri şifrelemez. Dosyalar bu aygıtlara gönderilmez."
 
 #: src/qml/details/RosterItemDetailsContent.qml:61
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2"
 msgstr "OMEMO 2"
@@ -2302,15 +2289,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/RosterItemDetailsContent.qml:65
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 ve eski OMEMO"
 
 #: src/qml/details/RosterItemDetailsContent.qml:69
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "No encryption"
-msgstr "Şifreleme"
+msgstr "Şifreleme yok"
 
 #: src/qml/details/RosterItemDetailsContent.qml:97
 msgctxt "RosterItemDetailsContent|"
@@ -2493,25 +2477,22 @@ msgstr "%1, bu noktaya kadar okudu"
 #: src/qml/elements/ChatMessageContextMenu.qml:64
 msgctxt "ChatMessageContextMenu|"
 msgid "Remove file"
-msgstr "Dosyayı kaldır"
+msgstr "Dosyayı Kaldır"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:72
 msgctxt "ChatMessageContextMenu|"
 msgid "Open file in folder"
-msgstr "Dosyanın klasörünü aç"
+msgstr "Dosyanın Klasörünü Aç"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:87
 msgctxt "ChatMessageContextMenu|"
 msgid "Retry removal"
-msgstr "Kaldırmayı yeniden dene"
+msgstr "Kaldırmayı Yeniden Dene"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:93
-#, fuzzy
-#| msgctxt "MessageBackground|"
-#| msgid "Unencrypted"
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend unencrypted"
-msgstr "Şifresiz"
+msgstr "Şifresiz Olarak Yeniden Gönder"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
@@ -2566,7 +2547,7 @@ msgstr "Kaldır"
 #: src/qml/elements/ChatMessageContextMenu.qml:221
 msgctxt "ChatMessageContextMenu|"
 msgid "Remove from this device"
-msgstr "Bu aygıttan kaldır"
+msgstr "Bu Aygıttan Kaldır"
 
 #: src/qml/elements/ChatPageSendingPane.qml:106
 msgctxt "ChatPageSendingPane|"
