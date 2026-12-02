@@ -8,6 +8,7 @@
 #include <QXmppUri.h>
 // Kaidan
 #include "InputValidator.h"
+#include "MainController.h"
 #include "OmemoController.h"
 
 EncryptionController::EncryptionController(QXmpp::OmemoManager *omemoManager, QObject *parent)
@@ -72,6 +73,68 @@ EncryptionController::TrustDecisionWithUriResult EncryptionController::makeTrust
 void EncryptionController::authenticateKey(const QString &jid, const QString &keyId)
 {
     m_omemoController->authenticateKey(jid, QByteArray::fromHex(keyId.toLatin1()));
+}
+
+QMap<QString, QString> EncryptionController::undecryptableMessageSenders(const QString &chatJid) const
+{
+    return m_undecryptableMessageSenders.value(chatJid);
+}
+
+void EncryptionController::handleDecryption(const QString &chatJid, const QString &senderJid, const QString &senderName, bool decrypted)
+{
+    if (decrypted) {
+        const auto senders = m_undecryptableMessageSenders.find(chatJid);
+
+        if (senders == m_undecryptableMessageSenders.end() || !senders->remove(senderJid)) {
+            return;
+        }
+
+        if (senders->isEmpty()) {
+            m_undecryptableMessageSenders.erase(senders);
+        }
+    } else {
+        auto &senders = m_undecryptableMessageSenders[chatJid];
+
+        if (senders.contains(senderJid)) {
+            return;
+        }
+
+        senders.insert(senderJid, senderName);
+    }
+
+    Q_EMIT undecryptableMessageSendersChanged(chatJid);
+}
+
+void EncryptionController::removeUndecryptableMessageSenders(const QString &chatJid)
+{
+    if (m_undecryptableMessageSenders.remove(chatJid)) {
+        Q_EMIT undecryptableMessageSendersChanged(chatJid);
+    }
+}
+
+void EncryptionController::repairEncryption(const QString &chatJid)
+{
+    const auto senderJids = m_undecryptableMessageSenders.value(chatJid).keys();
+    removeUndecryptableMessageSenders(chatJid);
+
+    struct Repair {
+        qsizetype pendingSenderCount;
+        int replacedSessionCount = 0;
+    };
+    auto repair = std::make_shared<Repair>(senderJids.size());
+
+    for (const auto &senderJid : senderJids) {
+        m_omemoController->replaceSessions(senderJid).then(this, [repair](int replacedSessionCount) {
+            repair->replacedSessionCount += replacedSessionCount;
+
+            // If further messages cannot be decrypted before the devices have responded, the chat
+            // hint is shown again, but QXmpp does not replace their sessions again until then.
+            if (--repair->pendingSenderCount == 0) {
+                Q_EMIT MainController::instance()->passiveNotificationRequested(
+                    repair->replacedSessionCount ? tr("Repairing the encryption") : tr("The encryption is already being repaired, waiting for a response"));
+            }
+        });
+    }
 }
 
 QFuture<void> EncryptionController::reset()

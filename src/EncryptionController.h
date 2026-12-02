@@ -6,7 +6,9 @@
 
 // Qt
 #include <QFuture>
+#include <QHash>
 #include <QList>
+#include <QMap>
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
@@ -88,9 +90,29 @@ public:
      */
     Q_INVOKABLE void authenticateKey(const QString &jid, const QString &keyId);
 
+    /**
+     * Returns the senders in chatJid whose latest messages could not be decrypted, mapped to their
+     * names (empty if unknown).
+     */
+    QMap<QString, QString> undecryptableMessageSenders(const QString &chatJid) const;
+    Q_SIGNAL void undecryptableMessageSendersChanged(const QString &chatJid);
+
+    /**
+     * Remembers whether a message from senderJid in chatJid could be decrypted.
+     */
+    void handleDecryption(const QString &chatJid, const QString &senderJid, const QString &senderName, bool decrypted);
+    void removeUndecryptableMessageSenders(const QString &chatJid);
+
+    /**
+     * Replaces the sessions with the devices of the undecryptable senders in chatJid by new ones
+     * and tells the user about it.
+     */
+    void repairEncryption(const QString &chatJid);
+
     QFuture<void> reset();
     QFuture<void> resetLocally();
 
 private:
     OmemoController *const m_omemoController;
+    QHash<QString, QMap<QString, QString>> m_undecryptableMessageSenders;
 };

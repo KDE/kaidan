@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QAbstractItemModel>
+#include <QMap>
 #include <QtQml/qqmlregistration.h>
 
 #include "ChatController.h"
@@ -12,6 +13,7 @@
 class Account;
 class AccountSettings;
 class Connection;
+class EncryptionController;
 class GroupChatController;
 class NotificationController;
 class QXmppPresence;
@@ -34,6 +36,7 @@ public:
         Leave,
         DisableEncryption,
         AllowOmemo0,
+        RepairEncryption,
     };
     Q_ENUM(Type)
 
@@ -83,6 +86,7 @@ private:
     void handlePresenceSubscriptionRequestReceived(const QXmppPresence &request);
 
     void handleEncryptionUsable();
+    void handleUndecryptableMessageSenders();
 
     void handleNoGroupChatUsers();
     void checkGroupChatDeleted();
@@ -92,6 +96,7 @@ private:
     void addShowConnectionErrorChatHint();
     void addAllowPresenceSubscriptionChatHint(const QXmppPresence &request);
     ChatHint encryptionChatHint(ChatController::EncryptionIssue issue) const;
+    ChatHint repairEncryptionChatHint(const QMap<QString, QString> &undecryptableMessageSenders) const;
     int addInviteContactsChatHint();
     void addLeaveChatHint();
 
@@ -112,6 +117,7 @@ private:
     AccountSettings *const m_accountSettings;
     Connection *const m_connection;
 
+    EncryptionController *const m_encryptionController;
     GroupChatController *const m_groupChatController;
     NotificationController *const m_notificationController;
     RosterController *const m_rosterController;

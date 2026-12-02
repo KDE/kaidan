@@ -6,9 +6,11 @@
 
 // Qt
 #include <QGuiApplication>
+#include <QLocale>
 // Kaidan
 #include "Account.h"
 #include "ChatController.h"
+#include "EncryptionController.h"
 #include "GroupChatController.h"
 #include "KaidanCoreLog.h"
 #include "MainController.h"
@@ -21,6 +23,7 @@ ChatHintModel::ChatHintModel(Account *account, ChatController *chatController, Q
     , m_account(account)
     , m_accountSettings(account->settings())
     , m_connection(account->connection())
+    , m_encryptionController(account->encryptionController())
     , m_groupChatController(account->groupChatController())
     , m_notificationController(account->notificationController())
     , m_rosterController(account->rosterController())
@@ -34,6 +37,11 @@ ChatHintModel::ChatHintModel(Account *account, ChatController *chatController, Q
     connect(m_chatController, &ChatController::groupChatUserJidsChanged, this, &ChatHintModel::handleNoGroupChatUsers);
     connect(m_chatController, &ChatController::isEncryptionEnabledChanged, this, &ChatHintModel::handleEncryptionUsable);
     connect(m_chatController, &ChatController::isEncryptionUsableChanged, this, &ChatHintModel::handleEncryptionUsable);
+    connect(m_encryptionController, &EncryptionController::undecryptableMessageSendersChanged, this, [this](const QString &chatJid) {
+        if (chatJid == m_chatController->jid()) {
+            handleUndecryptableMessageSenders();
+        }
+    });
 
     if (m_groupChatController) {
         connect(m_groupChatController, &GroupChatController::groupChatDeleted, this, &ChatHintModel::handleGroupChatDeleted);
@@ -45,6 +53,7 @@ ChatHintModel::ChatHintModel(Account *account, ChatController *chatController, Q
         handleConnectionErrorChanged();
         handleUnrespondedPresenceSubscriptionRequests();
         handleEncryptionUsable();
+        handleUndecryptableMessageSenders();
         handleNoGroupChatUsers();
         checkGroupChatDeleted();
     });
@@ -98,6 +107,9 @@ void ChatHintModel::handleButtonClicked(int i, ChatHintButton::Type type)
             } else {
                 setLoading(i, false);
             }
+        } else if (i == chatHintIndex(ChatHintButton::RepairEncryption)) {
+            // The chat hint is removed once the senders are removed.
+            m_encryptionController->removeUndecryptableMessageSenders(m_chatController->jid());
         } else {
             removeChatHint(i);
         }
@@ -140,6 +152,17 @@ void ChatHintModel::handleButtonClicked(int i, ChatHintButton::Type type)
         // Removed once messages can be encrypted.
         setLoading(i, true);
         m_rosterController->setEncryptionRule(m_chatController->jid(), RosterItem::EncryptionRule::Omemo2AndOmemo0);
+        return;
+    case ChatHintButton::RepairEncryption:
+        // Sessions can only be replaced while connected.
+        if (m_connection->state() == Enums::ConnectionState::StateConnected) {
+            // The chat hint is removed once the senders are removed.
+            setLoading(i, true);
+            m_encryptionController->repairEncryption(m_chatController->jid());
+        } else {
+            Q_EMIT MainController::instance()->passiveNotificationRequested(tr("The encryption can be repaired once you are connected"));
+        }
+
         return;
     default:
         return;
@@ -224,6 +247,29 @@ void ChatHintModel::handleEncryptionUsable()
             insertChatHint(j, chatHint);
         }
     } else if (m_chatHints.at(i).text != chatHint.text) {
+        updateChatHint(i, [&chatHint](ChatHint &hint) {
+            hint = chatHint;
+        });
+    }
+}
+
+void ChatHintModel::handleUndecryptableMessageSenders()
+{
+    const auto undecryptableMessageSenders = m_encryptionController->undecryptableMessageSenders(m_chatController->jid());
+    const auto i = chatHintIndex(ChatHintButton::RepairEncryption);
+
+    if (undecryptableMessageSenders.isEmpty()) {
+        if (i != -1) {
+            removeChatHint(i);
+        }
+    } else if (const auto chatHint = repairEncryptionChatHint(undecryptableMessageSenders); i == -1) {
+        // Ensure that the chat hint for enabling the account is always on top.
+        if (const auto j = chatHintIndex(ChatHintButton::EnableAccount); j == -1) {
+            addChatHint(chatHint);
+        } else {
+            insertChatHint(j, chatHint);
+        }
+    } else {
         updateChatHint(i, [&chatHint](ChatHint &hint) {
             hint = chatHint;
         });
@@ -368,6 +414,41 @@ ChatHintModel::ChatHint ChatHintModel::encryptionChatHint(ChatController::Encryp
         {dismissButton, disableButton},
         false,
         tr("Disabling encryption…"),
+    };
+}
+
+ChatHintModel::ChatHint ChatHintModel::repairEncryptionChatHint(const QMap<QString, QString> &undecryptableMessageSenders) const
+{
+    QStringList names;
+    bool ownMessagesUndecryptable = false;
+
+    for (const auto &[jid, name] : undecryptableMessageSenders.asKeyValueRange()) {
+        if (jid == m_accountSettings->jid()) {
+            ownMessagesUndecryptable = true;
+        } else if (!name.isEmpty()) {
+            names.append(name);
+        } else if (m_chatController->rosterItem().isGroupChat()) {
+            names.append(jid);
+        } else {
+            names.append(m_chatController->rosterItem().displayName());
+        }
+    }
+
+    QString text;
+
+    if (names.isEmpty()) {
+        text = tr("Messages from your other devices could not be decrypted");
+    } else if (const auto nameList = QLocale().createSeparatedList(names); ownMessagesUndecryptable) {
+        text = tr("Messages from %1 and your other devices could not be decrypted", "%1 is a list of names").arg(nameList);
+    } else {
+        text = tr("Messages from %1 could not be decrypted", "%1 is a list of names").arg(nameList);
+    }
+
+    return {
+        text,
+        {ChatHintButton{ChatHintButton::Dismiss, tr("Dismiss")}, ChatHintButton{ChatHintButton::RepairEncryption, tr("Repair encryption")}},
+        false,
+        tr("Repairing encryption…"),
     };
 }
 

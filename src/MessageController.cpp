@@ -550,6 +550,19 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         Q_EMIT chatStateReceived(senderJid, chatState);
     }
 
+    // XEP-0384 forbids repairing the encryption automatically, so the user is offered to do it.
+    // Old messages retrieved via MAM do not tell anything about the current sessions.
+    if ((decryptionState == DecryptionState::Failed || decryptionState == DecryptionState::Decrypted)
+        && (origin == MessageOrigin::Stream || origin == MessageOrigin::MamCatchUp)) {
+        const auto realSenderJid = isOwn ? accountJid : receivedFromGroupChat ? msg.mixUserJid() : senderJid;
+        const auto senderName = receivedFromGroupChat && !isOwn ? msg.mixUserNick() : QString();
+
+        // The real JID of group chat participants is needed for repairing the encryption.
+        if (!realSenderJid.isEmpty()) {
+            m_encryptionController->handleDecryption(chatJid, realSenderJid, senderName, decryptionState == DecryptionState::Decrypted);
+        }
+    }
+
     const auto messageId = msg.id();
     const auto stanzaIds = msg.stanzaIds();
 

@@ -35,6 +35,7 @@ public:
     static bool isAuthenticationUri(const QXmppUri &uri);
     void authenticateKeys(const QXmppUri &uri);
     void authenticateKey(const QString &jid, const QByteArray &keyId);
+    QXmppTask<int> replaceSessions(const QString &jid);
 
     QFuture<void> reset();
     QFuture<void> resetLocally();

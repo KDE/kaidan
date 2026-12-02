@@ -54,6 +54,11 @@ void OmemoController::authenticateKey(const QString &jid, const QByteArray &keyI
     m_manager->authenticate(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()), {keyId});
 }
 
+QXmppTask<int> OmemoController::replaceSessions(const QString &jid)
+{
+    return m_manager->replaceSessions(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()));
+}
+
 QFuture<void> OmemoController::reset()
 {
     return m_manager->resetOwnDevice().toFuture(this);
