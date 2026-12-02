@@ -142,8 +142,7 @@ private:
     static bool isUnsupportedFallbackOnly(const QXmppMessage &message);
 
     static std::optional<EncryptedSource> parseEncryptedSource(qint64 fileId, const QXmppEncryptedFileSource &source);
-    static void parseSharedFiles(const QXmppMessage &message, Message &messageToEdit);
-    static std::optional<File> parseOobUrl(const QXmppOutOfBandUrl &url, qint64 fileGroupId);
+    static void parseSharedFiles(const QList<QXmppFileShare> &sharedFiles, const QXmppBitsOfBinaryDataList &dataBlobs, Message &messageToEdit);
 
     void sendPendingMessages();
     void updateEncryptionOfPendingMessages(const QString &chatJid = {});

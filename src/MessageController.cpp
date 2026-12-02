@@ -13,7 +13,6 @@
 // Qt
 #include <QUrl>
 // QXmpp
-#include <QXmppBitsOfBinaryContentId.h>
 #include <QXmppBitsOfBinaryDataList.h>
 #include <QXmppE2eeMetadata.h>
 #include <QXmppEncryptedFileSource.h>
@@ -26,8 +25,6 @@
 #include <QXmppMessageReaction.h>
 #include <QXmppMessageRetraction.h>
 #include <QXmppMixInvitation.h>
-#include <QXmppNamespaces.h>
-#include <QXmppOutOfBandUrl.h>
 #include <QXmppThumbnail.h>
 #include <QXmppUtils.h>
 // Kaidan
@@ -605,7 +602,20 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     }
 
     const auto qxmppReply = msg.reply();
-    const auto messageBody = qxmppReply ? msg.readFallbackRemovedText(QXmppFallback::Element::Body, {namespaceUri(Namespace::Reply0)}) : msg.body();
+    // Files of clients without stateless file sharing and of OMEMO Media Sharing are parsed by
+    // QXmpp too.
+    const auto receivedFiles = QXmpp::FileSharing::receivedFiles(context);
+    // The quote of a reply and the URL of a shared file for clients without stateless file sharing
+    // are not part of the body. Fallback markers in the clear next to an encryption of only the
+    // body are not authenticated, QXmpp only keeps those of reply quotes.
+    QList<QString> fallbackNamespaces;
+    if (context.isFullyEncrypted() || context.decryptionState() == DecryptionState::NotEncrypted) {
+        fallbackNamespaces.append(namespaceUri(Namespace::StatelessFileSharing0));
+    }
+    if (qxmppReply) {
+        fallbackNamespaces.append(namespaceUri(Namespace::Reply0));
+    }
+    const auto messageBody = receivedFiles.bodyIsUrl ? QString() : msg.readFallbackRemovedText(QXmppFallback::Element::Body, fallbackNamespaces);
     // A message encrypted by this device and reflected by a group chat or the chat with oneself
     // has no decrypted body, because a sending device does not encrypt for itself.
     // It is needed for marking the sent message as delivered.
@@ -616,7 +626,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     const auto undecrypted =
         decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted && !msg.e2eeFallbackBody().isEmpty();
 
-    if (!reflectedEncrypted && !undecrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
+    if (!reflectedEncrypted && !undecrypted && messageBody.isEmpty() && receivedFiles.files.isEmpty()) {
         return;
     }
 
@@ -665,7 +675,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         message.senderKey = e2eeMetadata->senderKey();
     }
 
-    parseSharedFiles(msg, message);
+    parseSharedFiles(receivedFiles.files, msg.bitsOfBinaryData(), message);
 
     if (decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted) {
         // The encryption is not announced by the message itself (e.g., via Explicit Message
@@ -686,11 +696,8 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         message.setPreparedBody(
             tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(encryptionName));
     } else {
-        // Do not use the file sharing fallback body.
-        if (messageBody != msg.outOfBandUrl()) {
-            message.setUnpreparedBody(messageBody);
-            message.isFallback = isUnsupportedFallbackOnly(msg);
-        }
+        message.setUnpreparedBody(messageBody);
+        message.isFallback = isUnsupportedFallbackOnly(msg);
     }
 
     if (const auto mixInvitation = msg.mixInvitation()) {
@@ -1050,11 +1057,11 @@ std::optional<EncryptedSource> MessageController::parseEncryptedSource(qint64 fi
                            })};
 }
 
-void MessageController::parseSharedFiles(const QXmppMessage &message, Message &messageToEdit)
+void MessageController::parseSharedFiles(const QList<QXmppFileShare> &sharedFiles, const QXmppBitsOfBinaryDataList &dataBlobs, Message &messageToEdit)
 {
-    if (const auto sharedFiles = message.sharedFiles(); !sharedFiles.empty()) {
+    if (!sharedFiles.empty()) {
         messageToEdit.fileGroupId = MessageDb::instance()->newFileGroupId();
-        messageToEdit.files = transform(sharedFiles, [message, fgid = messageToEdit.fileGroupId](const QXmppFileShare &fileShare) {
+        messageToEdit.files = transform(sharedFiles, [&dataBlobs, fgid = messageToEdit.fileGroupId](const QXmppFileShare &fileShare) {
             auto fileId = MessageDb::instance()->newFileId();
 
             File file;
@@ -1071,20 +1078,8 @@ void MessageController::parseSharedFiles(const QXmppMessage &message, Message &m
             file.hashes = transform(fileShare.metadata().hashes(), [&](const QXmppHash &hash) {
                 return FileHash{.dataId = fileId, .hashType = hash.algorithm(), .hashValue = hash.hash()};
             });
-            file.thumbnail = [&]() {
-                const auto &bobData = message.bitsOfBinaryData();
-                if (!fileShare.metadata().thumbnails().empty()) {
-                    auto cid = QXmppBitsOfBinaryContentId::fromCidUrl(fileShare.metadata().thumbnails().front().uri());
-                    const auto thumbnailData = std::ranges::find_if(bobData, [&](auto bobBlob) {
-                        return bobBlob.cid() == cid;
-                    });
-
-                    if (thumbnailData != bobData.cend()) {
-                        return thumbnailData->data();
-                    }
-                }
-                return QByteArray();
-            }();
+            // also thumbnails of OMEMO Media Sharing, which are contained in a data URI
+            file.thumbnail = fileShare.thumbnailData(dataBlobs).value_or(QByteArray());
             file.httpSources = transform(fileShare.httpSources(), [&](const auto &source) {
                 return HttpSource{fileId, source.url()};
             });
@@ -1092,46 +1087,7 @@ void MessageController::parseSharedFiles(const QXmppMessage &message, Message &m
 
             return file;
         });
-    } else if (auto urls = message.outOfBandUrls(); !urls.isEmpty()) {
-        const qint64 fileGroupId = MessageDb::instance()->newFileGroupId();
-        messageToEdit.files = transformFilter(urls, [&](const auto &file) {
-            return MessageController::parseOobUrl(file, fileGroupId);
-        });
-
-        // don't set file group id if there are no files
-        if (!messageToEdit.files.empty()) {
-            messageToEdit.fileGroupId = fileGroupId;
-        }
     }
-}
-
-std::optional<File> MessageController::parseOobUrl(const QXmppOutOfBandUrl &url, qint64 fileGroupId)
-{
-    if (!MediaUtils::isHttp(url.url())) {
-        return {};
-    }
-
-    // TODO: consider doing a HEAD request to fill in the remaining metadata
-
-    const auto name = QUrl(url.url()).fileName();
-    const auto id = MessageDb::instance()->newFileId();
-
-    File file;
-    file.id = id;
-    file.fileGroupId = fileGroupId;
-    file.name = name;
-    file.description = url.description();
-    file.mimeType = [&name] {
-        const auto possibleMimeTypes = MediaUtils::mimeDatabase().mimeTypesForFileName(name);
-        if (possibleMimeTypes.empty()) {
-            return MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("application/octet-stream"));
-        }
-
-        return possibleMimeTypes.front();
-    }();
-    file.httpSources = {HttpSource{.fileId = id, .url = QUrl(url.url())}};
-
-    return file;
 }
 
 void MessageController::sendPendingMessages()

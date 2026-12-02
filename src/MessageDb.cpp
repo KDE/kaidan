@@ -1027,15 +1027,21 @@ QFuture<void> MessageDb::attachFileSources(const QString &accountJid,
         }
         auto &file = *fileItr;
 
-        // append new sources and set correct database file ID
-        std::ranges::transform(httpSources, std::back_inserter(file.httpSources), [&](auto s) {
-            s.fileId = file.id;
-            return s;
-        });
-        std::ranges::transform(encryptedSources, std::back_inserter(file.encryptedSources), [&](auto s) {
-            s.fileId = file.id;
-            return s;
-        });
+        // Append new sources and set correct database file ID. Known sources are skipped, as they
+        // may be attached to a message that contains them already for clients without stateless
+        // file sharing.
+        for (auto source : httpSources) {
+            if (!std::ranges::contains(file.httpSources, source.url, &HttpSource::url)) {
+                source.fileId = file.id;
+                file.httpSources.append(std::move(source));
+            }
+        }
+        for (auto source : encryptedSources) {
+            if (!std::ranges::contains(file.encryptedSources, source.url, &EncryptedSource::url)) {
+                source.fileId = file.id;
+                file.encryptedSources.append(std::move(source));
+            }
+        }
 
         Q_EMIT messageUpdated(message);
 
