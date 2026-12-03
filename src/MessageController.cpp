@@ -605,8 +605,11 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     // Other encrypted messages sent by this device (e.g., delivery receipts retrieved via MAM) have
     // no origin ID and are ignored.
     const auto reflectedEncrypted = decryptionState == DecryptionState::SentByThisDevice && !msg.originId().isEmpty();
+    // Messages that could not be decrypted only have a fallback body.
+    const auto undecrypted =
+        decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted && !msg.e2eeFallbackBody().isEmpty();
 
-    if (!reflectedEncrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
+    if (!reflectedEncrypted && !undecrypted && messageBody.isEmpty() && msg.outOfBandUrl().isEmpty() && msg.sharedFiles().isEmpty()) {
         return;
     }
 
