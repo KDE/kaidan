@@ -670,7 +670,7 @@ DetailsContent {
 
 	FormCard.FormCard {
 		id: passwordChangeArea
-		visible: root.account.settings.enabled && root.account.settings.inBandRegistrationFeaturesSupported
+		visible: root.account.settings.enabled && root.account.registrationController.inBandRegistrationSupported
 		enabled: accountRemovalArea.enabled
 
 		FormCard.FormHeader {
@@ -1014,7 +1014,7 @@ DetailsContent {
 
 		ConfirmationFormButtonArea {
 			id: accountDeletionButtonArea
-			visible: root.account.settings.inBandRegistrationFeaturesSupported
+			visible: root.account.registrationController.inBandRegistrationSupported
 			button {
 				text: qsTr("Delete completely")
 				description: qsTr("Delete account from provider. You will not be able to use your account again!")

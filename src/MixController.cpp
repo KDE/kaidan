@@ -32,10 +32,9 @@ MixController::MixController(AccountSettings *accountSettings,
     , m_groupChatController(groupChatController)
     , m_messageController(messageController)
     , m_manager(mixManager)
+    , m_participantSupportWatch(mixManager->watchParticipantSupport())
+    , m_servicesWatch(mixManager->watchServices())
 {
-    connect(m_manager, &QXmppMixManager::participantSupportChanged, this, &MixController::handleParticipantSupportChanged);
-    connect(m_manager, &QXmppMixManager::servicesChanged, this, &MixController::handleServicesChanged);
-
     connect(m_manager, &QXmppMixManager::channelInformationUpdated, this, &MixController::handleChannelInformationUpdated);
 
     connect(m_manager, &QXmppMixManager::jidAllowed, this, &MixController::handleJidAllowed);
@@ -50,14 +49,14 @@ MixController::MixController(AccountSettings *accountSettings,
     connect(m_manager, &QXmppMixManager::channelDeleted, this, &MixController::handleChannelDeleted);
 }
 
-bool MixController::channelParticipationSupported() const
+QBindable<bool> MixController::channelParticipationSupported() const
 {
-    return m_channelParticipationSupported;
+    return m_participantSupportWatch.supported();
 }
 
 QList<GroupChatService> MixController::groupChatServices() const
 {
-    return transform<QList<GroupChatService>>(m_services, [](const QXmppMixManager::Service &mixService) -> GroupChatService {
+    return transform<QList<GroupChatService>>(m_servicesWatch.services().value(), [](const QXmppMixManager::Service &mixService) -> GroupChatService {
         return {
             .jid = mixService.jid,
             .groupChatsSearchable = mixService.channelsSearchable,
@@ -381,18 +380,6 @@ void MixController::deleteChannel(const QString &channelJid)
             leaveChannel(channelJid);
         }
     });
-}
-
-void MixController::handleParticipantSupportChanged()
-{
-    m_channelParticipationSupported = m_manager->participantSupport() == QXmppMixManager::Support::Supported;
-    Q_EMIT m_groupChatController->groupChatParticipationSupportedChanged();
-}
-
-void MixController::handleServicesChanged()
-{
-    m_services = m_manager->services();
-    Q_EMIT m_groupChatController->groupChatServicesChanged();
 }
 
 void MixController::handleChannelInformationUpdated(const QString &channelJid, const QXmppMixInfoItem &information)

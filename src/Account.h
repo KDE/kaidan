@@ -55,8 +55,6 @@ class AccountSettings : public QObject
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY nameChanged)
     Q_PROPERTY(QString displayName READ displayName NOTIFY nameChanged)
     Q_PROPERTY(bool enabled READ enabled NOTIFY enabledChanged)
-    Q_PROPERTY(bool inBandRegistrationFeaturesSupported READ inBandRegistrationFeaturesSupported NOTIFY inBandRegistrationFeaturesSupportedChanged)
-    Q_PROPERTY(bool blockingReportsSupported READ blockingReportsSupported NOTIFY blockingReportsSupportedChanged)
     Q_PROPERTY(qint64 httpUploadLimit READ httpUploadLimit NOTIFY httpUploadLimitChanged)
     Q_PROPERTY(QString httpUploadLimitText READ httpUploadLimitText NOTIFY httpUploadLimitChanged)
     Q_PROPERTY(QList<QString> chatSupportAddresses READ chatSupportAddresses NOTIFY chatSupportAddressesChanged)
@@ -153,8 +151,6 @@ public:
         bool enabled = true;
         QString latestMessageStanzaId;
         QDateTime latestMessageStanzaTimestamp;
-        bool inBandRegistrationFeaturesSupported = false;
-        bool blockingReportsSupported = false;
         qint64 httpUploadLimit = 0;
         QList<QString> chatSupportAddresses;
         QList<QString> groupChatSupportAddresses;
@@ -217,14 +213,6 @@ public:
     bool enabled() const;
     void setEnabled(bool newEnabled);
     Q_SIGNAL void enabledChanged();
-
-    bool inBandRegistrationFeaturesSupported() const;
-    void setInBandRegistrationFeaturesSupported(bool newInBandRegistrationFeaturesSupported);
-    Q_SIGNAL void inBandRegistrationFeaturesSupportedChanged();
-
-    bool blockingReportsSupported() const;
-    void setBlockingReportsSupported(bool newBlockingReportsSupported);
-    Q_SIGNAL void blockingReportsSupportedChanged();
 
     qint64 httpUploadLimit() const;
     void setHttpUploadLimit(qint64 newHttpUploadLimit);

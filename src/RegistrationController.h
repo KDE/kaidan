@@ -9,9 +9,11 @@
 // Qt
 #include <QFuture>
 #include <QObject>
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
 #include <QXmppBitsOfBinaryContentId.h>
+#include <QXmppDiscoveryManager.h>
 #include <QXmppStanza.h>
 
 class AccountSettings;
@@ -31,6 +33,8 @@ class RegistrationController : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Not creatable from QML")
+
+    Q_PROPERTY(bool inBandRegistrationSupported READ default BINDABLE inBandRegistrationSupported)
 
 public:
     enum RegistrationError {
@@ -137,6 +141,15 @@ public:
     bool handleConnected();
     void handleDisconnected();
 
+    /**
+     * Whether the server supports In-Band Registration.
+     *
+     * The last known state is kept while being offline. That way, operations like deleting an
+     * account from the server can be offered to the user even if Kaidan is not connected to the
+     * user's server.
+     */
+    QBindable<bool> inBandRegistrationSupported() const;
+
 private:
     /**
      * Sets whether a registration is requested for the next time when the client connects to the server.
@@ -144,17 +157,6 @@ private:
      * @param registerOnConnect true for requesting a registration on connecting, false otherwise
      */
     void setRegisterOnConnectEnabled(bool registerOnConnect);
-
-    /**
-     * Called when the In-Band Registration support changed.
-     *
-     * The server feature state for In-Band Registration is only changed
-     * when the server disables it, not on disconnect. That way, the last
-     * known state can be cached while being offline and operations like
-     * deleting an account from the server can be offered to the user even
-     * if Kaidan is not connected to the user's server.
-     */
-    void handleInBandRegistrationSupportedChanged();
 
     /**
      * Handles an incoming form used to register an account.
@@ -247,6 +249,8 @@ private:
     RegistrationDataFormModel *m_dataFormModel = nullptr;
     QList<QXmppBitsOfBinaryContentId> m_contentIdsToRemove;
     DeletionStates m_deletionStates = DeletionState::NotToBeDeleted;
+
+    QXmppDiscoFeatureWatch m_supportWatch;
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(RegistrationController::DeletionStates)

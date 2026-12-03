@@ -6,9 +6,11 @@
 
 // Qt
 #include <QAbstractListModel>
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
 #include <QXmppBlockingManager.h>
+#include <QXmppDiscoveryManager.h>
 #include <QXmppSpamReport.h>
 #include <QXmppStanzaId.h>
 // Kaidan
@@ -40,6 +42,7 @@ class BlockingController : public QObject
     QML_UNCREATABLE("Not creatable from QML")
 
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(bool reportingSupported READ default BINDABLE reportingSupported)
 
 public:
     BlockingController(AccountSettings *accountSettings, Connection *connection, ClientController *clientController, QObject *parent = nullptr);
@@ -60,6 +63,8 @@ public:
 
     [[nodiscard]] bool busy() const;
     Q_SIGNAL void busyChanged();
+
+    [[nodiscard]] QBindable<bool> reportingSupported() const;
 
     void registerModel(BlockingModel *model);
     void unregisterModel(BlockingModel *model);
@@ -93,6 +98,8 @@ private:
     std::optional<Blocklist> m_blocklist;
     uint m_runningActionCount = 0;
     std::vector<BlockingModel *> m_registeredModels;
+
+    QXmppDiscoFeatureWatch m_reportingSupportWatch;
 };
 
 // Provides access to all blocked JIDs

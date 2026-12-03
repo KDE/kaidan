@@ -23,7 +23,7 @@ ColumnLayout {
 	property string jid
 	// List of stanza ID references (QXmppStanzaId) of the reported messages.
 	property var messageReferences: []
-	readonly property bool reportsSupported: account.settings.blockingReportsSupported
+	readonly property bool reportsSupported: account.blockingController.reportingSupported
 	property bool reportingMandatory: false
 	readonly property bool reportingEnabled: reportsSupported && (reportingMandatory || reportSwitch.checked)
 

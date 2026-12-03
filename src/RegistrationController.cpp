@@ -42,9 +42,8 @@ RegistrationController::RegistrationController(AccountSettings *accountSettings,
     , m_clientController(clientController)
     , m_client(clientController->xmppClient())
     , m_manager(clientController->registrationManager())
+    , m_supportWatch(m_manager->watchServerSupport())
 {
-    connect(m_manager, &QXmppRegistrationManager::supportedByServerChanged, this, &RegistrationController::handleInBandRegistrationSupportedChanged);
-
     // account creation
     connect(m_manager, &QXmppRegistrationManager::registrationFormReceived, this, &RegistrationController::handleRegistrationFormReceived);
     connect(m_manager, &QXmppRegistrationManager::registrationSucceeded, this, &RegistrationController::handleRegistrationSucceeded);
@@ -162,6 +161,11 @@ void RegistrationController::deleteAccountFromClientAndServer()
     }
 }
 
+QBindable<bool> RegistrationController::inBandRegistrationSupported() const
+{
+    return m_supportWatch.supported();
+}
+
 bool RegistrationController::handleConnected()
 {
     // If the account could not be deleted because the client was disconnected, delete it now.
@@ -195,13 +199,6 @@ void RegistrationController::handleDisconnected()
 void RegistrationController::setRegisterOnConnectEnabled(bool registerOnConnect)
 {
     m_manager->setRegisterOnConnectEnabled(registerOnConnect);
-}
-
-void RegistrationController::handleInBandRegistrationSupportedChanged()
-{
-    if (m_connection->state() == Enums::ConnectionState::StateConnected) {
-        m_accountSettings->setInBandRegistrationFeaturesSupported(m_manager->supportedByServer());
-    }
 }
 
 void RegistrationController::handleRegistrationFormReceived(const QXmppRegisterIq &iq)

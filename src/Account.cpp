@@ -197,32 +197,6 @@ void AccountSettings::setEnabled(bool newEnabled)
     }
 }
 
-bool AccountSettings::inBandRegistrationFeaturesSupported() const
-{
-    return m_data.inBandRegistrationFeaturesSupported;
-}
-
-void AccountSettings::setInBandRegistrationFeaturesSupported(bool newInBandRegistrationFeaturesSupported)
-{
-    if (m_data.inBandRegistrationFeaturesSupported != newInBandRegistrationFeaturesSupported) {
-        m_data.inBandRegistrationFeaturesSupported = newInBandRegistrationFeaturesSupported;
-        Q_EMIT inBandRegistrationFeaturesSupportedChanged();
-    }
-}
-
-bool AccountSettings::blockingReportsSupported() const
-{
-    return m_data.blockingReportsSupported;
-}
-
-void AccountSettings::setBlockingReportsSupported(bool newBlockingReportsSupported)
-{
-    if (m_data.blockingReportsSupported != newBlockingReportsSupported) {
-        m_data.blockingReportsSupported = newBlockingReportsSupported;
-        Q_EMIT blockingReportsSupportedChanged();
-    }
-}
-
 qint64 AccountSettings::httpUploadLimit() const
 {
     return m_data.httpUploadLimit;

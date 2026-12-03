@@ -210,7 +210,7 @@ Kirigami.Dialog {
 				&& !root.message.isGroupChatMessage
 				&& !root.message.groupChatInvitationJid
 				&& root.message.stanzaId
-				&& root.message.chatController.account.settings.blockingReportsSupported
+				&& root.message.chatController.account.blockingController.reportingSupported
 			onClicked: {
 				root.message.openBlockingReportDialog()
 				root.currentIndexResetOnClosing = false

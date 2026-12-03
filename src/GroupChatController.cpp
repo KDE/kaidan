@@ -26,6 +26,10 @@ GroupChatController::GroupChatController(AccountSettings *accountSettings,
     , m_mixController(new MixController(accountSettings, this, messageController, mixManager, this))
     , m_mucController(new MucController(accountSettings, this, messageController, mucManager, bookmarkManager, this))
 {
+    m_groupChatCreationSupported.setBinding([this] {
+        return std::ranges::any_of(m_mixController->groupChatServices(), &GroupChatService::groupChatCreationSupported);
+    });
+
     connect(RosterDb::instance(), &RosterDb::itemAdded, this, &GroupChatController::requestGroupChatData);
     connect(RosterModel::instance(), &RosterModel::itemAdded, this, &GroupChatController::handleRosterItemAdded);
 
@@ -79,16 +83,14 @@ bool GroupChatController::busy()
     return m_busy;
 }
 
-bool GroupChatController::groupChatParticipationSupported() const
+QBindable<bool> GroupChatController::groupChatParticipationSupported() const
 {
     return m_mixController->channelParticipationSupported();
 }
 
-bool GroupChatController::groupChatCreationSupported() const
+QBindable<bool> GroupChatController::groupChatCreationSupported() const
 {
-    return std::ranges::any_of(m_mixController->groupChatServices(), [](const GroupChatService &service) {
-        return service.groupChatCreationSupported;
-    });
+    return &m_groupChatCreationSupported;
 }
 
 QStringList GroupChatController::groupChatServiceJids() const

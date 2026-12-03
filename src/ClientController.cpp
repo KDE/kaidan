@@ -192,12 +192,6 @@ void ClientController::connectToServer(QXmppConfiguration config)
         // an account after its first successful login.
         config.setAutoReconnectionEnabled(m_accountSettings->initialized());
 
-        // Reset the attribute for In-Band Registration support. That is needed when the
-        // attribute was true until the last logout but the server disabled the support
-        // afterwards. Without that reset, the attribute would stay "true" even if the
-        // server did not support it anymore.
-        m_accountSettings->setInBandRegistrationFeaturesSupported(false);
-
         m_client->connectToServer(config);
     }
 }

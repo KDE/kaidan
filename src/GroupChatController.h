@@ -6,6 +6,7 @@
 
 // Qt
 #include <QObject>
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
 
 // QXmpp
@@ -36,8 +37,8 @@ class GroupChatController : public QObject
     QML_UNCREATABLE("Not creatable from QML")
 
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
-    Q_PROPERTY(bool groupChatParticipationSupported READ groupChatParticipationSupported NOTIFY groupChatParticipationSupportedChanged)
-    Q_PROPERTY(bool groupChatCreationSupported READ groupChatCreationSupported NOTIFY groupChatServicesChanged)
+    Q_PROPERTY(bool groupChatParticipationSupported READ default BINDABLE groupChatParticipationSupported)
+    Q_PROPERTY(bool groupChatCreationSupported READ default BINDABLE groupChatCreationSupported)
 
 public:
     GroupChatController(AccountSettings *accountSettings,
@@ -50,11 +51,9 @@ public:
     bool busy();
     Q_SIGNAL void busyChanged();
 
-    bool groupChatParticipationSupported() const;
-    Q_SIGNAL void groupChatParticipationSupportedChanged();
-    bool groupChatCreationSupported() const;
+    QBindable<bool> groupChatParticipationSupported() const;
+    QBindable<bool> groupChatCreationSupported() const;
     Q_INVOKABLE QStringList groupChatServiceJids() const;
-    Q_SIGNAL void groupChatServicesChanged();
 
     Q_INVOKABLE void createPrivateGroupChat(const QString &serviceJid);
     Q_SIGNAL void privateGroupChatCreationFailed(const QString &serviceJid, const QString &errorMessage);
@@ -109,4 +108,5 @@ private:
 
     QString m_processedGroupChatJid;
     bool m_busy = false;
+    QProperty<bool> m_groupChatCreationSupported;
 };

@@ -107,6 +107,7 @@ BlockingController::BlockingController(AccountSettings *accountSettings, Connect
     , m_clientController(clientController)
     , m_manager(m_clientController->blockingManager())
     , m_db(std::make_unique<BlockingDb>())
+    , m_reportingSupportWatch(m_manager->watchReportingSupport())
 {
 }
 
@@ -227,6 +228,11 @@ void BlockingController::unblock(const QString &jid)
 bool BlockingController::busy() const
 {
     return m_runningActionCount;
+}
+
+QBindable<bool> BlockingController::reportingSupported() const
+{
+    return m_reportingSupportWatch.supported();
 }
 
 void BlockingController::registerModel(BlockingModel *model)

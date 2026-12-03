@@ -7,6 +7,7 @@
 // Qt
 #include <QFuture>
 #include <QObject>
+#include <QProperty>
 #include <QSet>
 // QXmpp
 #include <QXmppMixManager.h>
@@ -35,7 +36,7 @@ public:
                            QXmppMixManager *mixManager,
                            QObject *parent = nullptr);
 
-    bool channelParticipationSupported() const;
+    QBindable<bool> channelParticipationSupported() const;
     QList<GroupChatService> groupChatServices() const;
 
     void createPrivateChannel(const QString &serviceJid);
@@ -56,8 +57,6 @@ public:
     void deleteChannel(const QString &channelJid);
 
 private:
-    void handleParticipantSupportChanged();
-    void handleServicesChanged();
     void handleChannelInformationUpdated(const QString &channelJid, const QXmppMixInfoItem &information);
     void handleChannelAccessibilityReceived(const QString &channelJid, const bool isPublic);
 
@@ -90,6 +89,6 @@ private:
 
     QXmppMixManager *const m_manager;
 
-    bool m_channelParticipationSupported = false;
-    QList<QXmppMixManager::Service> m_services;
+    QXmppDiscoFeatureWatch m_participantSupportWatch;
+    QXmpp::Disco::ServicesWatch<QXmppMixManager::Service> m_servicesWatch;
 };
