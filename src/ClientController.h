@@ -9,6 +9,7 @@
 
 // Qt
 #include <QFuture>
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
 // QXmpp
 #include <QXmppClient.h>
@@ -232,7 +233,7 @@ private:
     /**
      * Called when an authenticated connection to the server is established.
      */
-    void onConnected();
+    QXmppTask<void> onConnected();
 
     /**
      * Called when the connection to the server is closed.
@@ -289,4 +290,6 @@ private:
     bool m_isReconnecting = false;
     bool m_isDisconnecting = false;
     QXmppConfiguration m_configToBeUsedOnNextConnect;
+
+    bool m_waitingToSendPendingData = false;
 };

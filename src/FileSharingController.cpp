@@ -157,6 +157,14 @@ FileSharingController::FileSharingController(AccountSettings *accountSettings, C
     , m_connection(connection)
     , m_clientController(clientController)
     , m_manager(clientController->fileSharingManager())
+    , m_uploadServicesWatch(clientController->uploadManager()->watchServices())
+    , m_uploadServicesNotifier(m_uploadServicesWatch.services().addNotifier([this] {
+        // Keep the last known limit while no service is discovered, e.g., after starting offline.
+        if (const auto services = m_uploadServicesWatch.services().value(); !services.isEmpty()) {
+            const auto limit = services.constFirst().sizeLimit();
+            m_accountSettings->setHttpUploadLimit(limit ? static_cast<qint64>(*limit) : -1);
+        }
+    }))
 {
     connect(m_connection, &Connection::stateChanged, this, [this]() {
         if (m_connection->state() == Enums::ConnectionState::StateConnected) {
@@ -165,7 +173,6 @@ FileSharingController::FileSharingController(AccountSettings *accountSettings, C
             FileProgressCache::instance().cancelTransfers(m_accountSettings->jid());
         }
     });
-    connect(m_clientController->uploadManager(), &QXmppHttpUploadManager::supportChanged, this, &FileSharingController::handleUploadSupportChanged);
     connect(MessageDb::instance(), &MessageDb::messageAdded, this, &FileSharingController::handleMessageAdded);
 }
 
@@ -378,15 +385,11 @@ QFuture<bool> FileSharingController::sendFileTask(const QString &chatJid, const 
     };
 
     const auto accountJid = m_accountSettings->jid();
-    switch (m_uploadSupport) {
-    case QXmppHttpUploadManager::Support::Unknown:
-        updateMessageError(tr("Media sharing support is unknown"));
+    if (m_uploadServicesWatch.services().value().isEmpty()) {
+        using enum QXmppDiscoInfoWatch::State;
+        const auto state = m_uploadServicesWatch.state().value();
+        updateMessageError(state == Unknown || state == Loading ? tr("Media sharing support is unknown") : tr("Media sharing is unsupported"));
         return QtFuture::makeReadyValueFuture(false);
-    case QXmppHttpUploadManager::Support::Unsupported:
-        updateMessageError(tr("Media sharing is unsupported"));
-        return QtFuture::makeReadyValueFuture(false);
-    case QXmppHttpUploadManager::Support::Supported:
-        break;
     }
 
     auto promise = std::make_shared<QPromise<bool>>();
@@ -561,22 +564,6 @@ void FileSharingController::downloadPendingFiles()
             downloadFile(file.chatJid, file.messageId, file.file);
         }
     });
-}
-
-void FileSharingController::handleUploadSupportChanged()
-{
-    if (m_connection->state() == Enums::ConnectionState::StateConnected) {
-        auto *uploadManager = m_clientController->uploadManager();
-
-        if (const auto services = uploadManager->services(); !services.isEmpty()) {
-            const auto limit = services.constFirst().sizeLimit();
-            m_accountSettings->setHttpUploadLimit(limit ? static_cast<qint64>(*limit) : -1);
-        }
-
-        m_uploadSupport = uploadManager->support();
-    } else {
-        m_uploadSupport = QXmppHttpUploadManager::Support::Unknown;
-    }
 }
 
 void FileSharingController::handleMessageAdded(const Message &message, MessageOrigin origin)

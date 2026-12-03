@@ -221,7 +221,7 @@ void ClientController::logOut(bool isApplicationBeingClosed)
     }
 }
 
-void ClientController::onConnected()
+QXmppTask<void> ClientController::onConnected()
 {
     qCDebug(KAIDAN_CORE_LOG) << "Connected to server";
 
@@ -229,14 +229,14 @@ void ClientController::onConnected()
     Q_EMIT connectionErrorChanged(ClientController::NoError);
 
     if (m_registrationController->handleConnected()) {
-        return;
+        co_return;
     }
 
     // If the client was connecting during a disconnection attempt, disconnect it now.
     if (m_isDisconnecting) {
         m_isDisconnecting = false;
         logOut();
-        return;
+        co_return;
     }
     // Store the valid connection data and other temporary data such as the name.
     m_accountSettings->storeTemporaryData();
@@ -245,9 +245,16 @@ void ClientController::onConnected()
     // automatically in case of a connection outage.
     m_client->configuration().setAutoReconnectionEnabled(true);
 
-    if (m_uploadManager->support() == QXmppHttpUploadManager::Support::Unknown) {
-        connect(m_uploadManager, &QXmppHttpUploadManager::supportChanged, m_messageController, &MessageController::sendPendingData, Qt::SingleShotConnection);
-    } else {
+    // Sending pending messages requires knowing whether files can be uploaded.
+    // Only one coroutine waits for that, even if the client reconnects in the meantime.
+    if (std::exchange(m_waitingToSendPendingData, true)) {
+        co_return;
+    }
+
+    co_await m_uploadManager->watchServices().resolve().withContext(this);
+    m_waitingToSendPendingData = false;
+
+    if (m_client->isConnected()) {
         m_messageController->sendPendingData();
     }
 }

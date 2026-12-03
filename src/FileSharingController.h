@@ -7,6 +7,7 @@
 
 // Qt
 #include <QObject>
+#include <QProperty>
 // QXmpp
 #include <QXmppFileSharingManager.h>
 #include <QXmppHttpUploadManager.h>
@@ -47,7 +48,6 @@ private:
 
     void downloadPendingFiles();
 
-    void handleUploadSupportChanged();
     void handleMessageAdded(const Message &message, MessageOrigin origin);
     QFuture<void> handleTransferError(const QString &chatJid,
                                       const QString &messageId,
@@ -60,5 +60,7 @@ private:
     Connection *const m_connection;
     ClientController *const m_clientController;
     QXmppFileSharingManager *const m_manager;
-    QXmppHttpUploadManager::Support m_uploadSupport;
+
+    QXmpp::Disco::ServicesWatch<QXmppHttpUploadService> m_uploadServicesWatch;
+    QPropertyNotifier m_uploadServicesNotifier;
 };
