@@ -16,7 +16,7 @@ class PresenceCacheTest : public Test
     Q_OBJECT
 
 private:
-    Q_SLOT void initTestCase() override;
+    Q_SLOT void initTestCase();
     Q_SLOT void presenceChangedSignal();
     Q_SLOT void presenceGetter_data();
     Q_SLOT void presenceGetter();
@@ -38,8 +38,6 @@ private:
 
 void PresenceCacheTest::initTestCase()
 {
-    Test::initTestCase();
-
     qRegisterMetaType<PresenceCache::ChangeType>();
 }
 

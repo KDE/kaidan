@@ -40,9 +40,8 @@ class KeychainTest : public Test
     Q_OBJECT
 
 private Q_SLOTS:
-    void initTestCase() override
+    void initTestCase()
     {
-        Test::initTestCase();
         QKeychainFuture::setUnencryptedFallback(true);
     }
 

@@ -35,7 +35,7 @@ public:
     AccountMigrationTest();
 
 private:
-    Q_SLOT void initTestCase() override;
+    Q_SLOT void initTestCase();
 
     Q_SLOT void testClientSettingsSerialization();
     Q_SLOT void testDiskRoundTrip();
@@ -67,8 +67,6 @@ AccountMigrationTest::AccountMigrationTest()
 
 void AccountMigrationTest::initTestCase()
 {
-    Test::initTestCase();
-
     // Allow storing the account's password without a system keychain backend.
     QKeychainFuture::setUnencryptedFallback(true);
 

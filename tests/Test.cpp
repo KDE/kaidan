@@ -5,23 +5,21 @@
 #include "Test.h"
 
 // Qt
+#include <QDir>
 #include <QStandardPaths>
-#include <QTest>
 
-void Test::initTestCase()
+// Called before the members of the tests are constructed, which may already access their data
+// (e.g., the database).
+Test::Test(QObject *parent)
+    : QObject(parent)
 {
     QStandardPaths::setTestModeEnabled(true);
 
     // Remove old test data.
-    removeTestDataDirectory();
-}
-
-void Test::removeTestDataDirectory()
-{
     const auto testDirectoryPath = QStandardPaths::writableLocation(QStandardPaths::StandardLocation::AppDataLocation);
 
-    if (auto testDirectory = QDir(testDirectoryPath); testDirectory.exists()) {
-        QVERIFY(testDirectory.removeRecursively());
+    if (auto testDirectory = QDir(testDirectoryPath); testDirectory.exists() && !testDirectory.removeRecursively()) {
+        qFatal("Could not remove the test data directory %s", qPrintable(testDirectoryPath));
     }
 }
 

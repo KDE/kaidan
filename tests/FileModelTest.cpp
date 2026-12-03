@@ -20,10 +20,8 @@ class FileModelTest : public Test
     Q_OBJECT
 
 private Q_SLOTS:
-    void initTestCase() override
+    void initTestCase()
     {
-        Test::initTestCase();
-
         qRegisterMetaType<QPersistentModelIndex>();
         qRegisterMetaType<QList<QPersistentModelIndex>>();
         qRegisterMetaType<QAbstractItemModel::LayoutChangeHint>();

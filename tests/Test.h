@@ -12,11 +12,5 @@ class Test : public QObject
     Q_OBJECT
 
 public:
-    using QObject::QObject;
-
-protected Q_SLOTS:
-    virtual void initTestCase();
-
-private:
-    void removeTestDataDirectory();
+    explicit Test(QObject *parent = nullptr);
 };

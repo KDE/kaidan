@@ -33,7 +33,7 @@ public:
     RosterStorageTest();
 
 private:
-    Q_SLOT void initTestCase() override;
+    Q_SLOT void initTestCase();
     Q_SLOT void init();
 
     Q_SLOT void testUpsertAddsItem();
@@ -73,8 +73,6 @@ RosterStorageTest::RosterStorageTest()
 
 void RosterStorageTest::initTestCase()
 {
-    Test::initTestCase();
-
     // Allow storing the account's password without a system keychain backend.
     QKeychainFuture::setUnencryptedFallback(true);
 
