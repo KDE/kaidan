@@ -121,7 +121,12 @@ private:
     /**
      * @return whether the message is a retraction or a tombstone and has thus been handled
      */
-    bool handleRetraction(const QXmppMessage &message, const QString &accountJid, const QString &chatJid, bool isOwnMessage, const QString &groupChatSenderId);
+    bool handleRetraction(const QXmppMessage &message,
+                          const std::optional<QXmppE2eeMetadata> &e2eeMetadata,
+                          const QString &accountJid,
+                          const QString &chatJid,
+                          bool isOwnMessage,
+                          const QString &groupChatSenderId);
 
     /**
      * Updates a message's delivery state and stores the received "stanzaId" if the message is sent

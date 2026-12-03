@@ -459,7 +459,7 @@ void MessageController::retrieveAllMessages(const QString &groupChatJid)
                     handleMessage(context, MessageOrigin::MamCatchUp);
 
                     // Send delivery receipts for the retrieved message.
-                    m_messageReceiptManager->handleMessage(context.message());
+                    m_messageReceiptManager->handleMessage(context);
                 }
 
                 // The following pages are retrieved like the messages received while being offline.
@@ -486,7 +486,7 @@ void MessageController::retrieveCatchUpMessages(const QString &latestMessageStan
                     handleMessage(context, MessageOrigin::MamCatchUp);
 
                     // Send delivery receipts for the retrieved message.
-                    m_messageReceiptManager->handleMessage(context.message());
+                    m_messageReceiptManager->handleMessage(context);
                 }
 
                 if (const auto last = page.result.resultSetReply.last(); !page.result.complete && !last.isEmpty()) {
@@ -593,7 +593,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     updateLatestMessage(chatJid, stanzaId, timestamp, receivedFromGroupChat);
 
     if (handleReadMarker(msg, senderJid, recipientJid, isOwn) || handleReaction(msg, chatJid, senderId)
-        || handleRetraction(msg, accountJid, chatJid, isOwn, groupChatSenderId) || handleFileSourcesAttachments(msg, chatJid)) {
+        || handleRetraction(msg, context.e2eeMetadata(), accountJid, chatJid, isOwn, groupChatSenderId) || handleFileSourcesAttachments(msg, chatJid)) {
         return;
     }
 
@@ -652,7 +652,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         return;
     }
 
-    if (const auto e2eeMetadata = msg.e2eeMetadata()) {
+    if (const auto &e2eeMetadata = context.e2eeMetadata()) {
         message.encryption = e2eeMetadata->encryption();
         message.senderKey = e2eeMetadata->senderKey();
     }
@@ -662,16 +662,16 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     if (decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted) {
         // The encryption is not announced by the message itself (e.g., via Explicit Message
         // Encryption) for all encryption protocols.
-        const auto &metadata = context.e2eeMetadata();
-        const auto encryption = metadata ? QXmpp::E2ee::toMethod(metadata->encryptionNamespace()) : msg.encryptionMethod();
+        const auto &encryptionNamespace = context.encryptionNamespace();
+        const auto encryption = encryptionNamespace.isEmpty() ? msg.encryptionMethod() : QXmpp::E2ee::toMethod(encryptionNamespace);
 
         QString encryptionName = msg.encryptionName();
 
         // OMEMO 0 is called "legacy OMEMO" as in the rest of the user interface.
         if (encryption == QXmpp::Omemo0) {
             encryptionName = tr("legacy OMEMO");
-        } else if (encryptionName.isEmpty() && metadata) {
-            encryptionName = QXmpp::E2ee::name(metadata->encryptionNamespace());
+        } else if (encryptionName.isEmpty() && !encryptionNamespace.isEmpty()) {
+            encryptionName = QXmpp::E2ee::name(encryptionNamespace);
         }
 
         message.setPreparedBody(
@@ -922,6 +922,7 @@ bool MessageController::handleCorrection(const Message &message,
 }
 
 bool MessageController::handleRetraction(const QXmppMessage &msg,
+                                         const std::optional<QXmppE2eeMetadata> &e2eeMetadata,
                                          const QString &accountJid,
                                          const QString &chatJid,
                                          bool isOwnMessage,
@@ -945,7 +946,6 @@ bool MessageController::handleRetraction(const QXmppMessage &msg,
 
     const auto timestamp = msg.stamp().isValid() ? msg.stamp().toUTC() : QDateTime::currentDateTimeUtc();
     // A retraction received next to a body encrypted with OMEMO 0 is in the clear.
-    const auto e2eeMetadata = msg.e2eeMetadata();
     const auto isEncrypted = e2eeMetadata && e2eeMetadata->contentEncryption() == QXmpp::E2ee::ContentEncryption::Sce;
 
     MessageDb::instance()->applyMessageRetraction(accountJid,
