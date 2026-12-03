@@ -26,7 +26,7 @@ const auto PROFILE_VARIABLE = "KAIDAN_PROFILE";
 #define INVITATION_URL "https://i.kaidan.im/#"
 #define APPLICATION_WEBSITE_URL "https://www.kaidan.im"
 #define APPLICATION_SOURCE_CODE_URL "https://invent.kde.org/network/kaidan"
-#define ISSUE_TRACKING_URL "https://invent.kde.org/network/kaidan/issues"
+#define ISSUE_TRACKING_URL "https://invent.kde.org/network/kaidan/-/work_items"
 #define DONATION_URL "https://liberapay.com/kaidan"
 #define MASTODON_URL "https://fosstodon.org/@kaidan"
 inline constexpr QStringView PROVIDER_DETAILS_URL = u"https://providers.xmpp.net/provider/%1/";
