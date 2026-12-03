@@ -51,6 +51,8 @@
 constexpr int MAM_BACKLOG_FETCH_COUNT = 40;
 
 using namespace std::placeholders;
+using QXmpp::Namespace;
+using QXmpp::namespaceUri;
 using QXmpp::Messages::DecryptionState;
 
 MessageController::MessageController(AccountSettings *accountSettings,
@@ -90,7 +92,7 @@ MessageController::MessageController(AccountSettings *accountSettings,
     // the clear, as other clients send them. Thus, the server can see the emojis of reactions.
     hooks.add<QXmpp::Messages::PrepareBodyOnly>([](QXmpp::Messages::BodyOnlyMessage &message) {
         message.allowLowRiskElements();
-        message.unprotectedNamespaces().append(XMLNS_MESSAGE_REACTIONS.toString());
+        message.unprotectedNamespaces().append(namespaceUri(Namespace::Reactions0));
     });
 
     connect(m_messageReceiptManager, &QXmppMessageReceiptManager::messageDelivered, this, [this](const QString &jid, const QString &messageId) {
@@ -599,7 +601,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     }
 
     const auto qxmppReply = msg.reply();
-    const auto messageBody = qxmppReply ? msg.readFallbackRemovedText(QXmppFallback::Element::Body, {XMLNS_MESSAGE_REPLIES.toString()}) : msg.body();
+    const auto messageBody = qxmppReply ? msg.readFallbackRemovedText(QXmppFallback::Element::Body, {namespaceUri(Namespace::Reply0)}) : msg.body();
     // A message encrypted by this device and reflected by a group chat or the chat with oneself
     // has no decrypted body, because a sending device does not encrypt for itself.
     // It is needed for marking the sent message as delivered.
@@ -649,7 +651,8 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     message.spoilerHint = msg.spoilerHint();
 
     // file sharing messages for backwards-compatibility are ignored
-    if (std::ranges::contains(msg.fallbackMarkers(), XMLNS_SFS, &QXmppFallback::forNamespace) && msg.sharedFiles().empty()) {
+    if (std::ranges::contains(msg.fallbackMarkers(), namespaceUri(Namespace::StatelessFileSharing0), &QXmppFallback::forNamespace)
+        && msg.sharedFiles().empty()) {
         return;
     }
 
@@ -1268,7 +1271,7 @@ void MessageController::sendMessageRetractionWithinLimits(const Message &message
 
     // Add a fallback body for clients without retraction support.
     retraction.setBody(tr("This person attempted to retract a message. But it is not supported by your app."));
-    retraction.setFallbackMarkers({QXmppFallback{XMLNS_MESSAGE_RETRACTION.toString(), {QXmppFallback::Reference{QXmppFallback::Body, {}}}}});
+    retraction.setFallbackMarkers({QXmppFallback{namespaceUri(Namespace::MessageRetract1), {QXmppFallback::Reference{QXmppFallback::Body, {}}}}});
 
     // The message itself is updated or removed instead of any message with the same ID.
     send(std::move(retraction)).then(this, [this, message](QXmpp::SendResult &&result) {

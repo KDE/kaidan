@@ -132,11 +132,3 @@ constexpr int ENCRYPTION_KEY_ID_CHARACTER_GROUP_SIZE = 8;
 
 // Separator between grouped encryption key ID characters to be displayed for better readability
 constexpr QStringView ENCRYPTION_KEY_ID_CHARACTER_GROUP_SEPARATOR = u" ";
-
-// XMPP
-// TODO: Find a solution to not define namespaces in Kaidan
-inline constexpr QStringView XMLNS_SFS = u"urn:xmpp:sfs:0";
-inline constexpr QStringView XMLNS_MESSAGE_REPLIES = u"urn:xmpp:reply:0";
-inline constexpr QStringView XMLNS_MESSAGE_RETRACTION = u"urn:xmpp:message-retract:1";
-inline constexpr QStringView XMLNS_MESSAGE_REACTIONS = u"urn:xmpp:reactions:0";
-const auto XMLNS_BLOCKING_COMMAND_REPORTS = QStringLiteral("urn:xmpp:reporting:1");

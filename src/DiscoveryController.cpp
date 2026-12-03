@@ -9,6 +9,7 @@
 // QXmpp
 #include <QXmppContactAddresses.h>
 #include <QXmppDiscoveryManager.h>
+#include <QXmppNamespaces.h>
 #include <QXmppTask.h>
 #include <QXmppUri.h>
 #include <QXmppUtils.h>
@@ -66,7 +67,7 @@ void DiscoveryController::updateData()
 
 void DiscoveryController::handleOwnServerInfo(QXmppDiscoInfo &&info)
 {
-    m_accountSettings->setBlockingReportsSupported(info.features().contains(XMLNS_BLOCKING_COMMAND_REPORTS));
+    m_accountSettings->setBlockingReportsSupported(info.features().contains(QXmpp::namespaceUri(QXmpp::Namespace::Reporting1)));
 
     if (auto contactAddresses = info.dataForm<QXmppContactAddresses>()) {
         auto supportAddresses = contactAddresses->supportAddresses();

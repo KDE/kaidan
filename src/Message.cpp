@@ -21,6 +21,7 @@
 #include <QXmppFileMetadata.h>
 #include <QXmppHttpFileSource.h>
 #include <QXmppMixInvitation.h>
+#include <QXmppNamespaces.h>
 #include <QXmppOutOfBandUrl.h>
 #include <QXmppThumbnail.h>
 // Kaidan
@@ -29,6 +30,9 @@
 #include "MediaUtils.h"
 #include "QmlUtils.h"
 #include "RosterModel.h"
+
+using QXmpp::Namespace;
+using QXmpp::namespaceUri;
 
 QXmppHash FileHash::toQXmpp() const
 {
@@ -220,7 +224,7 @@ QXmppMessage Message::toQXmpp() const
 
             message.setBody(quote + m_body);
             message.setFallbackMarkers({QXmppFallback{
-                XMLNS_MESSAGE_REPLIES.toString(),
+                namespaceUri(Namespace::Reply0),
                 {QXmppFallback::Reference{QXmppFallback::Body, QXmppFallback::Range{0, uint32_t(quote.size())}}},
             }});
         } else {
@@ -472,7 +476,7 @@ bool Message::addFileFallbackMessageBase(QXmppMessage &message, const File &file
     message.setBody(url);
     message.setOutOfBandUrls({oobUrl});
     message.setFallbackMarkers({QXmppFallback{
-        XMLNS_SFS.toString(),
+        namespaceUri(Namespace::StatelessFileSharing0),
         {QXmppFallback::Reference{QXmppFallback::Body, {}}},
     }});
 
