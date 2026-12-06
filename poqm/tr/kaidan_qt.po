@@ -3,9 +3,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-30 20:44+0300\n"
+"PO-Revision-Date: 2026-12-05 20:40+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
-"Language-Team: Turkish <kde-i18n-doc@kde.org>\n"
+"Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -60,7 +60,7 @@ msgstr ""
 #: src/Account.cpp:515
 msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
-msgstr "Sunucu çevrimdışı veya bir güvenlik duvarı tarafından engelleniyor."
+msgstr "Sunucu çevrim dışı veya bir güvenlik duvarı tarafından engelleniyor."
 
 #: src/Account.cpp:517
 msgctxt "Connection|"
@@ -107,14 +107,12 @@ msgid "Account could not be migrated: You need to be connected"
 msgstr "Hesap göç ettirilemedi: Bağlı olmanız gerekiyor."
 
 #: src/AccountMigrationController.cpp:127
-#, fuzzy, qt-format
-#| msgctxt "AccountMigrationController|"
-#| msgid "Account '%1' migrated to '%2'"
+#, qt-format
 msgctxt ""
 "AccountMigrationController|%1 and %3 are account display names; %2 and %4 "
 "are chat addresses"
 msgid "Account %1 (%2) migrated to %3 (%4)"
-msgstr "“%1” hesabı, “%2” konumuna göç ettirildi"
+msgstr "“%1” hesabı (%2), “%3” konumuna (%4) göç ettirildi"
 
 #: src/AuthenticatedEncryptionKeyModel.cpp:78
 msgctxt "AuthenticatedEncryptionKeyModel|"
@@ -142,17 +140,13 @@ msgid "Devices on Servers"
 msgstr "Sunuculardaki Aygıtlar"
 
 #: src/ChatController.cpp:181
-#, fuzzy, qt-format
-#| msgctxt "ChatController|"
-#| msgid "%1 is typing…"
+#, qt-format
 msgctxt "ChatController|%1 is a username"
 msgid "%1 is typing…"
 msgstr "%1 yazıyor…"
 
 #: src/ChatController.cpp:183
-#, fuzzy, qt-format
-#| msgctxt "ChatController|"
-#| msgid "%1 paused typing"
+#, qt-format
 msgctxt "ChatController|%1 is a username"
 msgid "%1 paused typing"
 msgstr "%1 yazmayı duraklattı"
@@ -195,11 +189,7 @@ msgid "Connecting…"
 msgstr "Bağlanıyor…"
 
 #: src/ChatHintModel.cpp:258
-#, fuzzy, qt-format
-#| msgctxt "ChatHintModel|"
-#| msgid ""
-#| "%1 would like to receive your personal data such as availability, devices "
-#| "and other personal information%2"
+#, qt-format
 msgctxt ""
 "ChatHintModel|%1 is an account display name, %2 is appended text that begins "
 "with ': ' and is shown if the request has a status message, otherwise it is "
@@ -212,12 +202,7 @@ msgstr ""
 "ister%2"
 
 #: src/ChatHintModel.cpp:265
-#, fuzzy, qt-format
-#| msgctxt "ChatHintModel|"
-#| msgid ""
-#| "Your contact %1 (%2) is %3 (%4) now and would like to receive your "
-#| "personal data such as availability, devices and other personal "
-#| "information again%5"
+#, qt-format
 msgctxt ""
 "ChatHintModel|%1 and %3 are account display names, %2 and %4 are account "
 "JIDs, %5 is appended text that begins with ': ' and is shown if the request "
@@ -296,9 +281,7 @@ msgid "Media sharing is unsupported"
 msgstr "Ortam paylaşımı özelliği desteklenmiyor"
 
 #: src/FileSharingController.cpp:509
-#, fuzzy, qt-format
-#| msgctxt "FileSharingController|"
-#| msgid "Could not upload file: %1"
+#, qt-format
 msgctxt "FileSharingController|%1 is an error message"
 msgid "Could not upload file: %1"
 msgstr "Dosya karşıya yüklenemedi: %1"
@@ -309,9 +292,7 @@ msgid "Transfer canceled"
 msgstr "Aktarım iptal edildi"
 
 #: src/FileSharingController.cpp:630
-#, fuzzy, qt-format
-#| msgctxt "FileSharingController|"
-#| msgid "Transfer failed: %1"
+#, qt-format
 msgctxt "FileSharingController|%1 is an error message"
 msgid "Transfer failed: %1"
 msgstr "Aktarım başarısız: %1"
@@ -332,9 +313,6 @@ msgid "Joined"
 msgstr "Katıldı"
 
 #: src/GroupChatUserModel.cpp:58
-#, fuzzy
-#| msgctxt "GroupChatUserModel|"
-#| msgid "Left"
 msgctxt "GroupChatUserModel|As in: 'User has left the group chat'"
 msgid "Left"
 msgstr "Ayrıldı"
@@ -345,28 +323,22 @@ msgid "Banned"
 msgstr "Yasaklı"
 
 #: src/ImageProvider.cpp:134
-#, fuzzy, qt-format
-#| msgctxt "ImageProvider|"
-#| msgid "Could not copy invalid source to clipboard: %1"
+#, qt-format
 msgctxt "ImageProvider|%1 is the invalid source URL"
 msgid "Could not copy invalid source to clipboard: %1"
 msgstr "Geçersiz kaynak panoya kopyalanamadı: %1"
 
 #: src/ImageProvider.cpp:312
-#, fuzzy, qt-format
-#| msgctxt "ImageProvider|"
-#| msgid "Could not generate thumbnail: %1 does not exist"
+#, qt-format
 msgctxt "ImageProvider|%1 is a file path"
 msgid "Could not generate thumbnail: %1 does not exist"
 msgstr "Küçük görsel oluşturulamadı: %1 yok"
 
 #: src/ImageProvider.cpp:372
-#, fuzzy, qt-format
-#| msgctxt "ImageProvider|"
-#| msgid "Could not generate QR code: %1"
+#, qt-format
 msgctxt "ImageProvider|%1 is an error message"
 msgid "Could not generate QR code: %1"
-msgstr "Kare kod oluşturulamadı: %1"
+msgstr "Karekod oluşturulamadı: %1"
 
 #: src/MediaUtils.cpp:318
 msgctxt "MediaUtils|"
@@ -469,9 +441,7 @@ msgid "Documents"
 msgstr "Belgeler"
 
 #: src/MediaUtils.cpp:446
-#, fuzzy, qt-format
-#| msgctxt "MediaUtils|"
-#| msgid "%1 (%2)"
+#, qt-format
 msgctxt ""
 "MediaUtils|%1 is a human-readable filter name, %2 the actual filter pattern"
 msgid "%1 (%2)"
@@ -493,9 +463,7 @@ msgid "Location"
 msgstr "Konum"
 
 #: src/Message.cpp:479
-#, fuzzy, qt-format
-#| msgctxt "Message|"
-#| msgid "Invitation to group %1"
+#, qt-format
 msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
 msgstr "%1 grubuna davet"
@@ -511,17 +479,13 @@ msgid "Unknown size"
 msgstr "Bilinmeyen boyut"
 
 #: src/MessageComposition.cpp:562
-#, fuzzy, qt-format
-#| msgctxt "FileSelectionModel|"
-#| msgid "'%1' cannot be sent because it is larger than %2"
+#, qt-format
 msgctxt "FileSelectionModel|"
 msgid "Voice message cannot be sent because it is larger than %2"
-msgstr "“%1” gönderilemiyor; çünkü %2 boyutundan büyük"
+msgstr "Ses iletisi gönderilemiyor; çünkü %2 boyutundan büyük"
 
 #: src/MessageComposition.cpp:595
-#, fuzzy, qt-format
-#| msgctxt "FileSelectionModel|"
-#| msgid "'%1' cannot be sent because it is larger than %2"
+#, qt-format
 msgctxt ""
 "FileSelectionModel|%1 is a filename, %2 is a human-readable storage amount "
 "(e.g. 5 MB)"
@@ -539,17 +503,13 @@ msgid "Message could not be sent."
 msgstr "İleti gönderilemedi."
 
 #: src/MessageController.cpp:611
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Bu ileti %1 ile şifreli; ancak şifresi çözülemedi"
 
 #: src/MessageController.cpp:1051
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Reaction could not be sent: %1"
+#, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Tepki gönderilemedi: %1"
@@ -557,7 +517,7 @@ msgstr "Tepki gönderilemedi: %1"
 #: src/MessageController.cpp:1184
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
-msgstr ""
+msgstr "Herkes için kaldırmak üzere pek eski"
 
 #: src/MessageController.cpp:1206
 msgctxt "MessageController|"
@@ -565,30 +525,24 @@ msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
+"Bu kişi, bir iletiyi geri çekmek istedi; ancak bu uygulamanız tarafından "
+"desteklenmiyor."
 
 #: src/MessageController.cpp:1228
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent"
+#, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
-msgstr "İleti gönderilemedi"
+msgstr "İleti kaldırılamadı: %1"
 
 #: src/MessageModel.cpp:308
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Removal"
 msgctxt "MessageModel|"
 msgid "Removal pending"
-msgstr "Kaldırma"
+msgstr "Kaldırma bekliyor"
 
 #: src/MessageModel.cpp:310
-#, fuzzy
-#| msgctxt "ChatMessageContextMenu|"
-#| msgid "Remove file"
 msgctxt "MessageModel|"
 msgid "Removal failed"
-msgstr "Dosyayı kaldır"
+msgstr "Kaldırma başarısız"
 
 #: src/MessageModel.cpp:317
 msgctxt "MessageModel|"
@@ -611,17 +565,13 @@ msgid "Error"
 msgstr "Hata"
 
 #: src/MessageModel.cpp:629 src/MessageModel.cpp:726
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Reaction could not be sent: %1"
+#, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Tepki gönderilemedi: %1"
 
 #: src/MessageModel.cpp:811
-#, fuzzy, qt-format
-#| msgctxt "MessageModel|"
-#| msgid "Reactions could not be sent: %1"
+#, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Tepkiler gönderilemedi: %1"
@@ -639,28 +589,22 @@ msgstr "Dün"
 #: src/MixController.cpp:103
 msgctxt "MixController|"
 msgid "The group already exists"
-msgstr "Grup halihazırda var"
+msgstr "Grup hâlihazırda var"
 
 #: src/MixController.cpp:124
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Whether %1 is public could not be determined: %2"
+#, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Whether %1 is public could not be determined: %2"
-msgstr "%1 ögesinin genel olup olmadığı algılanamadı: %2"
+msgstr "%1 kanalının genel olup olmadığı algılanamadı: %2"
 
 #: src/MixController.cpp:138
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Could not retrieve information of group %1: %2"
+#, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Could not retrieve information of group %1: %2"
 msgstr "%1 grubunun bilgisi alınamadı: %2"
 
 #: src/MixController.cpp:150 src/MixController.cpp:159
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Could not rename group %1: %2"
+#, qt-format
 msgctxt "MixController|%1 is the old channel JID, %2 is an error message"
 msgid "Could not rename group %1: %2"
 msgstr "%1 grubu yeniden adlandırılamadı: %2"
@@ -676,50 +620,38 @@ msgid "You aren't allowed to join the group"
 msgstr "Bu gruba katılmanıza izin yok"
 
 #: src/MixController.cpp:236 src/MixController.cpp:243
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "%1 could not be invited to %2: %3"
+#, qt-format
 msgctxt ""
 "MixController|%1 is a contact JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be invited to %2: %3"
 msgstr "%1, %2 grubuna davet edilemedi: %3"
 
 #: src/MixController.cpp:271
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Nodes of %1 could not be retrieved: %2"
+#, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Nodes of %1 could not be retrieved: %2"
 msgstr "%1 düğümleri alınamadı: %2"
 
 #: src/MixController.cpp:279
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Allowed users of %1 could not be retrieved: %2"
+#, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Allowed users of %1 could not be retrieved: %2"
 msgstr "%1 için izin verilen kullanıcılar alınamadı: %2"
 
 #: src/MixController.cpp:294
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Banned users of %1 could not be retrieved: %2"
+#, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Banned users of %1 could not be retrieved: %2"
 msgstr "%1 için yasaklı olan kullanıcılar alınamadı: %2"
 
 #: src/MixController.cpp:310
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Joined users of %1 could not be retrieved: %2"
+#, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Joined users of %1 could not be retrieved: %2"
 msgstr "%1 için katılmış olan kullanıcılar alınamadı: %2"
 
 #: src/MixController.cpp:325
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "%1 could not be banned from %2: %3"
+#, qt-format
 msgctxt "MixController|%1 is a user JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be banned from %2: %3"
 msgstr "%1 kişisine %2 için yasak getirilemedi: %3"
@@ -762,20 +694,14 @@ msgid "Mark as read"
 msgstr "Okundu Olarak İmle"
 
 #: src/NotificationController.cpp:322
-#, fuzzy
-#| msgctxt "ChatMessageContextMenu|"
-#| msgid "Reply"
 msgctxt "NotificationController|"
 msgid "Reply"
 msgstr "Yanıtla"
 
 #: src/NotificationController.cpp:323
-#, fuzzy
-#| msgctxt "ChatMessageContextMenu|"
-#| msgid "Reply"
 msgctxt "NotificationController|"
 msgid "Reply…"
-msgstr "Yanıtla"
+msgstr "Yanıtla…"
 
 #: src/NotificationController.cpp:361
 msgctxt "NotificationController|"
@@ -832,14 +758,12 @@ msgstr "Sınırsız"
 
 #. Number of days for which message history is stored on the provider
 #: src/ProviderModel.cpp:135
-#, fuzzy, qt-format
-#| msgctxt "ProviderModel|"
-#| msgid "%1 days"
+#, qt-format
 msgctxt "ProviderModel|"
 msgid "%n day(s)"
 msgid_plural "%n day(s)"
-msgstr[0] "%1 gün"
-msgstr[1] "%1 gün"
+msgstr[0] "%n gün"
+msgstr[1] "%n gün"
 
 #: src/qml/AboutDialog.qml:13
 msgctxt "AboutDialog|"
@@ -859,7 +783,7 @@ msgstr "Ara"
 #: src/qml/CallPage.qml:63
 msgctxt "CallPage|"
 msgid "Quit call"
-msgstr ""
+msgstr "Çağrıdan Çık"
 
 #: src/qml/ChatPage.qml:122
 msgctxt "ChatPage|"
@@ -917,9 +841,7 @@ msgid "Drop files to be sent"
 msgstr "Gönderilecek dosyaları bırakın"
 
 #: src/qml/details/AccountDetailsContent.qml:21
-#, fuzzy, qt-format
-#| msgctxt "AccountDetailsContent|"
-#| msgid "You can share media up to %1."
+#, qt-format
 msgctxt "AccountDetailsContent|%1 is a size limit, e.g. 5 MB"
 msgid "You can share media up to %1."
 msgstr "%1 boyutuna kadar ortam paylaşabilirsiniz."
@@ -987,7 +909,7 @@ msgstr "Etiketi kaldır"
 #: src/qml/details/AccountDetailsContent.qml:236
 msgctxt "AccountDetailsContent|"
 msgid "Share this account's chat address via QR code"
-msgstr "Bu hesabın sohbet adresini Kare Kod ile paylaş"
+msgstr "Bu hesabın sohbet adresini Karekod ile paylaş"
 
 #: src/qml/details/AccountDetailsContent.qml:240
 msgctxt "AccountDetailsContent|"
@@ -1048,19 +970,18 @@ msgid ""
 "provider OpenStreetMap is used. The data is downloaded from it after "
 "submitting the location."
 msgstr ""
-"Kaidan’da konumları görüntülemek için OpenStreetMap gibi üçüncü parti "
-"çevrimiçi veri sağlayıcıları kullanılır. Veri, konum girildikten sonra "
-"indirilir."
+"Kaidan’da konumları görüntülemek için OpenStreetMap gibi üçüncü parti çevrim "
+"içi veri sağlayıcıları kullanılır. Veri, konum girildikten sonra indirilir."
 
 #: src/qml/details/AccountDetailsContent.qml:319
 msgctxt "AccountDetailsContent|"
 msgid "Location map previews"
-msgstr "Konum haritası önizlemeleri"
+msgstr "Konum haritası ön izlemeleri"
 
 #: src/qml/details/AccountDetailsContent.qml:320
 msgctxt "AccountDetailsContent|"
 msgid "Display previews of locations"
-msgstr "Konumların görüntü önizlemeleri"
+msgstr "Konumların görüntü ön izlemeleri"
 
 #: src/qml/details/AccountDetailsContent.qml:328
 msgctxt "AccountDetailsContent|"
@@ -1075,7 +996,7 @@ msgstr "Konumlar nasıl açılır"
 #: src/qml/details/AccountDetailsContent.qml:332
 msgctxt "AccountDetailsContent|"
 msgid "System default"
-msgstr "Sistem öntanımlısı"
+msgstr "Sistem varsayılanı"
 
 #: src/qml/details/AccountDetailsContent.qml:336
 msgctxt "AccountDetailsContent|"
@@ -1133,9 +1054,7 @@ msgid "Support"
 msgstr "Destek"
 
 #: src/qml/details/AccountDetailsContent.qml:409
-#, fuzzy, qt-format
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Support %1"
+#, qt-format
 msgctxt "AccountDetailsContent|as in 'get help'"
 msgid "Support %1"
 msgstr "Destekle: %1"
@@ -1151,9 +1070,7 @@ msgid "Join your provider's public support group"
 msgstr "Sağlayıcınızın destek grubuna katıl"
 
 #: src/qml/details/AccountDetailsContent.qml:443
-#, fuzzy, qt-format
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Group Support %1"
+#, qt-format
 msgctxt "AccountDetailsContent|as in 'get help'"
 msgid "Group Support %1"
 msgstr "Grup Olarak Destekle: %1"
@@ -1220,12 +1137,16 @@ msgstr ""
 "Notlarınızı tüm aygıtlarınız arasında eşzamanlamak için bir sohbet ekleyin"
 
 #: src/qml/details/AccountDetailsContent.qml:638
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid ""
+#| "The notes chat could not be added because your provider does not support "
+#| "that"
 msgctxt "AccountDetailsContent|"
 msgid ""
 "The notes chat could not be added to your contact list because your server "
 "does not support that"
-msgstr ""
-"Notlar sohbeti kişi listenize eklenemedi; çünkü sunucunuz bunu desteklemiyor"
+msgstr "Notlar sohbeti eklenemedi; çünkü sağlayıcınız bunu desteklemiyor"
 
 #: src/qml/details/AccountDetailsContent.qml:673
 msgctxt "AccountDetailsContent|"
@@ -1268,9 +1189,6 @@ msgid "Enter your new password"
 msgstr "Yeni parolanızı girin"
 
 #: src/qml/details/AccountDetailsContent.qml:702
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Enter different password to change it"
 msgctxt "AccountDetailsContent|"
 msgid "Enter a different password to change it"
 msgstr "Değiştirmek için farklı bir parola gir"
@@ -1281,9 +1199,7 @@ msgid "Change password"
 msgstr "Parolayı değiştir"
 
 #: src/qml/details/AccountDetailsContent.qml:757
-#, fuzzy, qt-format
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Failed to change password: %1"
+#, qt-format
 msgctxt "AccountDetailsContent|%1 is an error message"
 msgid "Failed to change password: %1"
 msgstr "Parola değiştirilemedi: %1"
@@ -1322,7 +1238,7 @@ msgid ""
 "Allow to add additional devices using the login QR code but never show the "
 "password"
 msgstr ""
-"Oturum açma kare kodunu kullanarak yeni aygıtlar eklemeye izin ver; ancak "
+"Oturum açma karekodunu kullanarak yeni aygıtlar eklemeye izin ver; ancak "
 "parolayı hiçbir zaman gösterme"
 
 #: src/qml/details/AccountDetailsContent.qml:804
@@ -1341,13 +1257,13 @@ msgid ""
 "Neither allow to add additional devices using the login QR code nor show the "
 "password"
 msgstr ""
-"Hem oturum açma kare koduyla yeni aygıtlar eklemeye izin verme hem de "
+"Hem oturum açma karekoduyla yeni aygıtlar eklemeye izin verme hem de "
 "parolayı gösterme"
 
 #: src/qml/details/AccountDetailsContent.qml:818
 msgctxt "AccountDetailsContent|"
 msgid "Removing password from text and QR code…"
-msgstr "Metinden Kare Kod’dan parola kaldırılıyor…"
+msgstr "Metinden ve karekoddan parola kaldırılıyor…"
 
 #: src/qml/details/AccountDetailsContent.qml:827
 msgctxt "AccountDetailsContent|"
@@ -1360,7 +1276,7 @@ msgid ""
 "Configure the hostname and port to connect to (empty fields for default "
 "values)"
 msgstr ""
-"Bağlanılacak makine adını ve kapıyı yapılandır (öntanımlı değerler için boş "
+"Bağlanılacak makine adını ve kapıyı yapılandır (varsayılan değerler için boş "
 "bırak)"
 
 #: src/qml/details/AccountDetailsContent.qml:859
@@ -1374,9 +1290,7 @@ msgid "Applying changes…"
 msgstr "Değişiklikler uygulanıyor…"
 
 #: src/qml/details/AccountDetailsContent.qml:890
-#, fuzzy, qt-format
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Connection settings could not be changed: %1"
+#, qt-format
 msgctxt "AccountDetailsContent|%1 is an error message"
 msgid "Connection settings could not be changed: %1"
 msgstr "Bağlantı ayarları değiştirilemedi: %1"
@@ -1403,12 +1317,12 @@ msgstr ""
 #: src/qml/details/AccountDetailsContent.qml:923
 msgctxt "AccountDetailsContent|"
 msgid "Show login QR code"
-msgstr "Oturum Açma Kare Kodunu Göster"
+msgstr "Oturum Açma Karekodunu Göster"
 
 #: src/qml/details/AccountDetailsContent.qml:924
 msgctxt "AccountDetailsContent|"
 msgid "Scan the QR code by another device to log in on it"
-msgstr "Üzerinde oturum açmak için kare kodu başka bir aygıtla tarayın"
+msgstr "Üzerinde oturum açmak için karekodu başka bir aygıtla tarayın"
 
 #: src/qml/details/AccountDetailsContent.qml:940
 msgctxt "AccountDetailsContent|"
@@ -1497,11 +1411,7 @@ msgid "Deleting account…"
 msgstr "Hesap siliniyor…"
 
 #: src/qml/details/AccountDetailsContent.qml:1031
-#, fuzzy, qt-format
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "Your account could not be deleted from the server. Therefore, it was also "
-#| "not removed from this app: %1"
+#, qt-format
 msgctxt "AccountDetailsContent|%1 is an error message"
 msgid ""
 "Your account could not be deleted from the server. Therefore, it was also "
@@ -1554,14 +1464,20 @@ msgid "You have no other trusted device to encrypt for"
 msgstr "Şifreleyeceğiniz başka güvenilen aygıtınız yok"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
+#, fuzzy
+#| msgctxt "AccountKeyAuthenticationButton|"
+#| msgid "You have other devices that do not use OMEMO"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have other devices that do not use OMEMO 2"
-msgstr "OMEMO 2 kullanmayan başka aygıtlarınız var"
+msgstr "OMEMO kullanmayan başka aygıtlarınız var"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
+#, fuzzy
+#| msgctxt "AccountKeyAuthenticationButton|"
+#| msgid "You have no known other device using OMEMO"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have no known other device using OMEMO 2"
-msgstr "OMEMO 2 kullanan başka bilinen aygıtınız yok"
+msgstr "OMEMO kullanan başka bilinen aygıtınız yok"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
 msgctxt "AccountKeyAuthenticationButton|"
@@ -1622,7 +1538,7 @@ msgstr ""
 #: src/qml/details/ContactDetailsContent.qml:82
 msgctxt "ContactDetailsContent|"
 msgid "Share this contact's chat address via QR code"
-msgstr "Bu kişinin sohbet adresini Kare Kod ile paylaş"
+msgstr "Bu kişinin sohbet adresini Karekod ile paylaş"
 
 #: src/qml/details/ContactDetailsContent.qml:86
 msgctxt "ContactDetailsContent|"
@@ -1659,7 +1575,7 @@ msgstr "İleti geldiğinde ses çal ve bildirim göster"
 #: src/qml/details/ContactDetailsContent.qml:112
 msgctxt "ContactDetailsContent|"
 msgid "Account default"
-msgstr "Hesap öntanımlısı"
+msgstr "Hesap varsayılanı"
 
 #: src/qml/details/ContactDetailsContent.qml:116
 msgctxt "ContactDetailsContent|"
@@ -1722,9 +1638,6 @@ msgid "Indicate which messages you have read"
 msgstr "Hangi iletileri okuduğunu belirt"
 
 #: src/qml/details/ContactDetailsContent.qml:170
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Unblock"
 msgctxt "ContactDetailsContent|"
 msgid "Unblock"
 msgstr "Engeli Kaldır"
@@ -1733,7 +1646,7 @@ msgstr "Engeli Kaldır"
 #: src/qml/details/ContactDetailsContent.qml:193
 msgctxt "ContactDetailsContent|"
 msgid "Block and report"
-msgstr ""
+msgstr "Engelle ve Bildir"
 
 #: src/qml/details/ContactDetailsContent.qml:173
 #: src/qml/details/ContactDetailsContent.qml:193
@@ -1744,17 +1657,17 @@ msgstr "Engelle"
 #: src/qml/details/ContactDetailsContent.qml:177
 msgctxt "ContactDetailsContent|"
 msgid "Unblock this contact"
-msgstr ""
+msgstr "Bu Kişinin Engelini Kaldır"
 
 #: src/qml/details/ContactDetailsContent.qml:180
 msgctxt "ContactDetailsContent|"
 msgid "Block and (optionally) report this contact"
-msgstr ""
+msgstr "Bu Kişiyi Engelle ve İsteğe Bağlı Bildir"
 
 #: src/qml/details/ContactDetailsContent.qml:180
 msgctxt "ContactDetailsContent|"
 msgid "Block this contact"
-msgstr ""
+msgstr "Bu Kişiyi Engelle"
 
 #: src/qml/details/ContactDetailsContent.qml:217
 msgctxt "ContactDetailsContent|"
@@ -1816,9 +1729,12 @@ msgid "Your contact has no trusted device to encrypt for"
 msgstr "Kişinizin şifrelenecek güvenilir aygıtı yok"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
+#, fuzzy
+#| msgctxt "ContactKeyAuthenticationButton|"
+#| msgid "Your contact has no known device using OMEMO"
 msgctxt "ContactKeyAuthenticationButton|"
 msgid "Your contact has no known device using OMEMO 2"
-msgstr "Kişinizin OMEMO 2 kullanan bilinen aygıtı yok"
+msgstr "Kişinizin OMEMO kullanan bilinen aygıtı yok"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
 msgctxt "ContactKeyAuthenticationButton|"
@@ -1868,17 +1784,17 @@ msgstr "Paylaşım"
 #: src/qml/details/DetailsContent.qml:160
 msgctxt "DetailsContent|"
 msgid "Show QR code"
-msgstr "Kare Kodu göster"
+msgstr "Karekodu göster"
 
 #: src/qml/details/DetailsContent.qml:174
 msgctxt "DetailsContent|"
 msgid "Copy QR code"
-msgstr "Kare Kodu kopyala"
+msgstr "Karekodu kopyala"
 
 #: src/qml/details/DetailsContent.qml:176
 msgctxt "DetailsContent|"
 msgid "QR code copied to clipboard"
-msgstr "Kare Kod panoya kopyalandı"
+msgstr "Karekod panoya kopyalandı"
 
 #: src/qml/details/DetailsContent.qml:181
 msgctxt "DetailsContent|"
@@ -1957,7 +1873,7 @@ msgstr ""
 #: src/qml/details/GroupChatDetailsContent.qml:282
 msgctxt "GroupChatDetailsContent|"
 msgid "Share this group's chat address via QR code"
-msgstr "Bu grubun sohbet adresini Kare Kod ile paylaş"
+msgstr "Bu grubun sohbet adresini Karekod ile paylaş"
 
 #: src/qml/details/GroupChatDetailsContent.qml:286
 msgctxt "GroupChatDetailsContent|"
@@ -1994,7 +1910,7 @@ msgstr "İleti geldiğinde ses çal ve bildirim göster"
 #: src/qml/details/GroupChatDetailsContent.qml:307
 msgctxt "GroupChatDetailsContent|"
 msgid "Account default"
-msgstr "Hesap öntanımlısı"
+msgstr "Hesap varsayılanı"
 
 #: src/qml/details/GroupChatDetailsContent.qml:311
 msgctxt "GroupChatDetailsContent|"
@@ -2057,9 +1973,7 @@ msgid "Leaving group chat…"
 msgstr "Grup sohbetinden ayrılınıyor…"
 
 #: src/qml/details/GroupChatDetailsContent.qml:378
-#, fuzzy, qt-format
-#| msgctxt "GroupChatDetailsContent|"
-#| msgid "The group %1 could not be left%2"
+#, qt-format
 msgctxt ""
 "GroupChatDetailsContent|%1 is a group JID, %2 is either empty or ': ' "
 "followed by an error message"
@@ -2082,9 +1996,7 @@ msgid "Deleting group chat…"
 msgstr "Grup sohbeti siliniyor…"
 
 #: src/qml/details/GroupChatDetailsContent.qml:402
-#, fuzzy, qt-format
-#| msgctxt "GroupChatDetailsContent|"
-#| msgid "The group %1 could not be deleted%2"
+#, qt-format
 msgctxt ""
 "GroupChatDetailsContent|%1 is a group JID, %2 is either empty or ': ' "
 "followed by an error message"
@@ -2150,9 +2062,12 @@ msgid "No participant has a trusted device to encrypt for"
 msgstr "Katılımcılardan hiçbirinin şifrelenecek güvenilir bir aygıtı yok"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
+#, fuzzy
+#| msgctxt "GroupChatUserKeyAuthenticationButton|"
+#| msgid "No participant has a known device using OMEMO"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
 msgid "No participant has a known device using OMEMO 2"
-msgstr "Katılımcılardan hiçbirinin OMEMO 2 kullanan bilinen bir aygıtı yok"
+msgstr "Katılımcılardan hiçbirinin OMEMO kullanan bilinen bir aygıtı yok"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
 msgctxt "GroupChatUserKeyAuthenticationButton|"
@@ -2188,22 +2103,15 @@ msgid "Other"
 msgstr "Diğer"
 
 #: src/qml/details/MediaOverview.qml:163
-#, fuzzy
-#| msgctxt "MediaOverview|"
-#| msgid "%1/%2 selected"
 msgctxt ""
 "MediaOverview|%Ln is the number of selected files, %L1 the total number"
 msgid "%Ln/%L1 selected"
 msgid_plural "%Ln/%L1 selected"
-msgstr[0] "%1/%2 seçili"
-msgstr[1] "%1/%2 seçili"
+msgstr[0] "%Ln / %L1 seçili"
+msgstr[1] "%Ln / %L1 seçili"
 
 #: src/qml/details/MediaOverview.qml:246
-#, fuzzy, qt-format
-#| msgctxt "MediaOverview|"
-#| msgid ""
-#| "Not all files could be deleted:\n"
-#| "%1"
+#, qt-format
 msgctxt "MediaOverview|%1 is an error message"
 msgid ""
 "Not all files could be deleted:\n"
@@ -2305,7 +2213,7 @@ msgstr "Sağlayıcı Ayrıntıları"
 #: src/qml/details/RosterItemDetailsContent.qml:25
 msgctxt "RosterItemDetailsContent|"
 msgid "Account default"
-msgstr "Hesap öntanımlısı"
+msgstr "Hesap varsayılanı"
 
 #: src/qml/details/RosterItemDetailsContent.qml:29
 msgctxt "RosterItemDetailsContent|"
@@ -2386,7 +2294,7 @@ msgstr "Kaynak Kodunu Görüntüle"
 msgctxt "AboutContent|"
 msgid "View Kaidan's source code online and contribute to the project"
 msgstr ""
-"Kaidan’ın kaynak kodunu çevrimiçi olarak görüntüle ve projeye katkıda bulun"
+"Kaidan’ın kaynak kodunu çevrim içi olarak görüntüle ve projeye katkıda bulun"
 
 #: src/qml/elements/AboutHeader.qml:40
 msgctxt "AboutHeader|"
@@ -2396,12 +2304,12 @@ msgstr "Her tür aygıt için çağdaş sohbet uygulaması"
 #: src/qml/elements/AccountKeyAuthenticationPage.qml:23
 msgctxt "AccountKeyAuthenticationPage|"
 msgid "Step 1: Scan your <b>other device's</b> QR code"
-msgstr "1. Adım: <b>Diğer aygıtınızın</b> kare kodunu tarayın"
+msgstr "1. Adım: <b>Diğer aygıtınızın</b> karekodunu tarayın"
 
 #: src/qml/elements/AccountKeyAuthenticationPage.qml:25
 msgctxt "AccountKeyAuthenticationPage|"
 msgid "Step 2: Scan with your other device <b>this device's</b> QR code"
-msgstr "2. Adım: Diğer aygıtınızla, <b>bu aygıtın</b> kare kodunu tarayın"
+msgstr "2. Adım: Diğer aygıtınızla, <b>bu aygıtın</b> karekodunu tarayın"
 
 #: src/qml/elements/AccountKeyAuthenticationPage.qml:28
 msgctxt "AccountKeyAuthenticationPage|"
@@ -2414,64 +2322,55 @@ msgid "Feature unsupported"
 msgstr "Özellik desteklenmiyor"
 
 #: src/qml/elements/BlockingReportContent.qml:34
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Support"
 msgctxt "BlockingReportContent|@action, as in 'Report spam or abuse'"
 msgid "Report"
-msgstr "Destek"
+msgstr "Bildir"
 
 #: src/qml/elements/BlockingReportContent.qml:35
-#, fuzzy
-#| msgctxt "AboutContent|"
-#| msgid "Report problems"
 msgctxt "BlockingReportContent|"
 msgid "Report spam or abuse"
-msgstr "Sorun Bildir"
+msgstr "İstenmeyen Davranış Bildir"
 
 #: src/qml/elements/BlockingReportContent.qml:47
 msgctxt "BlockingReportContent|"
 msgid "Reason"
-msgstr ""
+msgstr "Gerekçe"
 
 #: src/qml/elements/BlockingReportContent.qml:55
 msgctxt "BlockingReportContent|"
 msgid "Spam"
-msgstr ""
+msgstr "İstenmeyen"
 
 #: src/qml/elements/BlockingReportContent.qml:56
 msgctxt "BlockingReportContent|"
 msgid "Unsolicited messages, often sent in bulk"
-msgstr ""
+msgstr "Genelde toplu gönderilen rızasız iletiler"
 
 #: src/qml/elements/BlockingReportContent.qml:60
 msgctxt "BlockingReportContent|"
 msgid "Abuse"
-msgstr ""
+msgstr "Kötü davranış"
 
 #: src/qml/elements/BlockingReportContent.qml:61
 msgctxt "BlockingReportContent|"
 msgid "Harassing, threatening, or otherwise abusive behavior"
-msgstr ""
+msgstr "Zorlama, tehdit veya benzer kötü davranış"
 
 #: src/qml/elements/BlockingReportContent.qml:70
-#, fuzzy
-#| msgctxt "MediumSendingPreview|"
-#| msgid "Description"
 msgctxt "BlockingReportContent|"
 msgid "Description (optional)"
-msgstr "Açıklama"
+msgstr "Açıklama (isteğe bağlı)"
 
 #: src/qml/elements/BlockingReportDialog.qml:25
 #: src/qml/elements/BlockingReportDialog.qml:29
 msgctxt "BlockingReportDialog|"
 msgid "Block and report"
-msgstr ""
+msgstr "Engelle ve Bildir"
 
 #: src/qml/elements/BlockingReportDialog.qml:36
 msgctxt "BlockingReportDialog|"
 msgid "Report the selected message and block its sender"
-msgstr ""
+msgstr "Seçili iletiyi bildir ve gönderenini engelle"
 
 #: src/qml/elements/CameraStatus.qml:28
 msgctxt "CameraStatus|"
@@ -2484,20 +2383,14 @@ msgid "Spoiler"
 msgstr "Tatkaçıran"
 
 #: src/qml/elements/ChatMessage.qml:239
-#, fuzzy
-#| msgctxt "ChatPageSendingPane|"
-#| msgid "Add hidden message part"
 msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
-msgstr "Gizli ileti kısmı ekle"
+msgstr "Gizli ileti kısmını gizle"
 
 #: src/qml/elements/ChatMessage.qml:239
-#, fuzzy
-#| msgctxt "ChatPageSendingPane|"
-#| msgid "Add hidden message part"
 msgctxt "ChatMessage|"
 msgid "Show hidden message part"
-msgstr "Gizli ileti kısmı ekle"
+msgstr "Gizli ileti kısmını göster"
 
 #: src/qml/elements/ChatMessage.qml:528
 msgctxt "ChatMessage|"
@@ -2505,9 +2398,7 @@ msgid "New"
 msgstr "Yeni"
 
 #: src/qml/elements/ChatMessage.qml:556
-#, fuzzy, qt-format
-#| msgctxt "ChatMessage|"
-#| msgid "%1 has read up to this point"
+#, qt-format
 msgctxt "ChatMessage|%1 is a username"
 msgid "%1 has read up to this point"
 msgstr "%1, bu noktaya kadar okudu"
@@ -2523,12 +2414,9 @@ msgid "Open file in folder"
 msgstr "Dosyanın Klasörünü Aç"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:85
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Removal"
 msgctxt "ChatMessageContextMenu|"
 msgid "Retry removal"
-msgstr "Kaldırma"
+msgstr "Kaldırmayı Yeniden Dene"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:85
 msgctxt "ChatMessageContextMenu|"
@@ -2576,9 +2464,6 @@ msgid "Block and report"
 msgstr "Engelle ve Bildir"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:209
-#, fuzzy
-#| msgctxt "ContactDetailsContent|"
-#| msgid "Remove"
 msgctxt "ChatMessageContextMenu|"
 msgid "Remove"
 msgstr "Kaldır"
@@ -2605,12 +2490,9 @@ msgstr "Gizli ileti kısmı eklemeyi iptal et"
 
 #: src/qml/elements/ChatPageSendingPane.qml:172
 #: src/qml/elements/ChatPageSendingPane.qml:614
-#, fuzzy
-#| msgctxt "FileSharingController|"
-#| msgid "Canceled"
 msgctxt "ChatPageSendingPane|"
 msgid "Cancel"
-msgstr "İptal Edildi"
+msgstr "İptal"
 
 #: src/qml/elements/ChatPageSendingPane.qml:172
 msgctxt "ChatPageSendingPane|"
@@ -2680,7 +2562,7 @@ msgstr "Daha fazla"
 #: src/qml/elements/ChatPageSendingPane.qml:474
 msgctxt "ChatPageSendingPane|"
 msgid "Slide to cancel"
-msgstr ""
+msgstr "İptal etmek için kaydırın"
 
 #: src/qml/elements/ChatPageSendingPane.qml:532
 #: src/qml/elements/ChatPageSendingPane.qml:574
@@ -2689,20 +2571,15 @@ msgid "Send"
 msgstr "Gönder"
 
 #: src/qml/elements/ChatPageSendingPane.qml:532
-#, fuzzy
-#| msgctxt "ChatPageSendingPane|"
-#| msgid "Send a voice message"
 msgctxt "ChatPageSendingPane|"
 msgid "Record a voice message"
-msgstr "Sesli mesaj gönder"
+msgstr "Ses iletisi kaydet"
 
 #: src/qml/elements/ChatPageSendingPane.qml:708
-#, fuzzy, qt-format
-#| msgctxt "MixController|"
-#| msgid "Joined users of %1 could not be retrieved: %2"
+#, qt-format
 msgctxt "ChatPageSendingPane|"
 msgid "Voice message could not be recorded: %1"
-msgstr "%1 için katılmış olan kullanıcılar alınamadı: %2"
+msgstr "Sesli ileti kaydı yapılamadı: %1"
 
 #: src/qml/elements/ConfirmationFormButtonArea.qml:57
 msgctxt "ConfirmationFormButtonArea|"
@@ -2725,12 +2602,9 @@ msgid "Adding contact…"
 msgstr "Kişi ekleniyor…"
 
 #: src/qml/elements/ContactAdditionContent.qml:93
-#, fuzzy
-#| msgctxt "ContactAdditionContent|"
-#| msgid "Name (optional):"
 msgctxt "ContactAdditionContent|"
 msgid "Name (optional)"
-msgstr "Ad (isteğe bağlı):"
+msgstr "Ad (isteğe bağlı)"
 
 #: src/qml/elements/ContactAdditionDialog.qml:17
 msgctxt "ContactAdditionDialog|"
@@ -2750,7 +2624,7 @@ msgstr "Kişi ekle"
 #: src/qml/elements/ContactAdditionQrCodePage.qml:18
 msgctxt "ContactAdditionQrCodePage|"
 msgid "Scan QR codes"
-msgstr "Kare kodları tara"
+msgstr "Karekodları tara"
 
 #: src/qml/elements/ContactAdditionQrCodePage.qml:18
 msgctxt "ContactAdditionQrCodePage|"
@@ -2760,12 +2634,12 @@ msgstr "Açıklama göster"
 #: src/qml/elements/ContactAdditionQrCodePage.qml:31
 msgctxt "ContactAdditionQrCodePage|"
 msgid "Step 1: Scan your <b>contact's</b> QR code"
-msgstr "1. Adım: <b>Kişi</b>’nin kare kodunu tara"
+msgstr "1. Adım: <b>Kişi</b>’nin karekodunu tara"
 
 #: src/qml/elements/ContactAdditionQrCodePage.qml:33
 msgctxt "ContactAdditionQrCodePage|"
 msgid "Step 2: Let your contact scan <b>your</b> QR code"
-msgstr "2. Adım: Kişinizin, <b>sizin</b> kare kodunuzu taramasına izin verin"
+msgstr "2. Adım: Kişinizin, <b>sizin</b> karekodunuzu taramasına izin verin"
 
 #: src/qml/elements/ContactInvitationHintDelegate.qml:23
 msgctxt "ContactInvitationHintDelegate|"
@@ -2775,12 +2649,12 @@ msgstr "Kişileri Bu Gruba Davet Et…"
 #: src/qml/elements/ContactKeyAuthenticationPage.qml:19
 msgctxt "ContactKeyAuthenticationPage|"
 msgid "Step 1: Scan your <b>contact's</b> QR code"
-msgstr "1. Adım: <b>Kişi</b>’nin kare kodunu tarayın"
+msgstr "1. Adım: <b>Kişi</b>’nin karekodunu tarayın"
 
 #: src/qml/elements/ContactKeyAuthenticationPage.qml:21
 msgctxt "ContactKeyAuthenticationPage|"
 msgid "Step 2: Let your contact scan <b>your</b> QR code"
-msgstr "2. Adım: Kişinizin, <b>sizin</b> kare kodunuzu taramasına izin verin"
+msgstr "2. Adım: Kişinizin, <b>sizin</b> karekodunuzu taramasına izin verin"
 
 #: src/qml/elements/ContactKeyAuthenticationPage.qml:24
 msgctxt "ContactKeyAuthenticationPage|"
@@ -2793,30 +2667,19 @@ msgid "Copy"
 msgstr "Kopyala"
 
 #: src/qml/elements/CustomConnectionSettings.qml:37
-#, fuzzy
-#| msgctxt "CustomConnectionSettings|"
-#| msgid "Hostname:"
 msgctxt "CustomConnectionSettings|"
 msgid "Hostname"
-msgstr "Makine adı:"
+msgstr "Makine adı"
 
 #: src/qml/elements/CustomConnectionSettings.qml:41
-#, fuzzy
-#| msgctxt "ManualRegistrationPage|"
-#| msgid "Enter a valid username or leave the field empty for a random one"
 msgctxt "CustomConnectionSettings|"
 msgid "Enter a valid hostname or leave it empty"
-msgstr ""
-"Lütfen geçerli bir kullanıcı adı girin veya rastgele bir tane için boş "
-"bırakın."
+msgstr "Geçerli bir makine adı girin veya boş bırakın"
 
 #: src/qml/elements/CustomConnectionSettings.qml:50
-#, fuzzy
-#| msgctxt "CustomConnectionSettings|"
-#| msgid "Port:"
 msgctxt "CustomConnectionSettings|"
 msgid "Port"
-msgstr "Kapı:"
+msgstr "Kapı"
 
 #: src/qml/elements/CustomConnectionSettings.qml:88
 msgctxt "CustomConnectionSettings|"
@@ -2840,55 +2703,52 @@ msgstr "Kimi özellikler, hesabınız etkinleştirildikten sonra görünür olac
 #: src/qml/elements/EmojiPicker.qml:53
 msgctxt "EmojiPicker|"
 msgid "Favorites"
-msgstr ""
+msgstr "Sık Kullanılanlar"
 
 #: src/qml/elements/EmojiPicker.qml:59
 msgctxt "EmojiPicker|"
 msgid "People"
-msgstr ""
+msgstr "Kişiler"
 
 #: src/qml/elements/EmojiPicker.qml:65
 msgctxt "EmojiPicker|"
 msgid "Nature"
-msgstr ""
+msgstr "Doğa"
 
 #: src/qml/elements/EmojiPicker.qml:71
 msgctxt "EmojiPicker|"
 msgid "Food"
-msgstr ""
+msgstr "Yiyecek"
 
 #: src/qml/elements/EmojiPicker.qml:77
 msgctxt "EmojiPicker|"
 msgid "Activity"
-msgstr ""
+msgstr "Etkinlik"
 
 #: src/qml/elements/EmojiPicker.qml:83
 msgctxt "EmojiPicker|"
 msgid "Travel"
-msgstr ""
+msgstr "Yolculuk"
 
 #: src/qml/elements/EmojiPicker.qml:89
-#, fuzzy
-#| msgctxt "NotificationController|"
-#| msgid "Reject"
 msgctxt "EmojiPicker|"
 msgid "Objects"
-msgstr "Reddet"
+msgstr "Nesneler"
 
 #: src/qml/elements/EmojiPicker.qml:95
 msgctxt "EmojiPicker|"
 msgid "Symbols"
-msgstr ""
+msgstr "Semboller"
 
 #: src/qml/elements/EmojiPicker.qml:101
 msgctxt "EmojiPicker|"
 msgid "Flags"
-msgstr ""
+msgstr "Bayraklar"
 
 #: src/qml/elements/EmojiPicker.qml:194
 msgctxt "EmojiPicker|"
 msgid "No emoji found"
-msgstr ""
+msgstr "Bulunan emoji yok"
 
 #: src/qml/elements/fields/JidField.qml:18
 msgctxt "JidField|"
@@ -2901,17 +2761,11 @@ msgid "user@example.org"
 msgstr "kullanıcı@örnek.org"
 
 #: src/qml/elements/fields/JidField.qml:20
-#, fuzzy
-#| msgctxt "GlobalDrawer|"
-#| msgid "Add contact by chat address"
 msgctxt "JidField|"
 msgid "Enter a valid chat address"
-msgstr "Sohbet adresi ile kişi ekle"
+msgstr "Geçerli bir sohbet adresi girin"
 
 #: src/qml/elements/fields/PasswordField.qml:23
-#, fuzzy
-#| msgctxt "PasswordField|"
-#| msgid "Please enter a valid password"
 msgctxt "PasswordField|"
 msgid "Enter a valid password"
 msgstr "Geçerli bir parola girin"
@@ -2937,25 +2791,16 @@ msgid "Location"
 msgstr "Konum"
 
 #: src/qml/elements/GeoLocationSharingPage.qml:20
-#, fuzzy
-#| msgctxt "GeoLocationSharingDialog|"
-#| msgid "Share Location"
 msgctxt "GeoLocationSharingPage|"
 msgid "Share location"
-msgstr "Konum Paylaş"
+msgstr "Konum paylaş"
 
 #: src/qml/elements/GeoLocationSharingPage.qml:46
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "How to open locations"
 msgctxt "GeoLocationSharingPage|"
 msgid "Follow current location"
-msgstr "Konumlar nasıl açılır"
+msgstr "Geçerli konumu takip et"
 
 #: src/qml/elements/GeoLocationSharingPage.qml:62
-#, fuzzy
-#| msgctxt "MediaUtils|"
-#| msgid "Send location"
 msgctxt "GeoLocationSharingPage|"
 msgid "Send location"
 msgstr "Konum gönder"
@@ -2971,12 +2816,9 @@ msgid "Creating group chat…"
 msgstr "Grup sohbeti oluşturuluyor…"
 
 #: src/qml/elements/GroupChatCreationContent.qml:43
-#, fuzzy
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "Group Name (optional)"
 msgctxt "GroupChatCreationContent|"
 msgid "Group name (optional)"
-msgstr "Grup adı (isteğe bağlı):"
+msgstr "Grup adı (isteğe bağlı)"
 
 #: src/qml/elements/GroupChatCreationContent.qml:44
 msgctxt "GroupChatCreationContent|"
@@ -3004,35 +2846,25 @@ msgid "Enter a valid group ID"
 msgstr "Geçerli bir grup kimliği girin"
 
 #: src/qml/elements/GroupChatCreationContent.qml:78
-#, fuzzy
-#| msgctxt "BlockingModel|"
-#| msgid "Devices"
 msgctxt "GroupChatCreationContent|"
 msgid "Service"
-msgstr "Aygıtlar"
+msgstr "Hizmet"
 
 #: src/qml/elements/GroupChatCreationContent.qml:86
-#, fuzzy
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "Nickname (optional):"
 msgctxt "GroupChatCreationContent|"
 msgid "Nickname (optional)"
-msgstr "Takma ad (isteğe bağlı):"
+msgstr "Takma ad (isteğe bağlı)"
 
 #: src/qml/elements/GroupChatCreationContent.qml:102
-#, fuzzy, qt-format
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "The group could not be created on %1%2"
+#, qt-format
 msgctxt ""
 "GroupChatCreationContent|%1 is a service JID, %2 is either empty or ': ' "
 "followed by an error message"
 msgid "The group could not be created on %1%2"
-msgstr "Bu grup %1%2 üzerinde oluşturulamadı"
+msgstr "Bu grup %1 üzerinde oluşturulamadı%2"
 
 #: src/qml/elements/GroupChatCreationContent.qml:106
-#, fuzzy, qt-format
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "The group %1 could not be created%2"
+#, qt-format
 msgctxt ""
 "GroupChatCreationContent|%1 is a group JID, %2 is either empty or ': ' "
 "followed by an error message"
@@ -3040,9 +2872,7 @@ msgid "The group %1 could not be created%2"
 msgstr "%1 grubu oluşturulamadı%2"
 
 #: src/qml/elements/GroupChatCreationContent.qml:110
-#, fuzzy, qt-format
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "The group %1 could not be joined%2"
+#, qt-format
 msgctxt ""
 "GroupChatCreationContent|%1 is a group JID, %2 is either empty or ': ' "
 "followed by an error message"
@@ -3065,20 +2895,14 @@ msgid "Join"
 msgstr "Katıl"
 
 #: src/qml/elements/GroupChatJoiningContent.qml:29
-#, fuzzy
-#| msgctxt "GroupChatJoiningContent|"
-#| msgid "Joining group chat…"
 msgctxt "GroupChatJoiningContent|"
 msgid "Joining group…"
-msgstr "Grup sohbetine katılınıyor…"
+msgstr "Gruba katılınıyor…"
 
 #: src/qml/elements/GroupChatJoiningContent.qml:34
-#, fuzzy
-#| msgctxt "UrlFormButtonDelegate|"
-#| msgid "Copy web address"
 msgctxt "GroupChatJoiningContent|"
 msgid "Group address"
-msgstr "Web sitesi adresini kopyala"
+msgstr "Grup adresi"
 
 #: src/qml/elements/GroupChatJoiningContent.qml:35
 msgctxt "GroupChatJoiningContent|"
@@ -3086,25 +2910,17 @@ msgid "group@groups.example.org"
 msgstr "grup@gruplar.örnek.org"
 
 #: src/qml/elements/GroupChatJoiningContent.qml:36
-#, fuzzy
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "Enter a valid group ID"
 msgctxt "GroupChatJoiningContent|"
 msgid "Enter a valid group address"
-msgstr "Geçerli bir grup kimliği girin"
+msgstr "Geçerli bir grup adresi girin"
 
 #: src/qml/elements/GroupChatJoiningContent.qml:51
-#, fuzzy
-#| msgctxt "GroupChatJoiningContent|"
-#| msgid "Nickname (optional):"
 msgctxt "GroupChatJoiningContent|"
 msgid "Nickname (optional)"
-msgstr "Takma ad (isteğe bağlı):"
+msgstr "Takma ad (isteğe bağlı)"
 
 #: src/qml/elements/GroupChatJoiningContent.qml:61
-#, fuzzy, qt-format
-#| msgctxt "GroupChatCreationContent|"
-#| msgid "The group %1 could not be joined%2"
+#, qt-format
 msgctxt ""
 "GroupChatJoiningContent|%1 is a group JID, %2 is either empty or ': ' "
 "followed by an error message"
@@ -3129,13 +2945,12 @@ msgstr "Yasakla"
 #: src/qml/elements/GroupChatUserKeyAuthenticationPage.qml:19
 msgctxt "GroupChatUserKeyAuthenticationPage|"
 msgid "Step 1: Scan the <b>participant's</b> QR code"
-msgstr "1. Adım: <b>Katılımcının</b>’nın kare kodunu tara"
+msgstr "1. Adım: <b>Katılımcının</b>’nın karekodunu tara"
 
 #: src/qml/elements/GroupChatUserKeyAuthenticationPage.qml:21
 msgctxt "GroupChatUserKeyAuthenticationPage|"
 msgid "Step 2: Let the participant scan <b>your</b> QR code"
-msgstr ""
-"2. Adım: Katılımcının, <b>sizin</b> kare kodunuzu taramasına izin verin"
+msgstr "2. Adım: Katılımcının, <b>sizin</b> karekodunuzu taramasına izin verin"
 
 #: src/qml/elements/GroupChatUserKeyAuthenticationPage.qml:24
 msgctxt "GroupChatUserKeyAuthenticationPage|"
@@ -3148,12 +2963,9 @@ msgid "Take a picture"
 msgstr "Resim Çek"
 
 #: src/qml/elements/ImageCaptureDialog.qml:24
-#, fuzzy
-#| msgctxt "MediaUtils|"
-#| msgid "Take picture"
 msgctxt "ImageCaptureDialog|"
 msgid "Take picture"
-msgstr "Resim çek"
+msgstr "Resim Çek"
 
 #: src/qml/elements/KeyAuthenticationPage.qml:26
 msgctxt "KeyAuthenticationPage|"
@@ -3169,7 +2981,7 @@ msgstr "Açıklama göster"
 #: src/qml/elements/KeyAuthenticationPage.qml:28
 msgctxt "KeyAuthenticationPage|"
 msgid "Scan QR codes"
-msgstr "Kare kodları tara"
+msgstr "Karekodları tara"
 
 #: src/qml/elements/KeyAuthenticationPage.qml:39
 msgctxt "KeyAuthenticationPage|"
@@ -3220,7 +3032,7 @@ msgstr "Oturum Aç"
 #: src/qml/elements/LoginArea.qml:35
 msgctxt "LoginArea|"
 msgid "Scan login QR code"
-msgstr "Oturum Açma Kare Kodunu Tara"
+msgstr "Oturum Açma Karekodunu Tara"
 
 #: src/qml/elements/LoginArea.qml:52
 msgctxt "LoginArea|"
@@ -3233,91 +3045,61 @@ msgid "Connecting…"
 msgstr "Bağlanıyor…"
 
 #: src/qml/elements/MediaPlayerControl.qml:33
-#, fuzzy
-#| msgctxt "Audio|"
-#| msgid "Pause"
 msgctxt "MediaPlayerControl|"
 msgid "Pause"
 msgstr "Duraklat"
 
 #: src/qml/elements/MediaPlayerControl.qml:33
-#, fuzzy
-#| msgctxt "Audio|"
-#| msgid "Play"
 msgctxt "MediaPlayerControl|"
 msgid "Play"
-msgstr "Oynat"
+msgstr "Oynat/Çal"
 
 #: src/qml/elements/MediaViewer.qml:92
-#, fuzzy
-#| msgctxt "ProviderPage|"
-#| msgid "Choose a Provider"
 msgctxt "MediaViewer|"
 msgid "Close media viewer"
-msgstr "Sağlayıcı Seç"
+msgstr "Ortam görüntüleyicisini kapat"
 
 #: src/qml/elements/MediaViewer.qml:116
-#, fuzzy
-#| msgctxt "ProviderChatDetailsDialog|"
-#| msgid "Provider Details"
 msgctxt "MediaViewer|"
 msgid "Hide details"
-msgstr "Sağlayıcı Ayrıntıları"
+msgstr "Ayrıntıları gizle"
 
 #: src/qml/elements/MediaViewer.qml:116
-#, fuzzy
-#| msgctxt "MessageReactionDetailsButton|"
-#| msgid "Show details"
 msgctxt "MediaViewer|"
 msgid "Show details"
 msgstr "Ayrıntıları göster"
 
 #: src/qml/elements/MediaViewer.qml:122
-#, fuzzy
-#| msgctxt "RosterItemDelegate|"
-#| msgid "No messages yet"
 msgctxt "MediaViewer|"
 msgid "Go to message"
-msgstr "Henüz bir ileti yok"
+msgstr "İletiye git"
 
 #: src/qml/elements/MediaViewer.qml:129
-#, fuzzy
-#| msgctxt "ContactDetailsContent|"
-#| msgid "Remove"
 msgctxt "MediaViewer|"
 msgid "Remove"
 msgstr "Kaldır"
 
 #: src/qml/elements/MediaViewer.qml:139
-#, fuzzy
-#| msgctxt "ChatMessageContextMenu|"
-#| msgid "Open file in folder"
 msgctxt "MediaViewer|"
 msgid "Open in folder"
-msgstr "Dosyanın klasörünü aç"
+msgstr "Klasörde aç"
 
 #: src/qml/elements/MediaViewer.qml:146
 msgctxt "MediaViewer|"
 msgid "Open externally"
-msgstr ""
+msgstr "Dış uygulamada aç"
 
 #: src/qml/elements/MediaViewer.qml:167
 msgctxt "MediaViewer|"
 msgid "Message"
-msgstr ""
+msgstr "İleti"
 
 #: src/qml/elements/MediaViewer.qml:175
-#, fuzzy
-#| msgctxt "MediumSendingPreview|"
-#| msgid "Description"
 msgctxt "MediaViewer|"
 msgid "Description"
 msgstr "Açıklama"
 
 #: src/qml/elements/MediaViewer.qml:184
-#, fuzzy
-#| msgctxt "VCardModel|"
-#| msgid "Name"
 msgctxt "MediaViewer|"
 msgid "Name"
 msgstr "Ad"
@@ -3325,22 +3107,22 @@ msgstr "Ad"
 #: src/qml/elements/MediaViewer.qml:193
 msgctxt "MediaViewer|"
 msgid "Size"
-msgstr ""
+msgstr "Büyüklük"
 
 #: src/qml/elements/MediaViewer.qml:201
 msgctxt "MediaViewer|"
 msgid "Sent/Received"
-msgstr ""
+msgstr "Gönderildi/Alındı"
 
 #: src/qml/elements/MediaViewer.qml:247
 msgctxt "MediaViewer|"
 msgid "Previous"
-msgstr ""
+msgstr "Önceki"
 
 #: src/qml/elements/MediaViewer.qml:254
 msgctxt "MediaViewer|"
 msgid "Next"
-msgstr ""
+msgstr "Sonraki"
 
 #: src/qml/elements/MediumSendingPreview.qml:47
 msgctxt "MediumSendingPreview|"
@@ -3502,9 +3284,7 @@ msgid "Organization"
 msgstr "Organizasyon"
 
 #: src/qml/elements/PublicGroupChatSearchDialog.qml:20
-#, fuzzy, qt-format
-#| msgctxt "PublicGroupChatSearchDialog|"
-#| msgid "Search public groups (%1)"
+#, qt-format
 msgctxt ""
 "PublicGroupChatSearchDialog|%1 is 'number of visible groups/total number of "
 "groups', e.g. '5/20'"
@@ -3522,9 +3302,7 @@ msgid "Retry"
 msgstr "Yeniden Dene"
 
 #: src/qml/elements/PublicGroupChatSearchDialog.qml:179
-#, fuzzy, qt-format
-#| msgctxt "PublicGroupChatSearchDialog|"
-#| msgid "The public groups could not be retrieved: %1"
+#, qt-format
 msgctxt "PublicGroupChatSearchDialog|%1 is an error message"
 msgid "The public groups could not be retrieved: %1"
 msgstr "Genel gruplar alınamadı: %1"
@@ -3537,7 +3315,7 @@ msgstr "Kişi eklendi — 2. adımla sürdürün"
 #: src/qml/elements/QrCodeScanningArea.qml:54
 msgctxt "QrCodeScanningArea|"
 msgid "This QR code does not contain a contact"
-msgstr "Bu kare kod, bir kişi içermiyor"
+msgstr "Bu karekod, bir kişi içermiyor"
 
 #: src/qml/elements/QrCodeScanningArea.qml:64
 msgctxt "QrCodeScanningArea|"
@@ -3553,17 +3331,17 @@ msgstr "Kişiye güvenme kararı verildi — 2. adımla sürdürün"
 #: src/qml/elements/QrCodeScanningArea.qml:73
 msgctxt "QrCodeScanningArea|"
 msgid "This QR code is not for your other device"
-msgstr "Bu kare kod, diğer aygıtınız için değil"
+msgstr "Bu karekod, diğer aygıtınız için değil"
 
 #: src/qml/elements/QrCodeScanningArea.qml:75
 msgctxt "QrCodeScanningArea|"
 msgid "This QR code is not for your contact"
-msgstr "Bu kare kod, kişiniz için değil"
+msgstr "Bu karekod, kişiniz için değil"
 
 #: src/qml/elements/QrCodeScanningArea.qml:82
 msgctxt "QrCodeScanningArea|"
 msgid "This QR code is not for trust decisions"
-msgstr "Bu kare kod, güvenme kararları için değil"
+msgstr "Bu karekod, güvenme kararları için değil"
 
 #: src/qml/elements/QrCodeScanningArea.qml:101
 msgctxt "QrCodeScanningArea|"
@@ -3699,12 +3477,12 @@ msgstr "Video kaydet"
 #: src/qml/elements/VideoRecordingDialog.qml:31
 msgctxt "VideoRecordingDialog|"
 msgid "Stop recording"
-msgstr ""
+msgstr "Kaydı durdur"
 
 #: src/qml/elements/VideoRecordingDialog.qml:31
 msgctxt "VideoRecordingDialog|"
 msgid "Start recording"
-msgstr ""
+msgstr "Kaydı başlat"
 
 #: src/qml/EmptyChatPage.qml:31
 msgctxt "EmptyChatPage|"
@@ -3749,7 +3527,7 @@ msgstr "Tüm kullanılabilir eylemleri görmek için bir hesap etkinleştir"
 #: src/qml/GlobalDrawer.qml:178
 msgctxt "GlobalDrawer|"
 msgid "Add contact by QR code"
-msgstr "Kare kod ile kişi ekle"
+msgstr "Karekod ile kişi ekle"
 
 #: src/qml/GlobalDrawer.qml:185
 msgctxt "GlobalDrawer|"
@@ -3787,33 +3565,24 @@ msgid "About"
 msgstr "Hakkında"
 
 #: src/qml/Main.qml:181
-#, fuzzy, qt-format
-#| msgctxt "ChatPage|"
-#| msgid "Unblocked %1"
+#, qt-format
 msgctxt "Main|%1 is a JID"
 msgid "Unblocked %1"
-msgstr "%1 engeli kaldırıldı"
+msgstr "Engeli kaldırıldı: %1"
 
 #: src/qml/Main.qml:181
-#, fuzzy
-#| msgctxt "ChatPage|"
-#| msgid "Undo"
 msgctxt "Main|"
 msgid "Undo"
 msgstr "Geri Al"
 
 #: src/qml/Main.qml:188
-#, fuzzy, qt-format
-#| msgctxt "ChatPage|"
-#| msgid "Could not block %1: %2"
+#, qt-format
 msgctxt "Main|%1 is a JID, %2 an error message"
 msgid "Could not block %1: %2"
 msgstr "%1 engellenemedi: %2"
 
 #: src/qml/Main.qml:192
-#, fuzzy, qt-format
-#| msgctxt "ChatPage|"
-#| msgid "Could not unblock %1: %2"
+#, qt-format
 msgctxt "Main|%1 is a JID, %2 an error message"
 msgid "Could not unblock %1: %2"
 msgstr "%1 engeli kaldırılamadı: %2"
@@ -3821,12 +3590,12 @@ msgstr "%1 engeli kaldırılamadı: %2"
 #: src/qml/QrCodeOnboardingPage.qml:27
 msgctxt "QrCodeOnboardingPage|"
 msgid "Scan a QR Code"
-msgstr "Kare Kod tara"
+msgstr "Karekod tara"
 
 #: src/qml/QrCodeOnboardingPage.qml:29
 msgctxt "QrCodeOnboardingPage|"
 msgid "Scan QR code"
-msgstr "Kare kod tara"
+msgstr "Karekod tara"
 
 #: src/qml/QrCodeOnboardingPage.qml:29
 msgctxt "QrCodeOnboardingPage|"
@@ -3836,7 +3605,7 @@ msgstr "Açıklama göster"
 #: src/qml/QrCodeOnboardingPage.qml:51
 msgctxt "QrCodeOnboardingPage|"
 msgid "Scan your old device's login QR code"
-msgstr "Eski aygıtınızın oturum açma kare kodunu tarayın"
+msgstr "Eski aygıtınızın oturum açma karekodunu tarayın"
 
 #: src/qml/QrCodeOnboardingPage.qml:58
 msgctxt "QrCodeOnboardingPage|"
@@ -3844,13 +3613,13 @@ msgid ""
 "You can display the QR code in the account details of your old device via "
 "Show login QR code"
 msgstr ""
-"Oturum açma kare kodunu göster seçeneği ile eski aygıtınızın kare kodunu "
-"hesap ayrıntılarında görüntüleyebilirsiniz"
+"Oturum açma karekodunu göster seçeneği ile eski aygıtınızın karekodunu hesap "
+"ayrıntılarında görüntüleyebilirsiniz"
 
 #: src/qml/QrCodeOnboardingPage.qml:99
 msgctxt "QrCodeOnboardingPage|"
 msgid "This QR code is not a valid login QR code."
-msgstr "Bu kare kod, geçerli bir oturum açmak kare kodu değil."
+msgstr "Bu karekod, geçerli bir oturum açmak karekodu değil."
 
 #: src/qml/QrCodeOnboardingPage.qml:106
 msgctxt "QrCodeOnboardingPage|"
@@ -3885,25 +3654,16 @@ msgstr ""
 "oldu"
 
 #: src/qml/registration/CustomDataFormCard.qml:23
-#, fuzzy
-#| msgctxt "CustomDataFormArea|"
-#| msgid "Enter additional information"
 msgctxt "CustomDataFormCard|"
 msgid "Enter additional information"
 msgstr "Ek bilgi gir"
 
 #: src/qml/registration/CustomDataFormCard.qml:27
-#, fuzzy
-#| msgctxt "CustomDataFormArea|"
-#| msgid "The provider has requested more information"
 msgctxt "CustomDataFormCard|"
 msgid "The provider has requested more information"
 msgstr "Sağlayıcı ek bilgiler istedi"
 
 #: src/qml/registration/CustomDataFormCard.qml:28
-#, fuzzy
-#| msgctxt "CustomDataFormArea|"
-#| msgid "Not everything may be required"
 msgctxt "CustomDataFormCard|"
 msgid "Not everything may be required"
 msgstr "Her şey zorunlu olmayabilir"
@@ -3924,9 +3684,6 @@ msgid "Enter your desired credentials"
 msgstr "İstediğiniz oturum açma bilgilerini girin"
 
 #: src/qml/registration/ManualRegistrationPage.qml:70
-#, fuzzy
-#| msgctxt "ManualRegistrationPage|"
-#| msgid "Display Name"
 msgctxt "ManualRegistrationPage|"
 msgid "Display name"
 msgstr "Görüntü adı"
@@ -4171,9 +3928,7 @@ msgid "Unknown size"
 msgstr "Bilinmeyen boyut"
 
 #: src/RosterController.cpp:127
-#, fuzzy, qt-format
-#| msgctxt "RosterController|"
-#| msgid "%1 could not be added: %2"
+#, qt-format
 msgctxt "RosterController|%1 is a JID, %2 an error message"
 msgid "%1 could not be added: %2"
 msgstr "%1 eklenemedi: %2"
@@ -4189,11 +3944,7 @@ msgid "Could not rename contact as a result of not being connected."
 msgstr "Bağlantı olmadığından dolayı kişi yeniden adlandırılamadı."
 
 #: src/RosterController.cpp:154
-#, fuzzy, qt-format
-#| msgctxt "RosterController|"
-#| msgid ""
-#| "Requesting to see the personal data of %1 failed because of a connection "
-#| "problem: %2"
+#, qt-format
 msgctxt "RosterController|%1 is a contact JID, %2 an error message"
 msgid ""
 "Requesting to see the personal data of %1 failed because of a connection "
@@ -4203,17 +3954,13 @@ msgstr ""
 "başarısız oldu: %2"
 
 #: src/RosterController.cpp:167
-#, fuzzy, qt-format
-#| msgctxt "RosterController|"
-#| msgid "Allowing %1 to see your personal data failed"
+#, qt-format
 msgctxt "RosterController|%1 is a contact JID"
 msgid "Allowing %1 to see your personal data failed"
 msgstr "%1 kişisinin sizin kişisel verinizi görme isteği başarısız oldu"
 
 #: src/RosterController.cpp:179
-#, fuzzy, qt-format
-#| msgctxt "RosterController|"
-#| msgid "Stopping %1 to see your personal data failed"
+#, qt-format
 msgctxt "RosterController|%1 is a contact JID"
 msgid "Stopping %1 to see your personal data failed"
 msgstr ""
@@ -4262,12 +4009,151 @@ msgstr "E-posta"
 #: src/VCardModel.cpp:135
 msgctxt "VCardModel|"
 msgid "Birthday"
-msgstr "Doğum günü"
+msgstr "Yaş günü"
 
 #: src/VCardModel.cpp:142
 msgctxt "VCardModel|"
 msgid "Website"
 msgstr "Web sitesi"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid "Disable encryption"
+#~ msgstr "Şifrelemeyi devre dışı bırak"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid "They are only sent if you disable the encryption for this chat"
+#~ msgstr ""
+#~ "Bunlar yalnızca bu sohbet için olan şifrelemeyi devre dışı bırakırsanız "
+#~ "gönderilir."
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid ""
+#~ "Messages cannot be encrypted because the group members only use legacy "
+#~ "OMEMO - They are sent if you allow it for this chat"
+#~ msgstr ""
+#~ "İletiler şifrelenemiyor; çünkü grup üyeleri eski tür OMEMO şifrelemesi "
+#~ "kullanıyorlar; bu sohbet izin verirseniz gönderilirler."
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid ""
+#~ "Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
+#~ "sent if you allow it for this chat"
+#~ msgstr ""
+#~ "İletiler şifrelenemiyor; çünkü %1 eski tür OMEMO şifrelemesi kullanıyor; "
+#~ "bu sohbet izin verirseniz gönderilirler."
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid "Allow legacy OMEMO"
+#~ msgstr "Eski OMEMO türüne izin ver"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid "Changing encryption…"
+#~ msgstr "Şifreleme değiştiriliyor…"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid ""
+#~ "Messages cannot be encrypted because you have no other devices supporting "
+#~ "encryption - %1"
+#~ msgstr ""
+#~ "İletiler şifrelenemiyor; çünkü şifrelemeyi destekleyen başka hiçbir "
+#~ "aygıtınız yok — %1"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid "Disabling encryption…"
+#~ msgstr "Şifreleme devre dışı bırakılıyor…"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid ""
+#~ "Messages cannot be encrypted because the group members have no devices "
+#~ "supporting encryption - %1"
+#~ msgstr ""
+#~ "İletiler şifrelenemiyor; çünkü grup üyelerinin şifrelemeyi destekleyen "
+#~ "aygıtları yok — %1"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid ""
+#~ "Messages cannot be encrypted because %1 has no devices supporting "
+#~ "encryption - %2"
+#~ msgstr ""
+#~ "İletiler şifrelenemiyor; çünkü %1 kişisinin şifrelemeyi destekleyen "
+#~ "aygıtı yok — %2"
+
+#~ msgctxt "ChatHintModel|"
+#~ msgid ""
+#~ "Messages cannot be encrypted because there are no trusted devices - %1"
+#~ msgstr "İletiler şifrelenemiyor; çünkü güvenilen hiçbir aygıt yok — %1"
+
+#~ msgctxt "EncryptionKeyModel|"
+#~ msgid "Device with legacy OMEMO"
+#~ msgstr "Eski OMEMO kullanan aygıt"
+
+#~ msgctxt "MessageController|"
+#~ msgid "Message could not be encrypted because there are no trusted devices."
+#~ msgstr "İleti şifrelenemedi; çünkü güvenilen hiçbir aygıt yok."
+
+#~ msgctxt "MessageController|"
+#~ msgid "legacy OMEMO"
+#~ msgstr "Eski OMEMO"
+
+#~ msgctxt "AccountDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange. Legacy OMEMO "
+#~ "is used for devices not supporting OMEMO 2. It only encrypts the message "
+#~ "text, not other data such as read markers or reactions. Files are not "
+#~ "sent to those devices."
+#~ msgstr ""
+#~ "OMEMO 2 ile uçtan uca şifreleme, sizden ve sohbet ortaklarınızdan başka "
+#~ "hiç kimsenin, gönderdiğiniz verileri okuyamamasını veya değiştirememesini "
+#~ "sağlar. Eski OMEMO, OMEMO 2’yi desteklemeyen aygıtlar için kullanılır. "
+#~ "Yalnızca ileti metnini şifreler, okuma işaretleri veya tepkiler gibi "
+#~ "diğer verileri şifrelemez. Dosyalar bu aygıtlara gönderilmez."
+
+#~ msgctxt "AccountDetailsContent|"
+#~ msgid "OMEMO 2 and legacy OMEMO"
+#~ msgstr "OMEMO 2 ve eski OMEMO"
+
+#~ msgctxt "AccountDetailsContent|"
+#~ msgid "No encryption"
+#~ msgstr "Şifreleme yok"
+
+#~ msgctxt "RosterItemDetailsContent|"
+#~ msgid "Encryption"
+#~ msgstr "Şifreleme"
+
+#~ msgctxt "RosterItemDetailsContent|"
+#~ msgid "Selected encryption"
+#~ msgstr "Seçili şifreleme"
+
+#~ msgctxt "RosterItemDetailsContent|"
+#~ msgid ""
+#~ "End-to-end encryption with OMEMO 2 ensures that nobody else than you and "
+#~ "your chat partners can read or modify the data you exchange. Legacy OMEMO "
+#~ "is used for devices not supporting OMEMO 2. It only encrypts the message "
+#~ "text, not other data such as read markers or reactions. Files are not "
+#~ "sent to those devices."
+#~ msgstr ""
+#~ "OMEMO 2 ile uçtan uca şifreleme, sizden ve sohbet ortaklarınızdan başka "
+#~ "hiç kimsenin, gönderdiğiniz verileri okuyamamasını veya değiştirememesini "
+#~ "sağlar. Eski OMEMO, OMEMO 2’yi desteklemeyen aygıtlar için kullanılır. "
+#~ "Yalnızca ileti metnini şifreler, okuma işaretleri veya tepkiler gibi "
+#~ "diğer verileri şifrelemez. Dosyalar bu aygıtlara gönderilmez."
+
+#~ msgctxt "RosterItemDetailsContent|"
+#~ msgid "OMEMO 2"
+#~ msgstr "OMEMO 2"
+
+#~ msgctxt "RosterItemDetailsContent|"
+#~ msgid "OMEMO 2 and legacy OMEMO"
+#~ msgstr "OMEMO 2 ve eski OMEMO"
+
+#~ msgctxt "RosterItemDetailsContent|"
+#~ msgid "No encryption"
+#~ msgstr "Şifreleme yok"
+
+#~ msgctxt "ChatMessageContextMenu|"
+#~ msgid "Resend unencrypted"
+#~ msgstr "Şifresiz Olarak Yeniden Gönder"
 
 #~ msgctxt "ContactDetailsContent|"
 #~ msgid "Block all communication including status and notifications"
@@ -4288,14 +4174,6 @@ msgstr "Web sitesi"
 #~ msgctxt "GlobalDrawer|%1 is a JID, %2 an error message"
 #~ msgid "Could not unblock %1: %2"
 #~ msgstr "%1 engeli kaldırılamadı: %2"
-
-#~ msgctxt "QObject|"
-#~ msgid "dd MMM at hh:mm"
-#~ msgstr "dd MMM, hh:mm"
-
-#~ msgctxt "MessageModel|"
-#~ msgid "Reaction could not be sent: %1"
-#~ msgstr "Tepki gönderilemedi: %1"
 
 #~ msgctxt "AccountDetailsContent|"
 #~ msgid "Enter correct password"
@@ -4325,6 +4203,10 @@ msgstr "Web sitesi"
 #~ msgid "The address must have the form <b>group@server</b>"
 #~ msgstr "Sohbet adresinin biçimi <b>grup@sunucu</b> olmalıdır"
 
+#~ msgctxt "MessageModel|"
+#~ msgid "Reaction could not be sent: %1"
+#~ msgstr "Tepki gönderilemedi: %1"
+
 #~ msgctxt "GroupChatJoiningContent|"
 #~ msgid "The group %1 could not be joined%2"
 #~ msgstr "%1 grubuna katılınamadı%2"
@@ -4340,6 +4222,10 @@ msgstr "Web sitesi"
 #~ msgctxt "GlobalDrawer|"
 #~ msgid "Could not unblock %1: %2"
 #~ msgstr "%1 engeli kaldırılamadı: %2"
+
+#~ msgctxt "QObject|"
+#~ msgid "dd MMM at hh:mm"
+#~ msgstr "dd MMM, hh:mm"
 
 #~ msgctxt "ChatPage|"
 #~ msgid "Details…"
