@@ -18,6 +18,10 @@ AuthenticatedEncryptionKeyModel::~AuthenticatedEncryptionKeyModel()
 
 void AuthenticatedEncryptionKeyModel::setUp()
 {
+    if (accountJid().isEmpty() || !encryptionController()) {
+        return;
+    }
+
     connect(encryptionController(), &EncryptionController::ownDeviceChanged, this, &AuthenticatedEncryptionKeyModel::updateKeys, Qt::UniqueConnection);
     watchDevices(accountJid());
 }

@@ -33,11 +33,11 @@ void AuthenticatableEncryptionKeyModel::setChatJid(const QString &newChatJid)
 
 void AuthenticatableEncryptionKeyModel::setUp()
 {
-    // Avoid setup when EncryptionKeyModel::setAccountJid() or EncryptionKeyModel::setEncryptionController() are called before setChatJid() is called
-    // once.
-    if (!accountJid().isEmpty() && !m_chatJid.isEmpty() && encryptionController()) {
-        watchDevices(m_chatJid);
+    if (accountJid().isEmpty() || m_chatJid.isEmpty() || !encryptionController()) {
+        return;
     }
+
+    watchDevices(m_chatJid);
 }
 
 void AuthenticatableEncryptionKeyModel::updateKeys()

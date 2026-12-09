@@ -59,10 +59,7 @@ void EncryptionKeyModel::setEncryptionController(EncryptionController *newEncryp
 {
     if (m_encryptionController != newEncryptionController) {
         m_encryptionController = newEncryptionController;
-
-        if (!m_accountJid.isEmpty()) {
-            setUp();
-        }
+        setUp();
     }
 }
 
@@ -76,10 +73,7 @@ void EncryptionKeyModel::setAccountJid(const QString &newAccountJid)
     if (m_accountJid != newAccountJid) {
         m_accountJid = newAccountJid;
         Q_EMIT accountJidChanged();
-
-        if (m_encryptionController) {
-            setUp();
-        }
+        setUp();
     }
 }
 
