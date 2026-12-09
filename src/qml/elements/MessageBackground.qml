@@ -124,7 +124,8 @@ Item {
 		ScalableText {
 			text: {
 				if (!root.message.isEncrypted) {
-					if (root.message.chatController.isEncryptionEnabled) {
+					// Set a warning text for unencrypted messages. Messages that could not be decrypted are only marked by an icon.
+					if (root.message.chatController.isEncryptionEnabled && !root.message.isUndecryptable) {
 						// Encryption is set for the current chat but this message is unencrypted.
 						return qsTr("Unencrypted")
 					}

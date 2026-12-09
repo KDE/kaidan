@@ -263,6 +263,9 @@ public:
     QXmpp::EncryptionMethod encryption = QXmpp::NoEncryption;
     // ID of this message's sender's public long-term end-to-end encryption key.
     QByteArray senderKey;
+    // True if the message is encrypted but could not be decrypted. Its body is a placeholder then
+    // and "encryption" is QXmpp::NoEncryption.
+    bool undecryptable = false;
     QXmpp::TrustLevel preciseTrustLevel = QXmpp::TrustLevel::Undecided;
     // Delivery state of the message, like if it was sent successfully or if it was already delivered
     DeliveryState deliveryState = DeliveryState::Sent;

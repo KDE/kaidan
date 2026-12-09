@@ -105,6 +105,7 @@ QList<Message> MessageDb::_fetchMessagesFromQuery(QSqlQuery &query)
     int idxBody = rec.indexOf(QStringLiteral("body"));
     int idxEncryption = rec.indexOf(QStringLiteral("encryption"));
     int idxSenderKey = rec.indexOf(QStringLiteral("senderKey"));
+    int idxUndecryptable = rec.indexOf(QStringLiteral("undecryptable"));
     int idxDeliveryState = rec.indexOf(QStringLiteral("deliveryState"));
     int idxIsSpoiler = rec.indexOf(QStringLiteral("isSpoiler"));
     int idxSpoilerHint = rec.indexOf(QStringLiteral("spoilerHint"));
@@ -155,6 +156,7 @@ QList<Message> MessageDb::_fetchMessagesFromQuery(QSqlQuery &query)
         msg.setPreparedBody(query.value(idxBody).toString());
         msg.encryption = QXmpp::EncryptionMethod(query.value(idxEncryption).toInt());
         msg.senderKey = query.value(idxSenderKey).toByteArray();
+        msg.undecryptable = query.value(idxUndecryptable).toBool();
         msg.deliveryState = query.value(idxDeliveryState).value<Enums::DeliveryState>();
         msg.isSpoiler = query.value(idxIsSpoiler).toBool();
         msg.spoilerHint = query.value(idxSpoilerHint).toString();
@@ -231,6 +233,9 @@ QSqlRecord MessageDb::createUpdateRecord(const Message &oldMsg, const Message &n
     }
     if (oldMsg.senderKey != newMsg.senderKey) {
         rec.append(createSqlField(QStringLiteral("senderKey"), newMsg.senderKey));
+    }
+    if (oldMsg.undecryptable != newMsg.undecryptable) {
+        rec.append(createSqlField(QStringLiteral("undecryptable"), newMsg.undecryptable));
     }
     if (oldMsg.deliveryState != newMsg.deliveryState) {
         rec.append(createSqlField(QStringLiteral("deliveryState"), int(newMsg.deliveryState)));
@@ -1120,6 +1125,7 @@ void MessageDb::_addMessage(const Message &message)
         {u"body", message.body()},
         {u"encryption", int(message.encryption)},
         {u"senderKey", message.senderKey},
+        {u"undecryptable", message.undecryptable},
         {u"deliveryState", int(message.deliveryState)},
         {u"isSpoiler", message.isSpoiler},
         {u"spoilerHint", message.spoilerHint},

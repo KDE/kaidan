@@ -674,6 +674,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
             encryptionName = QXmpp::E2ee::name(encryptionNamespace);
         }
 
+        message.undecryptable = true;
         message.setPreparedBody(
             tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(encryptionName));
     } else {
@@ -896,8 +897,10 @@ bool MessageController::handleCorrection(const Message &message,
         // A message encrypted with OMEMO 2 is only replaced by a correction encrypted with OMEMO 2,
         // since the marker of a correction is in the clear with OMEMO 0, so a server could make it
         // reference another message. Other corrections are kept as new messages.
-        const auto isDowngrade =
-            storedMessage.encryption == QXmpp::Omemo2 ? message.encryption != QXmpp::Omemo2 : storedMessage.isEncrypted() && !message.isEncrypted();
+        // A message that could not be decrypted is encrypted as well.
+        const auto isDowngrade = storedMessage.encryption == QXmpp::Omemo2
+            ? message.encryption != QXmpp::Omemo2
+            : (storedMessage.isEncrypted() || storedMessage.undecryptable) && !message.isEncrypted();
 
         // Kaidan's own limits must not cause the message to be lost.
         if (isDowngrade || !MessageDb::instance()->_isMessageModifiable(storedMessage, message.isOwn, message.timestamp)) {
@@ -913,6 +916,7 @@ bool MessageController::handleCorrection(const Message &message,
         storedMessage.setPreparedBody(message.body());
         storedMessage.encryption = message.encryption;
         storedMessage.senderKey = message.senderKey;
+        storedMessage.undecryptable = message.undecryptable;
         storedMessage.isSpoiler = message.isSpoiler;
         storedMessage.spoilerHint = message.spoilerHint;
         storedMessage.groupChatInvitation = message.groupChatInvitation;

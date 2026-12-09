@@ -434,21 +434,21 @@ void Database::createNewDatabase()
                                                                           "FOREIGN KEY(chatJid) REFERENCES " DB_TABLE_CHATS " (jid)"));
 
     // messages
-    execQuery(
-        query,
-        SQL_CREATE_TABLE(
-            DB_TABLE_MESSAGES,
-            SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(isOwn, SQL_BOOL_NOT_NULL)
-                SQL_ATTRIBUTE(groupChatSenderId, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT) SQL_ATTRIBUTE(stanzaId, SQL_TEXT)
-                    SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(replyTo, SQL_TEXT) SQL_ATTRIBUTE(replyId, SQL_TEXT) SQL_ATTRIBUTE(replyQuote, SQL_TEXT)
-                        SQL_ATTRIBUTE(timestamp, SQL_TEXT) SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                            SQL_ATTRIBUTE(senderKey, SQL_BLOB) SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL)
-                                SQL_ATTRIBUTE(spoilerHint, SQL_TEXT) SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) SQL_ATTRIBUTE(groupChatInviterJid, SQL_TEXT)
-                                    SQL_ATTRIBUTE(groupChatInviteeJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatInvitationJid, SQL_TEXT)
-                                        SQL_ATTRIBUTE(groupChatToken, SQL_TEXT) SQL_ATTRIBUTE(errorText, SQL_TEXT) SQL_ATTRIBUTE(marked, SQL_BOOL_NOT_NULL)
-                                            SQL_ATTRIBUTE(removed, SQL_BOOL_NOT_NULL)
-                                                SQL_ATTRIBUTE(retractionState,
-                                                              SQL_INTEGER_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
+    execQuery(query,
+              SQL_CREATE_TABLE(
+                  DB_TABLE_MESSAGES,
+                  SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(isOwn, SQL_BOOL_NOT_NULL)
+                      SQL_ATTRIBUTE(groupChatSenderId, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT) SQL_ATTRIBUTE(stanzaId, SQL_TEXT)
+                          SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(replyTo, SQL_TEXT) SQL_ATTRIBUTE(replyId, SQL_TEXT)
+                              SQL_ATTRIBUTE(replyQuote, SQL_TEXT) SQL_ATTRIBUTE(timestamp, SQL_TEXT) SQL_ATTRIBUTE(body, SQL_TEXT)
+                                  SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(senderKey, SQL_BLOB) SQL_ATTRIBUTE(undecryptable, SQL_BOOL_NOT_NULL)
+                                      SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(spoilerHint, SQL_TEXT)
+                                          SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) SQL_ATTRIBUTE(groupChatInviterJid, SQL_TEXT)
+                                              SQL_ATTRIBUTE(groupChatInviteeJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatInvitationJid, SQL_TEXT)
+                                                  SQL_ATTRIBUTE(groupChatToken, SQL_TEXT) SQL_ATTRIBUTE(errorText, SQL_TEXT)
+                                                      SQL_ATTRIBUTE(marked, SQL_BOOL_NOT_NULL) SQL_ATTRIBUTE(removed, SQL_BOOL_NOT_NULL) SQL_ATTRIBUTE(
+                                                          retractionState,
+                                                          SQL_INTEGER_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
     execQuery(query,
               SQL_CREATE_TABLE(DB_TABLE_MESSAGE_REACTIONS,
                                SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL)
@@ -1844,6 +1844,39 @@ std::span<const Database::Migration> Database::migrations()
          [](QSqlQuery &query) {
              // Rename the column "keyId" of the OMEMO devices to "key" since it stores their identity keys.
              execQuery(query, QStringLiteral("ALTER TABLE omemoDevices RENAME COLUMN keyId TO key"));
+         }},
+        {66,
+         [](QSqlQuery &query) {
+             // Add the column "undecryptable".
+             execQuery(
+                 query,
+                 SQL_CREATE_TABLE(
+                     "messages_tmp",
+                     SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(isOwn, SQL_BOOL_NOT_NULL)
+                         SQL_ATTRIBUTE(groupChatSenderId, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT)
+                             SQL_ATTRIBUTE(stanzaId, SQL_TEXT) SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(replyTo, SQL_TEXT)
+                                 SQL_ATTRIBUTE(replyId, SQL_TEXT) SQL_ATTRIBUTE(replyQuote, SQL_TEXT) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
+                                     SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(senderKey, SQL_BLOB)
+                                         SQL_ATTRIBUTE(undecryptable, SQL_BOOL_NOT_NULL) SQL_ATTRIBUTE(deliveryState, SQL_INTEGER)
+                                             SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(spoilerHint, SQL_TEXT) SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER)
+                                                 SQL_ATTRIBUTE(groupChatInviterJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatInviteeJid, SQL_TEXT)
+                                                     SQL_ATTRIBUTE(groupChatInvitationJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatToken, SQL_TEXT)
+                                                         SQL_ATTRIBUTE(errorText, SQL_TEXT) SQL_ATTRIBUTE(marked, SQL_BOOL_NOT_NULL)
+                                                             SQL_ATTRIBUTE(removed, SQL_BOOL_NOT_NULL) SQL_ATTRIBUTE(
+                                                                 retractionState,
+                                                                 SQL_INTEGER_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
+
+             execQuery(query, QStringLiteral(R"(
+			INSERT INTO messages_tmp
+			SELECT accountJid, chatJid, isOwn, groupChatSenderId, id, originId, stanzaId, replaceId,
+			replyTo, replyId, replyQuote, timestamp, body, encryption, senderKey, 0, deliveryState,
+			isSpoiler, spoilerHint, fileGroupId, groupChatInviterJid, groupChatInviteeJid,
+			groupChatInvitationJid, groupChatToken, errorText, marked, removed, retractionState
+			FROM messages
+		)"));
+
+             execQuery(query, QStringLiteral("DROP TABLE messages"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
     };
 

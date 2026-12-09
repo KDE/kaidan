@@ -389,6 +389,7 @@ SearchBarPage {
 			chatJid: root.chatController.jid
 			chatName: root.chatController.rosterItem.displayName
 			isEncrypted: model.isEncrypted
+			isUndecryptable: model.isUndecryptable
 			trustLevel: model.trustLevel
 			isGroupChatMessage: root.chatController.rosterItem.isGroupChat
 			isOwn: model.isOwn

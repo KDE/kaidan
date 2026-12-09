@@ -97,6 +97,7 @@ QHash<int, QByteArray> MessageModel::roleNames() const
     roles[Time] = QByteArrayLiteral("time");
     roles[Body] = QByteArrayLiteral("body");
     roles[IsEncrypted] = QByteArrayLiteral("isEncrypted");
+    roles[IsUndecryptable] = QByteArrayLiteral("isUndecryptable");
     roles[TrustLevel] = QByteArrayLiteral("trustLevel");
     roles[DeliveryState] = QByteArrayLiteral("deliveryState");
     roles[DeliveryStateIcon] = QByteArrayLiteral("deliveryStateIcon");
@@ -267,6 +268,8 @@ QVariant MessageModel::data(const QModelIndex &index, int role) const
         return msg.text();
     case IsEncrypted:
         return msg.isEncrypted();
+    case IsUndecryptable:
+        return msg.undecryptable;
     case TrustLevel:
         return QVariant::fromValue(msg.trustLevel());
     case DeliveryState:

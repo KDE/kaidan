@@ -85,6 +85,7 @@ public:
         Time,
         Body,
         IsEncrypted,
+        IsUndecryptable,
         TrustLevel,
         DeliveryState,
         DeliveryStateIcon,
