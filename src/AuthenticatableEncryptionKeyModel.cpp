@@ -6,7 +6,6 @@
 
 // Kaidan
 #include "Algorithms.h"
-#include "EncryptionController.h"
 
 AuthenticatableEncryptionKeyModel::AuthenticatableEncryptionKeyModel(QObject *parent)
     : EncryptionKeyModel(parent)
