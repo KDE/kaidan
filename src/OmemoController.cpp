@@ -25,7 +25,12 @@ OmemoController::OmemoController(EncryptionController *encryptionController, QXm
 QList<QXmpp::Omemo::DeviceWatch> OmemoController::watchDevices(const QList<QString> &jids)
 {
     return transform(jids, [this](const QString &jid) {
-        return m_manager->watchDevices(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()));
+        // A null JID would make QXmpp request the device lists of the own account for it.
+        if (const auto parsedJid = QXmpp::Jid::fromString(jid); parsedJid && !parsedJid->isNull()) {
+            return m_manager->watchDevices(*parsedJid);
+        }
+        qWarning() << "Could not watch the OMEMO devices of the invalid JID" << jid;
+        return QXmpp::Omemo::DeviceWatch();
     });
 }
 
