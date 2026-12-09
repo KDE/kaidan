@@ -171,7 +171,7 @@ QXmppTask<void> OmemoDb::addDevice(const Device &device)
             {u":id", device.id},
             {u":label", device.label},
             {u":labelSignature", device.labelSignature},
-            {u":keyId", device.key},
+            {u":key", device.key},
             {u":session", device.session},
             {u":unrespondedStanzasSent", device.unrespondedSentStanzasCount},
             {u":unrespondedStanzasReceived", device.unrespondedReceivedStanzasCount},
@@ -181,11 +181,11 @@ QXmppTask<void> OmemoDb::addDevice(const Device &device)
         execQuery(query,
                   QStringLiteral(R"(
                     INSERT OR REPLACE INTO )" DB_TABLE_OMEMO_DEVICES R"( (
-                        account, version, userJid, id, label, labelSignature, keyId, session, unrespondedStanzasSent,
+                        account, version, userJid, id, label, labelSignature, key, session, unrespondedStanzasSent,
                         unrespondedStanzasReceived, removalTimestamp
                     )
                     VALUES (
-                        :account, :version, :jid, :id, :label, :labelSignature, :keyId, :session, :unrespondedStanzasSent,
+                        :account, :version, :jid, :id, :label, :labelSignature, :key, :session, :unrespondedStanzasSent,
                         :unrespondedStanzasReceived, :removalTimestamp
                     )
                   )"),
@@ -329,7 +329,7 @@ QList<OmemoDb::Device> OmemoDb::_devices()
     auto query = createQuery();
     execQuery(query,
               QStringLiteral(R"(
-                SELECT version, userJid, id, label, labelSignature, keyId, unrespondedStanzasSent, unrespondedStanzasReceived, removalTimestamp,
+                SELECT version, userJid, id, label, labelSignature, key, unrespondedStanzasSent, unrespondedStanzasReceived, removalTimestamp,
                     session
                 FROM )" DB_TABLE_OMEMO_DEVICES R"(
                 WHERE account = :account

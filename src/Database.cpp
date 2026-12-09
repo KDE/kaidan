@@ -518,7 +518,7 @@ void Database::createNewDatabase()
               SQL_CREATE_TABLE(DB_TABLE_OMEMO_DEVICES,
                                SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(userJid, SQL_TEXT_NOT_NULL)
                                    SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(label, SQL_TEXT) SQL_ATTRIBUTE(labelSignature, SQL_BLOB)
-                                       SQL_ATTRIBUTE(keyId, SQL_BLOB) SQL_ATTRIBUTE(session, SQL_BLOB)
+                                       SQL_ATTRIBUTE(key, SQL_BLOB) SQL_ATTRIBUTE(session, SQL_BLOB)
                                            SQL_ATTRIBUTE(unrespondedStanzasSent, SQL_INTEGER " DEFAULT 0")
                                                SQL_ATTRIBUTE(unrespondedStanzasReceived, SQL_INTEGER " DEFAULT 0")
                                                    SQL_ATTRIBUTE(removalTimestamp, SQL_INTEGER) "PRIMARY KEY(account, version, userJid, id)"));
@@ -1995,6 +1995,11 @@ std::span<const Database::Migration> Database::migrations()
                            .arg(oldNoEncryption)
                            .arg(Enums::toIntegral(AccountSettings::EncryptionRule::NoEncryption))
                            .arg(Enums::toIntegral(AccountSettings::EncryptionRule::Omemo2AndOmemo0)));
+         }},
+        {65,
+         [](QSqlQuery &query) {
+             // Rename the column "keyId" of the OMEMO devices to "key" since it stores their identity keys.
+             execQuery(query, QStringLiteral("ALTER TABLE omemoDevices RENAME COLUMN keyId TO key"));
          }},
     };
 
