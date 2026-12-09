@@ -102,7 +102,7 @@ EncryptionKeyModel::Key EncryptionKeyModel::key(const QXmpp::Omemo::Device &devi
 {
     // Only devices using OMEMO 2 have labels.
     const auto label = device.label.isEmpty() && device.version == QXmpp::Omemo::Version::Omemo0 ? tr("Device with legacy OMEMO") : device.label;
-    return {label, QString::fromLatin1(device.fingerprint().toHex())};
+    return {label, QString::fromLatin1(device.fingerprint.toHex())};
 }
 
 void EncryptionKeyModel::setKeys(const QList<Key> &keys)

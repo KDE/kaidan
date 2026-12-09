@@ -122,7 +122,7 @@ void OmemoDbTest::testDevices()
         .id = 1,
         .label = QStringLiteral("Desktop"),
         .labelSignature = QByteArray::fromBase64("c2lnbmF0dXJlIG9mIERlc2t0b3A="),
-        .keyId = QByteArray::fromBase64("bEFLaDRQRkFlYXdyakE2aURoN0wyMzk2NTJEM2hRMgo="),
+        .key = QByteArray::fromBase64("bEFLaDRQRkFlYXdyakE2aURoN0wyMzk2NTJEM2hRMgo="),
         .session = QByteArray::fromBase64("Cs8CCAQSIQWIhBRMdJ80tLVT7ius0H1LutRLeXBid68NH90M/kwhGxohBT+2kM/wV"),
         .unrespondedSentStanzasCount = 10,
         .unrespondedReceivedStanzasCount = 11,
@@ -132,7 +132,7 @@ void OmemoDbTest::testDevices()
     deviceAlice0.version = Version::Omemo0;
     deviceAlice0.label.clear();
     deviceAlice0.labelSignature.clear();
-    deviceAlice0.keyId = QByteArray::fromBase64("BWTV6c3B2UFhYbE9OQ1d0N0ZScUhLWXpmYnY2emJoego=");
+    deviceAlice0.key = QByteArray::fromBase64("BWTV6c3B2UFhYbE9OQ1d0N0ZScUhLWXpmYnY2emJoego=");
 
     const Storage::Device deviceBob1{
         .version = Version::Omemo2,
@@ -140,7 +140,7 @@ void OmemoDbTest::testDevices()
         .id = 1,
         .label = QStringLiteral("Phone"),
         .labelSignature = QByteArray::fromBase64("c2lnbmF0dXJlIG9mIFBob25l"),
-        .keyId = QByteArray::fromBase64("WTV6c3B2UFhYbE9OQ1d0N0ZScUhLWXpmYnY2emJoego="),
+        .key = QByteArray::fromBase64("WTV6c3B2UFhYbE9OQ1d0N0ZScUhLWXpmYnY2emJoego="),
         .session = QByteArray::fromBase64("CvgCCAQSIQXZwE+G9R6ECMxKWPMidwcx3lPboUT2KEoea3B2T3vjUBohBQ7qW+Fb9Gi/"),
         .unrespondedSentStanzasCount = 20,
         .unrespondedReceivedStanzasCount = 21,
@@ -151,7 +151,7 @@ void OmemoDbTest::testDevices()
         .jid = bob,
         .id = 2,
         .label = QStringLiteral("Tablet"),
-        .keyId = QByteArray::fromBase64("U0tXcUlSVHVISzZLYUdGcW53czBtdXYxTEt2blVsbQo="),
+        .key = QByteArray::fromBase64("U0tXcUlSVHVISzZLYUdGcW53czBtdXYxTEt2blVsbQo="),
     };
 
     storage->addDevice(deviceAlice);
@@ -195,7 +195,7 @@ void OmemoDbTest::testResetAll()
     storage->setOwnDevice(Storage::OwnDevice{.id = 1, .latestPreKeyIds = {{Version::Omemo2, 1}}});
     storage->addSignedPreKey({1, "FaZmWjwqppAoMff72qTzUIktGUbi4pAmds1Cuh6OElmi", QDateTime(QDate(2022, 01, 01), QTime())});
     storage->addPreKeys({{Version::Omemo2, 1, "RZLgD0lmL2WpJbskbGKFRMZL4zqSSvU0rElmO7UwGSVt"}});
-    storage->addDevice({.jid = QStringLiteral("alice@example.org"), .id = 123, .keyId = "r4nd0m1d"});
+    storage->addDevice({.jid = QStringLiteral("alice@example.org"), .id = 123, .key = "r4nd0m1d"});
     storage->addSubscription({Version::Omemo2, QStringLiteral("alice@example.org"), QStringLiteral("user@example.org/kaidan")});
 
     storage->resetAll();
