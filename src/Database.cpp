@@ -113,18 +113,16 @@ public:
             qFatal("Cannot open database: %s", qPrintable(database.lastError().text()));
         }
 
-        // With WAL, a commit only appends to the log instead of rewriting pages via a rollback
-        // journal.
+        QSqlQuery query(database);
+        setJournalMode(query);
+#ifdef NDEBUG
         // NORMAL syncs the log only on checkpoints: After a power loss or an OS crash, the latest
         // transactions may be rolled back but the database stays consistent.
-        QSqlQuery query(database);
-        if (!query.exec(QStringLiteral("PRAGMA journal_mode = WAL")) || !query.next()
-            || query.value(0).toString().compare(QLatin1String("wal"), Qt::CaseInsensitive) != 0) {
-            qCWarning(KAIDAN_CORE_LOG) << "Could not enable write-ahead logging for database:" << query.lastError().text();
-        }
+        // The synchronous mode applies only to the current connection.
         if (!query.exec(QStringLiteral("PRAGMA synchronous = NORMAL"))) {
             qCWarning(KAIDAN_CORE_LOG) << "Could not set synchronous mode for database:" << query.lastError().text();
         }
+#endif
     }
 
     ~DbConnection()
@@ -138,6 +136,44 @@ public:
     }
 
 private:
+    // Sets the journal mode once per process via the first connection.
+    //
+    // Release builds use WAL: A commit only appends to the log instead of rewriting pages via a
+    // rollback journal.
+    // Debug builds use the rollback journal so that the database file can be inspected with other
+    // tools while Kaidan is running.
+    //
+    // The journal mode is stored in the database file and can only be changed while no other
+    // connection is open.
+    // Thus, it is changed by the first connection before any other connection is used.
+    // If that fails (e.g., because another process has opened the database), the previous mode is
+    // kept, which works as well.
+    static void setJournalMode(QSqlQuery &query)
+    {
+#ifdef NDEBUG
+        const auto journalMode = QStringLiteral("wal");
+#else
+        const auto journalMode = QStringLiteral("delete");
+#endif
+        static QMutex mutex;
+        static bool journalModeSet = false;
+
+        QMutexLocker locker(&mutex);
+        if (journalModeSet) {
+            return;
+        }
+        journalModeSet = true;
+
+        if (query.exec(QStringLiteral("PRAGMA journal_mode")) && query.next() && query.value(0).toString().compare(journalMode, Qt::CaseInsensitive) == 0) {
+            return;
+        }
+
+        if (!query.exec(QStringLiteral("PRAGMA journal_mode = ") + journalMode) || !query.next()
+            || query.value(0).toString().compare(journalMode, Qt::CaseInsensitive) != 0) {
+            qCWarning(KAIDAN_CORE_LOG) << "Could not set journal mode of database to" << journalMode << ":" << query.lastError().text();
+        }
+    }
+
     QString m_name;
 };
 
