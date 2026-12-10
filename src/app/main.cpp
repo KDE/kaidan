@@ -14,6 +14,7 @@
 
 // Qt
 #include <QApplication>
+#include <QCloseEvent>
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QDir>
@@ -41,6 +42,8 @@
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
+// std
+#include <csignal>
 // KDE
 #if __has_include("KCrash")
 #include <KCrash>
@@ -50,6 +53,9 @@
 #endif
 #if defined(Q_OS_WINDOWS)
 #include <KIconTheme>
+#endif
+#ifdef Q_OS_UNIX
+#include <KSignalHandler>
 #endif
 // KDAB
 #include <kdsingleapplication.h>
@@ -365,6 +371,34 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
 
 #ifdef Q_OS_ANDROID
     QtAndroid::hideSplashScreen();
+#endif
+
+#ifdef Q_OS_UNIX
+    // Quit cleanly on SIGINT (e.g., Ctrl+C) and SIGTERM by closing the main window.
+    // That logs out all accounts before quitting, as when the window is closed by the user.
+    // A second signal quits immediately.
+    KSignalHandler::self()->watchSignal(SIGINT);
+    KSignalHandler::self()->watchSignal(SIGTERM);
+    QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &app, [&engine, quitRequested = false](int signal) mutable {
+        if (quitRequested) {
+            qCDebug(KAIDAN_LOG) << "Received signal" << signal << "again, quitting immediately";
+            QCoreApplication::quit();
+            return;
+        }
+
+        quitRequested = true;
+        qCDebug(KAIDAN_LOG) << "Received signal" << signal << "- logging out and quitting";
+
+        if (auto *window = qobject_cast<QWindow *>(engine.rootObjects().constFirst())) {
+            // Send the close event directly instead of calling QWindow::close().
+            // Otherwise, the main window's close() after logging out is ignored and Kaidan only
+            // quits once the forced quit timer is triggered.
+            QCloseEvent closeEvent;
+            QCoreApplication::sendEvent(window, &closeEvent);
+        } else {
+            QCoreApplication::quit();
+        }
+    });
 #endif
 
     // enter qt main loop

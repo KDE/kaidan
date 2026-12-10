@@ -54,7 +54,7 @@ The following dependencies are needed by Kaidan:
 
 * [GStreamer Good Plug-ins (gst-plugins-good)][gst-plugins-good] (containing [qml6glsink][qml6glsink]) >= 1.20
 * [ICU (International Components for Unicode)][icu] >= 61
-* [KDE Frameworks][kf] >= 6.11.0 - [ECM (extra-cmake-modules)][ecm] | [KIO][kio] | [KIconThemes][kiconthemes] (for Windows) | [KItemModels][kitemmodels] | [KWindowSystem][kwindowsystem] | [Kirigami][kirigami-repo] | [Prison][prison]
+* [KDE Frameworks][kf] >= 6.11.0 - [ECM (extra-cmake-modules)][ecm] | [KCoreAddons][kcoreaddons] | [KIO][kio] | [KIconThemes][kiconthemes] (for Windows) | [KItemModels][kitemmodels] | [KWindowSystem][kwindowsystem] | [Kirigami][kirigami-repo] | [Prison][prison]
 * [KDSingleApplication][kdsingleapplication]
 * [KQuickImageEditor][kquickimageeditor] >= 0.5.0
 * [Kirigami Addons][kirigami-addons] >= 1.8.0
@@ -90,6 +90,7 @@ information on how to proceed in our [security.txt][securitytxt] or at the
 [kaidan-screenshot]: https://www.kaidan.im/images/screenshots/screenshot-horizontal.png
 [kaidan-website]: https://kaidan.im
 [kaidan-website-repo]: https://invent.kde.org/websites/kaidan-im
+[kcoreaddons]: https://invent.kde.org/frameworks/kcoreaddons
 [kcrash]: https://api.kde.org/kcrash-index.html
 [kdesecurity]: https://kde.org/info/security/
 [kdsingleapplication]: https://github.com/KDAB/KDSingleApplication

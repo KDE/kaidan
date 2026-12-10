@@ -57,7 +57,7 @@ if(NOT WIN32 AND NOT APPLE)
     find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 endif()
 
-find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS KIO Kirigami ItemModels Prison)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons KIO Kirigami ItemModels Prison)
 if (WIN32)
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS IconThemes)
 endif()
