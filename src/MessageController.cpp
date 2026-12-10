@@ -544,17 +544,14 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         isOwn = senderJid == accountJid;
     }
 
-    QString chatJid;
-    QString senderId;
-    const auto recipientJid = QXmppUtils::jidToBareJid(msg.to());
-
-    if (receivedFromGroupChat) {
-        chatJid = senderJid;
-        senderId = isOwn ? accountJid : groupChatSenderId;
-    } else {
-        chatJid = isOwn ? recipientJid : senderJid;
-        senderId = isOwn ? accountJid : chatJid;
+    // e.g. messages with invalid JIDs
+    const auto conversationJid = context.conversationJid();
+    if (!conversationJid) {
+        return;
     }
+    const auto chatJid = conversationJid->toString();
+    const auto senderId = isOwn ? accountJid : receivedFromGroupChat ? groupChatSenderId : chatJid;
+    const auto recipientJid = QXmppUtils::jidToBareJid(msg.to());
 
     if (const auto chatState = msg.state(); chatState != QXmppMessage::State::None) {
         Q_EMIT chatStateReceived(senderJid, chatState);
@@ -603,7 +600,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     updateLatestMessage(chatJid, stanzaId, timestamp, receivedFromGroupChat);
 
     if (handleReadMarker(msg, senderJid, recipientJid, isOwn) || handleReaction(msg, chatJid, senderId)
-        || handleRetraction(msg, context.e2eeMetadata(), accountJid, chatJid, isOwn, groupChatSenderId) || handleFileSourcesAttachments(msg, chatJid)) {
+        || handleRetraction(context, accountJid, chatJid, isOwn, groupChatSenderId) || handleFileSourcesAttachments(msg, chatJid)) {
         return;
     }
 
@@ -938,13 +935,14 @@ bool MessageController::handleCorrection(const Message &message,
     return true;
 }
 
-bool MessageController::handleRetraction(const QXmppMessage &msg,
-                                         const std::optional<QXmppE2eeMetadata> &e2eeMetadata,
+bool MessageController::handleRetraction(const QXmpp::Messages::Context &context,
                                          const QString &accountJid,
                                          const QString &chatJid,
                                          bool isOwnMessage,
                                          const QString &groupChatSenderId)
 {
+    const auto &msg = context.message();
+
     // Retracted messages are removed, so there is nothing to display for a tombstone.
     if (msg.retracted()) {
         return true;
@@ -963,7 +961,7 @@ bool MessageController::handleRetraction(const QXmppMessage &msg,
 
     const auto timestamp = msg.stamp().isValid() ? msg.stamp().toUTC() : QDateTime::currentDateTimeUtc();
     // A retraction received next to a body encrypted with OMEMO 0 is in the clear.
-    const auto isEncrypted = e2eeMetadata && e2eeMetadata->contentEncryption() == QXmpp::E2ee::ContentEncryption::Sce;
+    const auto isEncrypted = context.isFullyEncrypted();
 
     MessageDb::instance()->applyMessageRetraction(accountJid,
                                                   chatJid,

@@ -121,8 +121,7 @@ private:
     /**
      * @return whether the message is a retraction or a tombstone and has thus been handled
      */
-    bool handleRetraction(const QXmppMessage &message,
-                          const std::optional<QXmppE2eeMetadata> &e2eeMetadata,
+    bool handleRetraction(const QXmpp::Messages::Context &context,
                           const QString &accountJid,
                           const QString &chatJid,
                           bool isOwnMessage,
