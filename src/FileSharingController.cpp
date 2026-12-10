@@ -209,6 +209,11 @@ void FileSharingController::downloadFile(const QString &chatJid, const QString &
     const auto accountJid = m_accountSettings->jid();
     const auto fileId = file.id;
 
+    // A file of a message received while connecting is also requested as a pending file.
+    if (FileProgressCache::instance().progress(fileId)) {
+        return;
+    }
+
     if (m_connection->state() != Enums::ConnectionState::StateConnected) {
         MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [fileId = file.id](Message &message) {
             auto file = find_if(message.files, [fileId](const auto &file) {
