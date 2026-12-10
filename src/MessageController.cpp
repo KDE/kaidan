@@ -26,6 +26,7 @@
 #include <QXmppMessageReaction.h>
 #include <QXmppMessageRetraction.h>
 #include <QXmppMixInvitation.h>
+#include <QXmppNamespaces.h>
 #include <QXmppOutOfBandUrl.h>
 #include <QXmppThumbnail.h>
 #include <QXmppUtils.h>
@@ -681,6 +682,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         // Do not use the file sharing fallback body.
         if (messageBody != msg.outOfBandUrl()) {
             message.setUnpreparedBody(messageBody);
+            message.isFallback = isUnsupportedFallbackOnly(msg);
         }
     }
 
@@ -919,6 +921,7 @@ bool MessageController::handleCorrection(const Message &message,
         storedMessage.undecryptable = message.undecryptable;
         storedMessage.isSpoiler = message.isSpoiler;
         storedMessage.spoilerHint = message.spoilerHint;
+        storedMessage.isFallback = message.isFallback;
         storedMessage.groupChatInvitation = message.groupChatInvitation;
     });
 
@@ -985,6 +988,38 @@ bool MessageController::updateReflectedMessage(Message &message, const QString &
     }
 
     return false;
+}
+
+bool MessageController::isUnsupportedFallbackOnly(const QXmppMessage &message)
+{
+    using enum QXmpp::Namespace;
+
+    static const QList<QString> supportedNamespaces = {
+        QXmpp::namespaceUri(Reply0),
+        QXmpp::namespaceUri(MessageRetract1),
+        QXmpp::namespaceUri(StatelessFileSharing0),
+    };
+
+    auto fallbackNamespaces = supportedNamespaces;
+    bool unsupportedFallbackFound = false;
+
+    for (const auto &marker : message.fallbackMarkers()) {
+        if (supportedNamespaces.contains(marker.forNamespace())) {
+            continue;
+        }
+
+        // XEP-0428 section 2.2: Without child elements, the fallback covers the whole body.
+        if (marker.references().isEmpty()) {
+            return true;
+        }
+
+        if (std::ranges::contains(marker.references(), QXmppFallback::Body, &QXmppFallback::Reference::element)) {
+            fallbackNamespaces.append(marker.forNamespace());
+            unsupportedFallbackFound = true;
+        }
+    }
+
+    return unsupportedFallbackFound && message.readFallbackRemovedText(QXmppFallback::Body, fallbackNamespaces).trimmed().isEmpty();
 }
 
 std::optional<EncryptedSource> MessageController::parseEncryptedSource(qint64 fileId, const QXmppEncryptedFileSource &source)
