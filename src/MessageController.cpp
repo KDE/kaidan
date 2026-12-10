@@ -695,6 +695,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
 
         message.setPreparedBody(
             tr("This message is encrypted with %1 but could not be decrypted", "%1 is the name of an encryption method").arg(encryptionName));
+        message.isFallback = true;
     } else {
         // Do not use the file sharing fallback body.
         if (messageBody != msg.outOfBandUrl()) {
