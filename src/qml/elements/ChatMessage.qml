@@ -297,8 +297,8 @@ Controls.ItemDelegate {
 										text: root.messageBody + bubble.paddingText
 										enabled: true
 										visible: messageBody
-										color: root.isFallback ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
-										font.italic: root.isFallback
+										color: root.isFallback || root.isUndecryptable ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
+										font.italic: root.isFallback || root.isUndecryptable
 										Accessible.description: root.isFallback ? qsTr("Unsupported content") : ""
 										enhancedFormatting: true
 										padding: root.bubblePadding
