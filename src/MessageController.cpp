@@ -750,20 +750,20 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         }
     };
 
-    // Add the message's sender to the roster if not already done and only for direct
+    // Add the chat partner to the roster if not already done and only for direct
     // messages.
     // Otherwise, the chat could only be opened via the message's notification and could not
     // be opened again later.
-    if (!receivedFromGroupChat && !RosterModel::instance()->hasItem(m_accountSettings->jid(), senderJid)) {
+    if (!receivedFromGroupChat && !RosterModel::instance()->hasItem(m_accountSettings->jid(), chatJid)) {
         QObject *context = new QObject(this);
-        connect(RosterModel::instance(), &RosterModel::itemAdded, context, [this, senderJid, context, storeMessage](const RosterItem &item) {
-            if (item.accountJid == m_accountSettings->jid() && item.jid == senderJid) {
+        connect(RosterModel::instance(), &RosterModel::itemAdded, context, [this, chatJid, context, storeMessage](const RosterItem &item) {
+            if (item.accountJid == m_accountSettings->jid() && item.jid == chatJid) {
                 context->deleteLater();
                 storeMessage();
             }
         });
 
-        m_rosterController->addContact(senderJid, {}, true);
+        m_rosterController->addContact(chatJid, {}, true);
     } else {
         storeMessage();
     }
