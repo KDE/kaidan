@@ -363,8 +363,20 @@ void Database::convertDatabase()
         for (const auto &migration : migrations()) {
             if (d->version < migration.version) {
                 QSqlQuery query(currentDatabase());
+
+                const auto dropAndRecreateViews = !migration.viewsManuallyModified;
+                QList<QString> droppedViewCreateStatements;
+
+                if (dropAndRecreateViews) {
+                    droppedViewCreateStatements = migration.dropViews(query);
+                }
+
                 migration.apply(query);
                 d->version = migration.version;
+
+                if (dropAndRecreateViews) {
+                    migration.recreateViews(query, droppedViewCreateStatements);
+                }
             }
         }
     }
@@ -538,6 +550,32 @@ void Database::createNewDatabase()
     d->version = latestVersion();
 }
 
+QList<QString> Database::Migration::dropViews(QSqlQuery &query) const
+{
+    execQuery(query, QStringLiteral("SELECT name, sql FROM sqlite_schema WHERE type = 'view'"));
+
+    QList<QString> views;
+    QList<QString> viewCreateStatements;
+
+    while (query.next()) {
+        views.append(query.value(0).toString());
+        viewCreateStatements.append(query.value(1).toString());
+    }
+
+    for (const auto &view : std::as_const(views)) {
+        execQuery(query, QStringLiteral("DROP VIEW %1").arg(view));
+    }
+
+    return viewCreateStatements;
+}
+
+void Database::Migration::recreateViews(QSqlQuery &query, const QList<QString> &droppedViewCreateStatements) const
+{
+    for (const auto &droppedViewCreateStatement : std::as_const(droppedViewCreateStatements)) {
+        execQuery(query, droppedViewCreateStatement);
+    }
+}
+
 std::span<const Database::Migration> Database::migrations()
 {
     // Add a new migration by appending an entry to this list; nothing else needs to
@@ -555,24 +593,7 @@ std::span<const Database::Migration> Database::migrations()
          }},
         {4,
          [](QSqlQuery &query) {
-             // SQLite doesn't support the ALTER TABLE drop columns feature, so we have to use a workaround.
-             // we copy all rows into a back-up table (but without `avatarHash`), and then delete the old table
-             // and copy everything to the normal table again
-             execQuery(query,
-                       QStringLiteral("CREATE TEMPORARY TABLE roster_backup(jid, name, lastExchanged,"
-                                      "unreadMessages, lastMessage, lastOnline, activity, status, mood)"));
-             execQuery(query,
-                       QStringLiteral("INSERT INTO roster_backup SELECT jid, name, lastExchanged, unreadMessages,"
-                                      "lastMessage, lastOnline, activity, status, mood FROM Roster"));
-             execQuery(query, QStringLiteral("DROP TABLE Roster"));
-             execQuery(query,
-                       QStringLiteral("CREATE TABLE Roster (jid " SQL_TEXT_NOT_NULL ", name " SQL_TEXT_NOT_NULL ","
-                                      "lastExchanged " SQL_TEXT_NOT_NULL ", unreadMessages " SQL_INTEGER ", lastMessage  " SQL_TEXT ","
-                                      "lastOnline " SQL_TEXT ", activity " SQL_TEXT ", status " SQL_TEXT ", mood " SQL_TEXT ")"));
-             execQuery(query,
-                       QStringLiteral("INSERT INTO Roster SELECT jid, name, lastExchanged, unreadMessages,"
-                                      "lastMessage, lastOnline, activity, status, mood FROM Roster_backup"));
-             execQuery(query, QStringLiteral("DROP TABLE Roster_backup"));
+             execQuery(query, QStringLiteral("ALTER TABLE Roster DROP COLUMN avatarHash"));
          }},
         {5,
          [](QSqlQuery &query) {
@@ -597,16 +618,15 @@ std::span<const Database::Migration> Database::migrations()
          }},
         {8,
          [](QSqlQuery &query) {
-             execQuery(query, QStringLiteral("CREATE TEMPORARY TABLE roster_backup(jid, name, lastExchanged, unreadMessages, lastMessage)"));
-             execQuery(query, QStringLiteral("INSERT INTO roster_backup SELECT jid, name, lastExchanged, unreadMessages, lastMessage FROM Roster"));
-             execQuery(query, QStringLiteral("DROP TABLE Roster"));
              execQuery(query,
-                       SQL_CREATE_TABLE("Roster",
+                       SQL_CREATE_TABLE("Roster_tmp",
                                         SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(name, SQL_TEXT) SQL_ATTRIBUTE(lastExchanged, SQL_TEXT_NOT_NULL)
                                             SQL_ATTRIBUTE(unreadMessages, SQL_INTEGER) SQL_LAST_ATTRIBUTE(lastMessage, SQL_TEXT_NOT_NULL)));
 
-             execQuery(query, QStringLiteral("INSERT INTO Roster SELECT jid, name, lastExchanged, unreadMessages, lastMessage FROM Roster_backup"));
-             execQuery(query, QStringLiteral("DROP TABLE roster_backup"));
+             execQuery(query, QStringLiteral("INSERT INTO Roster_tmp SELECT jid, name, lastExchanged, unreadMessages, lastMessage FROM Roster"));
+
+             execQuery(query, QStringLiteral("DROP TABLE Roster"));
+             execQuery(query, QStringLiteral("ALTER TABLE Roster_tmp RENAME TO Roster"));
          }},
         {9,
          [](QSqlQuery &query) {
@@ -694,7 +714,7 @@ std::span<const Database::Migration> Database::migrations()
          }},
         {18,
          [](QSqlQuery &query) {
-             // Add the column "file_group_id".
+             // Add the column "file_group_id" and rename the table "Messages" to "messages".
              execQuery(
                  query,
                  SQL_CREATE_TABLE("messages_tmp",
@@ -713,21 +733,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "isSpoiler, errorText, replaceId, originId, stanzaId, NULL FROM Messages"));
 
              execQuery(query, QStringLiteral("DROP TABLE Messages"));
-
-             execQuery(
-                 query,
-                 SQL_CREATE_TABLE("messages",
-                                  SQL_ATTRIBUTE(sender, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(recipient, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
-                                      SQL_ATTRIBUTE(message, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                                          SQL_ATTRIBUTE(senderKey, SQL_BLOB) SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isMarkable, SQL_BOOL)
-                                              SQL_ATTRIBUTE(mediaUrl, SQL_TEXT) SQL_ATTRIBUTE(mediaLocation, SQL_TEXT) SQL_ATTRIBUTE(isEdited, SQL_BOOL)
-                                                  SQL_ATTRIBUTE(spoilerHint, SQL_TEXT) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(errorText, SQL_TEXT)
-                                                      SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT) SQL_ATTRIBUTE(stanzaId, SQL_TEXT)
-                                                          SQL_ATTRIBUTE(file_group_id, SQL_INTEGER) "FOREIGN KEY(sender) REFERENCES Roster (jid),"
-                                                                                                    "FOREIGN KEY(recipient) REFERENCES Roster (jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
         {19,
          [](QSqlQuery &query) {
@@ -862,19 +868,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "originId, stanzaId, fileGroupId FROM messages"));
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
-
-             execQuery(query,
-                       SQL_CREATE_TABLE("messages",
-                                        SQL_ATTRIBUTE(sender, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(recipient, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
-                                            SQL_ATTRIBUTE(message, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                                                SQL_ATTRIBUTE(senderKey, SQL_BLOB) SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isEdited, SQL_BOOL)
-                                                    SQL_ATTRIBUTE(spoilerHint, SQL_TEXT) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(errorText, SQL_TEXT)
-                                                        SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT) SQL_ATTRIBUTE(stanzaId, SQL_TEXT)
-                                                            SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) "FOREIGN KEY(sender) REFERENCES roster (jid),"
-                                                                                                    "FOREIGN KEY(recipient) REFERENCES roster (jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
         {26,
          [](QSqlQuery &query) {
@@ -893,27 +887,18 @@ std::span<const Database::Migration> Database::migrations()
                                       "lastReadOwnMessageId, lastReadContactMessageId, readMarkerPending, pinningPosition, "
                                       "chatStateSendingEnabled, readMarkerSendingEnabled FROM roster"));
 
-             execQuery(query, QStringLiteral("UPDATE roster_tmp SET pinningPosition = -1 WHERE pinningPosition IS NULL"));
              execQuery(query, QStringLiteral("DROP TABLE roster"));
+             execQuery(query, QStringLiteral("ALTER TABLE roster_tmp RENAME TO roster"));
 
-             execQuery(query,
-                       SQL_CREATE_TABLE("roster",
-                                        SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(name, SQL_TEXT) SQL_ATTRIBUTE(subscription, SQL_INTEGER)
-                                            SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(unreadMessages, SQL_INTEGER)
-                                                SQL_ATTRIBUTE(lastReadOwnMessageId, SQL_TEXT) SQL_ATTRIBUTE(lastReadContactMessageId, SQL_TEXT)
-                                                    SQL_ATTRIBUTE(readMarkerPending, SQL_BOOL) SQL_ATTRIBUTE(pinningPosition, SQL_INTEGER_NOT_NULL)
-                                                        SQL_ATTRIBUTE(chatStateSendingEnabled, SQL_BOOL)
-                                                            SQL_LAST_ATTRIBUTE(readMarkerSendingEnabled, SQL_BOOL)));
-
-             execQuery(query, QStringLiteral("INSERT INTO roster SELECT * FROM roster_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE roster_tmp"));
+             execQuery(query, QStringLiteral("UPDATE roster SET pinningPosition = -1 WHERE pinningPosition IS NULL"));
          }},
         {27,
          [](QSqlQuery &query) {
              execQuery(query, QStringLiteral("ALTER TABLE roster ADD draftMessageId " SQL_TEXT " REFERENCES messages (id)"));
              execQuery(query, QStringLiteral("CREATE VIEW chatMessages AS SELECT * FROM messages WHERE deliveryState != 4"));
              execQuery(query, QStringLiteral("CREATE VIEW draftMessages AS SELECT * FROM messages WHERE deliveryState = 4"));
-         }},
+         },
+         true},
         {28,
          [](QSqlQuery &query) {
              execQuery(query, QStringLiteral("ALTER TABLE roster ADD notificationsMuted " SQL_BOOL));
@@ -934,24 +919,15 @@ std::span<const Database::Migration> Database::migrations()
                                       "senderJid, emoji, timestamp, NULL FROM messageReactions"));
 
              execQuery(query, QStringLiteral("DROP TABLE messageReactions"));
-
-             execQuery(query,
-                       SQL_CREATE_TABLE(
-                           "messageReactions",
-                           SQL_ATTRIBUTE(messageSender, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(messageRecipient, SQL_TEXT_NOT_NULL)
-                               SQL_ATTRIBUTE(messageId, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(senderJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(emoji, SQL_TEXT_NOT_NULL)
-                                   SQL_ATTRIBUTE(timestamp, SQL_INTEGER)
-                                       SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) "PRIMARY KEY(messageSender, messageRecipient, messageId, senderJid, emoji)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messageReactions SELECT * FROM messageReactions_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messageReactions_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messageReactions_tmp RENAME TO messageReactions"));
          }},
         {30,
          [](QSqlQuery &query) {
              execQuery(query, QStringLiteral("ALTER TABLE messages ADD removed " SQL_BOOL_NOT_NULL " DEFAULT 0"));
              execQuery(query, QStringLiteral("DROP VIEW chatMessages"));
              execQuery(query, QStringLiteral("CREATE VIEW chatMessages AS SELECT * FROM messages WHERE deliveryState != 4 AND removed != 1"));
-         }},
+         },
+         true},
         {31,
          [](QSqlQuery &query) {
              execQuery(query, QStringLiteral("ALTER TABLE messages RENAME COLUMN message TO body"));
@@ -976,20 +952,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "originId, stanzaId, fileGroupId, removed FROM messages"));
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
-
-             execQuery(query,
-                       SQL_CREATE_TABLE("messages",
-                                        SQL_ATTRIBUTE(sender, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(recipient, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
-                                            SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                                                SQL_ATTRIBUTE(senderKey, SQL_BLOB) SQL_ATTRIBUTE(deliveryState, SQL_INTEGER)
-                                                    SQL_ATTRIBUTE(spoilerHint, SQL_TEXT) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(errorText, SQL_TEXT)
-                                                        SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT) SQL_ATTRIBUTE(stanzaId, SQL_TEXT)
-                                                            SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER)
-                                                                SQL_ATTRIBUTE(removed, SQL_BOOL_NOT_NULL) "FOREIGN KEY(sender) REFERENCES roster (jid),"
-                                                                                                          "FOREIGN KEY(recipient) REFERENCES roster (jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
         {33,
          [](QSqlQuery &query) {
@@ -1039,19 +1002,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "chatStateSendingEnabled, readMarkerSendingEnabled, notificationsMuted FROM roster"));
 
              execQuery(query, QStringLiteral("DROP TABLE roster"));
-
-             execQuery(query,
-                       SQL_CREATE_TABLE("roster",
-                                        SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(name, SQL_TEXT)
-                                            SQL_ATTRIBUTE(subscription, SQL_INTEGER) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                                                SQL_ATTRIBUTE(unreadMessages, SQL_INTEGER) SQL_ATTRIBUTE(lastReadOwnMessageId, SQL_TEXT)
-                                                    SQL_ATTRIBUTE(lastReadContactMessageId, SQL_TEXT) SQL_ATTRIBUTE(readMarkerPending, SQL_BOOL)
-                                                        SQL_ATTRIBUTE(pinningPosition, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(chatStateSendingEnabled, SQL_BOOL)
-                                                            SQL_ATTRIBUTE(readMarkerSendingEnabled, SQL_BOOL)
-                                                                SQL_ATTRIBUTE(notificationsMuted, SQL_BOOL) "PRIMARY KEY(accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO roster SELECT * FROM roster_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE roster_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE roster_tmp RENAME TO roster"));
          }},
         {36,
          [](QSqlQuery &query) {
@@ -1110,19 +1061,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "fileGroupId, errorText, removed FROM messages"));
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
-             execQuery(
-                 query,
-                 SQL_CREATE_TABLE(
-                     "messages",
-                     SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(senderId, SQL_TEXT)
-                         SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT) SQL_ATTRIBUTE(stanzaId, SQL_TEXT) SQL_ATTRIBUTE(replaceId, SQL_TEXT)
-                             SQL_ATTRIBUTE(timestamp, SQL_TEXT) SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER)
-                                 SQL_ATTRIBUTE(senderKey, SQL_BLOB) SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL)
-                                     SQL_ATTRIBUTE(spoilerHint, SQL_TEXT) SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) SQL_ATTRIBUTE(errorText, SQL_TEXT)
-                                         SQL_ATTRIBUTE(removed, SQL_BOOL_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
         {38,
          [](QSqlQuery &query) {
@@ -1177,22 +1116,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "readMarkerSendingEnabled, notificationsMuted, automaticMediaDownloadsRule FROM roster"));
 
              execQuery(query, QStringLiteral("DROP TABLE roster"));
-             execQuery(query,
-                       SQL_CREATE_TABLE(
-                           "roster",
-                           SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(name, SQL_TEXT)
-                               SQL_ATTRIBUTE(subscription, SQL_INTEGER) SQL_ATTRIBUTE(groupChatParticipantId, SQL_TEXT) SQL_ATTRIBUTE(groupChatName, SQL_TEXT)
-                                   SQL_ATTRIBUTE(groupChatDescription, SQL_TEXT) SQL_ATTRIBUTE(groupChatFlags, SQL_INTEGER)
-                                       SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(unreadMessages, SQL_INTEGER)
-                                           SQL_ATTRIBUTE(lastReadOwnMessageId, SQL_TEXT) SQL_ATTRIBUTE(lastReadContactMessageId, SQL_TEXT)
-                                               SQL_ATTRIBUTE(latestGroupChatMessageStanzaId, SQL_TEXT)
-                                                   SQL_ATTRIBUTE(latestGroupChatMessageStanzaTimestamp, SQL_TEXT) SQL_ATTRIBUTE(readMarkerPending, SQL_BOOL)
-                                                       SQL_ATTRIBUTE(pinningPosition, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(chatStateSendingEnabled, SQL_BOOL)
-                                                           SQL_ATTRIBUTE(readMarkerSendingEnabled, SQL_BOOL) SQL_ATTRIBUTE(notificationsMuted, SQL_BOOL)
-                                                               SQL_ATTRIBUTE(automaticMediaDownloadsRule, SQL_INTEGER) "PRIMARY KEY(accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO roster SELECT * FROM roster_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE roster_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE roster_tmp RENAME TO roster"));
 
              // Add the columns "isOwn", "groupChatSenderId", "groupChatInviterJid", "groupChatInviteeJid",
              // "groupChatInvitationJid" and "groupChatToken".
@@ -1229,22 +1153,7 @@ std::span<const Database::Migration> Database::migrations()
 		)"));
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
-             execQuery(query,
-                       SQL_CREATE_TABLE(
-                           "messages",
-                           SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(isOwn, SQL_BOOL_NOT_NULL)
-                               SQL_ATTRIBUTE(groupChatSenderId, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT)
-                                   SQL_ATTRIBUTE(stanzaId, SQL_TEXT) SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
-                                       SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(senderKey, SQL_BLOB)
-                                           SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(spoilerHint, SQL_TEXT)
-                                               SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) SQL_ATTRIBUTE(groupChatInviterJid, SQL_TEXT)
-                                                   SQL_ATTRIBUTE(groupChatInviteeJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatInvitationJid, SQL_TEXT)
-                                                       SQL_ATTRIBUTE(groupChatToken, SQL_TEXT) SQL_ATTRIBUTE(errorText, SQL_TEXT) SQL_ATTRIBUTE(
-                                                           removed,
-                                                           SQL_BOOL_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
 
              // Rename the column "senderJid" to "senderId", make it nullable and update the primary key
              // accordingly.
@@ -1260,15 +1169,7 @@ std::span<const Database::Migration> Database::migrations()
                                       "senderJid, emoji, timestamp, deliveryState FROM messageReactions"));
 
              execQuery(query, QStringLiteral("DROP TABLE messageReactions"));
-             execQuery(query,
-                       SQL_CREATE_TABLE("messageReactions",
-                                        SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL)
-                                            SQL_ATTRIBUTE(messageSenderId, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(messageId, SQL_TEXT_NOT_NULL)
-                                                SQL_ATTRIBUTE(senderId, SQL_TEXT) SQL_ATTRIBUTE(emoji, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(timestamp, SQL_INTEGER)
-                                                    SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) "PRIMARY KEY(accountJid, chatJid, messageId, senderId, emoji)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messageReactions SELECT * FROM messageReactions_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messageReactions_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messageReactions_tmp RENAME TO messageReactions"));
 
              execQuery(query, QStringLiteral("UPDATE messageReactions SET senderId = NULL WHERE senderId = accountJid"));
 
@@ -1324,22 +1225,7 @@ std::span<const Database::Migration> Database::migrations()
 		)"));
 
              execQuery(query, QStringLiteral("DROP TABLE roster"));
-             execQuery(query,
-                       SQL_CREATE_TABLE(
-                           "roster",
-                           SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(jid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(name, SQL_TEXT)
-                               SQL_ATTRIBUTE(subscription, SQL_INTEGER) SQL_ATTRIBUTE(groupChatParticipantId, SQL_TEXT) SQL_ATTRIBUTE(groupChatName, SQL_TEXT)
-                                   SQL_ATTRIBUTE(groupChatDescription, SQL_TEXT) SQL_ATTRIBUTE(groupChatFlags, SQL_INTEGER)
-                                       SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(unreadMessages, SQL_INTEGER)
-                                           SQL_ATTRIBUTE(lastReadOwnMessageId, SQL_TEXT) SQL_ATTRIBUTE(lastReadContactMessageId, SQL_TEXT)
-                                               SQL_ATTRIBUTE(latestGroupChatMessageStanzaId, SQL_TEXT)
-                                                   SQL_ATTRIBUTE(latestGroupChatMessageStanzaTimestamp, SQL_TEXT) SQL_ATTRIBUTE(readMarkerPending, SQL_BOOL)
-                                                       SQL_ATTRIBUTE(pinningPosition, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(chatStateSendingEnabled, SQL_BOOL)
-                                                           SQL_ATTRIBUTE(readMarkerSendingEnabled, SQL_BOOL) SQL_ATTRIBUTE(notificationRule, SQL_INTEGER)
-                                                               SQL_ATTRIBUTE(automaticMediaDownloadsRule, SQL_INTEGER) "PRIMARY KEY(accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO roster SELECT * FROM roster_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE roster_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE roster_tmp RENAME TO roster"));
          }},
         {45,
          [](QSqlQuery &query) {
@@ -1369,23 +1255,7 @@ std::span<const Database::Migration> Database::migrations()
 		)"));
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
-             execQuery(query,
-                       SQL_CREATE_TABLE(
-                           "messages",
-                           SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(isOwn, SQL_BOOL_NOT_NULL)
-                               SQL_ATTRIBUTE(groupChatSenderId, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT)
-                                   SQL_ATTRIBUTE(stanzaId, SQL_TEXT) SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(replyTo, SQL_TEXT)
-                                       SQL_ATTRIBUTE(replyId, SQL_TEXT) SQL_ATTRIBUTE(replyQuote, SQL_TEXT) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
-                                           SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(senderKey, SQL_BLOB)
-                                               SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(spoilerHint, SQL_TEXT)
-                                                   SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) SQL_ATTRIBUTE(groupChatInviterJid, SQL_TEXT)
-                                                       SQL_ATTRIBUTE(groupChatInviteeJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatInvitationJid, SQL_TEXT)
-                                                           SQL_ATTRIBUTE(groupChatToken, SQL_TEXT) SQL_ATTRIBUTE(errorText, SQL_TEXT) SQL_ATTRIBUTE(
-                                                               removed,
-                                                               SQL_BOOL_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
         {46,
          [](QSqlQuery &query) {
@@ -1602,24 +1472,7 @@ std::span<const Database::Migration> Database::migrations()
 		)"));
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
-             execQuery(query,
-                       SQL_CREATE_TABLE(
-                           "messages",
-                           SQL_ATTRIBUTE(accountJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(chatJid, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(isOwn, SQL_BOOL_NOT_NULL)
-                               SQL_ATTRIBUTE(groupChatSenderId, SQL_TEXT) SQL_ATTRIBUTE(id, SQL_TEXT) SQL_ATTRIBUTE(originId, SQL_TEXT)
-                                   SQL_ATTRIBUTE(stanzaId, SQL_TEXT) SQL_ATTRIBUTE(replaceId, SQL_TEXT) SQL_ATTRIBUTE(replyTo, SQL_TEXT)
-                                       SQL_ATTRIBUTE(replyId, SQL_TEXT) SQL_ATTRIBUTE(replyQuote, SQL_TEXT) SQL_ATTRIBUTE(timestamp, SQL_TEXT)
-                                           SQL_ATTRIBUTE(body, SQL_TEXT) SQL_ATTRIBUTE(encryption, SQL_INTEGER) SQL_ATTRIBUTE(senderKey, SQL_BLOB)
-                                               SQL_ATTRIBUTE(deliveryState, SQL_INTEGER) SQL_ATTRIBUTE(isSpoiler, SQL_BOOL) SQL_ATTRIBUTE(spoilerHint, SQL_TEXT)
-                                                   SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER) SQL_ATTRIBUTE(groupChatInviterJid, SQL_TEXT)
-                                                       SQL_ATTRIBUTE(groupChatInviteeJid, SQL_TEXT) SQL_ATTRIBUTE(groupChatInvitationJid, SQL_TEXT)
-                                                           SQL_ATTRIBUTE(groupChatToken, SQL_TEXT) SQL_ATTRIBUTE(errorText, SQL_TEXT)
-                                                               SQL_ATTRIBUTE(marked, SQL_BOOL_NOT_NULL) SQL_ATTRIBUTE(
-                                                                   removed,
-                                                                   SQL_BOOL_NOT_NULL) "FOREIGN KEY(accountJid, chatJid) REFERENCES roster (accountJid, jid)"));
-
-             execQuery(query, QStringLiteral("INSERT INTO messages SELECT * FROM messages_tmp"));
-             execQuery(query, QStringLiteral("DROP TABLE messages_tmp"));
+             execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
          }},
         {54,
          [](QSqlQuery &query) {
@@ -1899,20 +1752,11 @@ std::span<const Database::Migration> Database::migrations()
              // Remove the columns "label" (QXmpp does not store the label of the own device
              // anymore) and "latestPreKeyId" from the own device and rename its table to
              // "omemoOwnDevices".
-             execQuery(query,
-                       SQL_CREATE_TABLE("omemoOwnDevices_tmp",
-                                        SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(privateKey, SQL_BLOB)
-                                            SQL_ATTRIBUTE(publicKey, SQL_BLOB)
-                                                SQL_ATTRIBUTE(latestSignedPreKeyId, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(account)"));
-             execQuery(query, QStringLiteral(R"(
-			INSERT INTO omemoOwnDevices_tmp
-			SELECT account, id, privateKey, publicKey, latestSignedPreKeyId
-			FROM omemoDevicesOwn
-		)"));
-             execQuery(query, QStringLiteral("DROP TABLE omemoDevicesOwn"));
-             execQuery(query, QStringLiteral("ALTER TABLE omemoOwnDevices_tmp RENAME TO omemoOwnDevices"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoDevicesOwn DROP COLUMN label"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoDevicesOwn DROP COLUMN latestPreKeyId"));
+             execQuery(query, QStringLiteral("ALTER TABLE omemoDevicesOwn RENAME TO omemoOwnDevices"));
 
-             // Add the column "version" to the pre keys and store their IDs as integers.
+             // Add the column "version" to the pre key pairs and store their IDs as integers.
              execQuery(query,
                        SQL_CREATE_TABLE("omemoPreKeyPairs_tmp",
                                         SQL_ATTRIBUTE(account, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(version, SQL_INTEGER_NOT_NULL)

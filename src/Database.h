@@ -100,6 +100,28 @@ private:
          * cannot reach into the Database instance.
          */
         void (*apply)(QSqlQuery &query);
+
+        /**
+         * Whether views are dropped or created by the migration itself.
+         *
+         * In such a case, it needs to be set to true to avoid overwriting the modifications and
+         * restoring the former state.
+         */
+        bool viewsManuallyModified = false;
+
+        /**
+         * Drops views to avoid errors in case a table is renamed to a dropped table that is
+         * referenced by a view.
+         *
+         * That is the case if a column is added at a specific position instead of adding it after
+         * the last column.
+         */
+        QList<QString> dropViews(QSqlQuery &query) const;
+
+        /**
+         * Recreates dropped views.
+         */
+        void recreateViews(QSqlQuery &query, const QList<QString> &droppedViewCreateStatements) const;
     };
 
     /**
