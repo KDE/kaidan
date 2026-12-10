@@ -103,6 +103,7 @@ QHash<int, QByteArray> MessageModel::roleNames() const
     roles[DeliveryStateName] = QByteArrayLiteral("deliveryStateName");
     roles[IsSpoiler] = QByteArrayLiteral("isSpoiler");
     roles[SpoilerHint] = QByteArrayLiteral("spoilerHint");
+    roles[IsFallback] = QByteArrayLiteral("isFallback");
     roles[IsOwn] = QByteArrayLiteral("isOwn");
     roles[Files] = QByteArrayLiteral("files");
     roles[DisplayedReactions] = QByteArrayLiteral("displayedReactions");
@@ -328,6 +329,8 @@ QVariant MessageModel::data(const QModelIndex &index, int role) const
         return msg.isSpoiler;
     case SpoilerHint:
         return msg.spoilerHint;
+    case IsFallback:
+        return msg.isFallback;
     case IsOwn:
         return msg.isOwn;
     case Files:

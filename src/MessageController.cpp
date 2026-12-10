@@ -52,6 +52,46 @@ constexpr int MAM_BACKLOG_FETCH_COUNT = 40;
 using namespace std::placeholders;
 using QXmpp::Messages::DecryptionState;
 
+namespace
+{
+
+const QList<QString> &supportedFallbackNamespaces()
+{
+    static const QList<QString> namespaces = {
+        XMLNS_MESSAGE_REPLIES.toString(),
+        XMLNS_MESSAGE_RETRACTION.toString(),
+        XMLNS_SFS.toString(),
+    };
+    return namespaces;
+}
+
+bool isUnsupportedFallbackOnly(const QXmppMessage &message)
+{
+    const auto &supportedNamespaces = supportedFallbackNamespaces();
+    auto fallbackNamespaces = supportedNamespaces;
+    bool unsupportedFallbackFound = false;
+
+    for (const auto &marker : message.fallbackMarkers()) {
+        if (supportedNamespaces.contains(marker.forNamespace())) {
+            continue;
+        }
+
+        // XEP-0428 section 2.2: Without child elements, the fallback covers the whole body.
+        if (marker.references().isEmpty()) {
+            return true;
+        }
+
+        if (std::ranges::contains(marker.references(), QXmppFallback::Body, &QXmppFallback::Reference::element)) {
+            fallbackNamespaces.append(marker.forNamespace());
+            unsupportedFallbackFound = true;
+        }
+    }
+
+    return unsupportedFallbackFound && message.readFallbackRemovedText(QXmppFallback::Body, fallbackNamespaces).trimmed().isEmpty();
+}
+
+}
+
 MessageController::MessageController(AccountSettings *accountSettings,
                                      Connection *connection,
                                      EncryptionController *encryptionController,
@@ -659,6 +699,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         // Do not use the file sharing fallback body.
         if (messageBody != msg.outOfBandUrl()) {
             message.setUnpreparedBody(messageBody);
+            message.isFallback = isUnsupportedFallbackOnly(msg);
         }
     }
 
@@ -894,6 +935,7 @@ bool MessageController::handleCorrection(const Message &message,
         storedMessage.senderKey = message.senderKey;
         storedMessage.isSpoiler = message.isSpoiler;
         storedMessage.spoilerHint = message.spoilerHint;
+        storedMessage.isFallback = message.isFallback;
         storedMessage.groupChatInvitation = message.groupChatInvitation;
     });
 

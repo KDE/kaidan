@@ -108,6 +108,7 @@ QList<Message> MessageDb::_fetchMessagesFromQuery(QSqlQuery &query)
     int idxDeliveryState = rec.indexOf(QStringLiteral("deliveryState"));
     int idxIsSpoiler = rec.indexOf(QStringLiteral("isSpoiler"));
     int idxSpoilerHint = rec.indexOf(QStringLiteral("spoilerHint"));
+    int idxIsFallback = rec.indexOf(QStringLiteral("isFallback"));
     int idxFileGroupId = rec.indexOf(QStringLiteral("fileGroupId"));
     int idxGroupChatInviterJid = rec.indexOf(QStringLiteral("groupChatInviterJid"));
     int idxGroupChatInviteeJid = rec.indexOf(QStringLiteral("groupChatInviteeJid"));
@@ -158,6 +159,7 @@ QList<Message> MessageDb::_fetchMessagesFromQuery(QSqlQuery &query)
         msg.deliveryState = query.value(idxDeliveryState).value<Enums::DeliveryState>();
         msg.isSpoiler = query.value(idxIsSpoiler).toBool();
         msg.spoilerHint = query.value(idxSpoilerHint).toString();
+        msg.isFallback = query.value(idxIsFallback).toBool();
         msg.fileGroupId = variantToOptional<qint64>(query.value(idxFileGroupId));
         if (msg.fileGroupId) {
             msg.files = _fetchFiles(*msg.fileGroupId);
@@ -240,6 +242,9 @@ QSqlRecord MessageDb::createUpdateRecord(const Message &oldMsg, const Message &n
     }
     if (oldMsg.spoilerHint != newMsg.spoilerHint) {
         rec.append(createSqlStringField(QStringLiteral("spoilerHint"), newMsg.spoilerHint));
+    }
+    if (oldMsg.isFallback != newMsg.isFallback) {
+        rec.append(createSqlField(QStringLiteral("isFallback"), newMsg.isFallback));
     }
     if (oldMsg.fileGroupId != newMsg.fileGroupId) {
         rec.append(createSqlField(QStringLiteral("fileGroupId"), optionalToVariant(newMsg.fileGroupId)));
@@ -1123,6 +1128,7 @@ void MessageDb::_addMessage(const Message &message)
         {u"deliveryState", int(message.deliveryState)},
         {u"isSpoiler", message.isSpoiler},
         {u"spoilerHint", message.spoilerHint},
+        {u"isFallback", message.isFallback},
         {u"fileGroupId", optionalToVariant(message.fileGroupId)},
         {u"errorText", message.errorText},
         {u"marked", message.marked},

@@ -410,6 +410,7 @@ SearchBarPage {
 			removalFailed: model.isRemovalFailed
 			isSpoiler: model.isSpoiler
 			spoilerHint: model.spoilerHint
+			isFallback: model.isFallback
 			errorText: model.errorText
 			files: model.files
 			displayedReactions: model.displayedReactions

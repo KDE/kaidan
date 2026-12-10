@@ -268,6 +268,8 @@ public:
     DeliveryState deliveryState = DeliveryState::Sent;
     bool isSpoiler = false;
     QString spoilerHint;
+    // Whole body is a XEP-0428 fallback for unsupported content.
+    bool isFallback = false;
     std::optional<qint64> fileGroupId;
     QList<File> files;
     QXmppMessage::Marker marker = QXmppMessage::NoMarker;

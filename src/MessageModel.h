@@ -91,6 +91,7 @@ public:
         DeliveryStateName,
         IsSpoiler,
         SpoilerHint,
+        IsFallback,
         IsOwn,
         Files,
         DisplayedReactions,

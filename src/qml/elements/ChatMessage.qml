@@ -57,6 +57,7 @@ Controls.ItemDelegate {
 	property bool isSpoiler
 	property string spoilerHint
 	property bool isShowingSpoiler: false
+	property bool isFallback
 	property string errorText: ""
 	property var files
 	property var displayedReactions
@@ -295,6 +296,8 @@ Controls.ItemDelegate {
 										text: root.messageBody + bubble.paddingText
 										enabled: true
 										visible: messageBody
+										color: root.isFallback ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
+										font.italic: root.isFallback
 										enhancedFormatting: true
 										padding: root.bubblePadding
 										Layout.maximumWidth: root.maximumBubbleContentWidth
