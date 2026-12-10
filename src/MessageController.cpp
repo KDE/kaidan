@@ -736,7 +736,16 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         GroupChatUserDb::instance()->handleMessageSender(sender);
     }
 
-    auto storeMessage = [origin, message, stanzaId]() {
+    auto storeMessage = [origin, message, stanzaId, reflectedEncrypted]() {
+        // A message encrypted by this device has no content that could be stored.
+        // There is no stored message for some of them (e.g., those attaching file sources).
+        if (reflectedEncrypted) {
+            MessageDb::instance()->updateMessage(message.accountJid, message.chatJid, message.originId, [stanzaId](Message &storedMessage) {
+                updateReflectedMessage(storedMessage, stanzaId);
+            });
+            return;
+        }
+
         // If the message is fetched via the initial MAM fetching, store the message directly
         // because it is ensured that the message is not already stored.
         // If the message is reflected, update it.
