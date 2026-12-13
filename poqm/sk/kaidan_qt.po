@@ -235,17 +235,14 @@ msgid "Allowing…"
 msgstr "Pripájam..."
 
 #: src/ChatHintModel.cpp:331
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "ChatHintModel|"
 msgid "Disable encryption"
-msgstr "Šifrovanie"
+msgstr "Vypnúť šifrovanie"
 
 #: src/ChatHintModel.cpp:335
 msgctxt "ChatHintModel|"
 msgid "They are only sent if you disable the encryption for this chat"
-msgstr ""
+msgstr "Odošlú sa, len ak pre tento chat vypnete šifrovanie"
 
 #: src/ChatHintModel.cpp:340
 msgctxt "ChatHintModel|"
@@ -253,6 +250,8 @@ msgid ""
 "Messages cannot be encrypted because the group members only use legacy OMEMO "
 "- They are sent if you allow it for this chat"
 msgstr ""
+"Správy nemožno zašifrovať, pretože členovia skupiny používajú len staré "
+"OMEMO - odošlú sa, ak to pre tento chat povolíte"
 
 #: src/ChatHintModel.cpp:341
 #, qt-format
@@ -261,16 +260,18 @@ msgid ""
 "Messages cannot be encrypted because %1 only uses legacy OMEMO - They are "
 "sent if you allow it for this chat"
 msgstr ""
+"Správy nemožno zašifrovať, pretože %1 používa len staré OMEMO - odošlú sa, "
+"ak to pre tento chat povolíte"
 
 #: src/ChatHintModel.cpp:342
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
-msgstr ""
+msgstr "Povoliť staré OMEMO"
 
 #: src/ChatHintModel.cpp:344
 msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
-msgstr ""
+msgstr "Mení sa šifrovanie…"
 
 #: src/ChatHintModel.cpp:348
 #, qt-format
@@ -279,12 +280,14 @@ msgid ""
 "Messages cannot be encrypted because you have no other devices supporting "
 "encryption - %1"
 msgstr ""
+"Správy nemožno zašifrovať, pretože nemáte žiadne iné zariadenia podporujúce "
+"šifrovanie - %1"
 
 #: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
 #: src/ChatHintModel.cpp:370
 msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
-msgstr ""
+msgstr "Vypína sa šifrovanie…"
 
 #: src/ChatHintModel.cpp:355
 #, qt-format
@@ -293,22 +296,26 @@ msgid ""
 "Messages cannot be encrypted because the group members have no devices "
 "supporting encryption - %1"
 msgstr ""
+"Správy nemožno zašifrovať, pretože členovia skupiny nemajú žiadne zariadenia "
+"podporujúce šifrovanie - %1"
 
 #: src/ChatHintModel.cpp:356
-#, fuzzy, qt-format
-#| msgctxt "FileSelectionModel|"
-#| msgid "Voice message cannot be sent because it is larger than %2"
+#, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
 "Messages cannot be encrypted because %1 has no devices supporting encryption "
 "- %2"
-msgstr "Hlasovú správu nie je možné odoslať, pretože je väčšia ako %2"
+msgstr ""
+"Správy nemožno zašifrovať, pretože %1 nemá žiadne zariadenia podporujúce "
+"šifrovanie - %2"
 
 #: src/ChatHintModel.cpp:367
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr ""
+"Správy nemožno zašifrovať, pretože neexistujú žiadne dôveryhodné zariadenia "
+"- %1"
 
 #: src/ChatHintModel.cpp:377
 msgctxt "ChatHintModel|"
@@ -343,7 +350,7 @@ msgstr "K dispozícii pre rozhovor"
 #: src/EncryptionKeyModel.cpp:104
 msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
-msgstr ""
+msgstr "Zariadenie so starým OMEMO"
 
 #: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
 msgctxt "FileSharingController|"
@@ -582,6 +589,8 @@ msgstr "„%1“ nemožno odoslať, pretože je väčší ako %2"
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
+"Správu sa nepodarilo zašifrovať, pretože neexistujú žiadne dôveryhodné "
+"zariadenia."
 
 #: src/MessageController.cpp:290
 msgctxt "MessageController|"
@@ -591,7 +600,7 @@ msgstr "Pripájam..."
 #: src/MessageController.cpp:651
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
-msgstr ""
+msgstr "staré OMEMO"
 
 #: src/MessageController.cpp:657
 #, qt-format
@@ -977,6 +986,11 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"End-to-end šifrovanie pomocou OMEMO 2 zaručuje, že údaje, ktoré si "
+"vymieňate, nemôže čítať ani meniť nikto okrem vás a vašich partnerov v "
+"chate. Staré OMEMO sa používa pre zariadenia, ktoré OMEMO 2 nepodporujú. "
+"Šifruje len text správy, nie ďalšie údaje, napríklad značky prečítania alebo "
+"reakcie. Na tieto zariadenia sa súbory neposielajú."
 
 #: src/qml/details/AccountDetailsContent.qml:137
 msgctxt "AccountDetailsContent|"
@@ -986,15 +1000,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/AccountDetailsContent.qml:141
 msgctxt "AccountDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 a staré OMEMO"
 
 #: src/qml/details/AccountDetailsContent.qml:145
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "AccountDetailsContent|"
 msgid "No encryption"
-msgstr "Šifrovanie"
+msgstr "Nekryptované"
 
 #: src/qml/details/AccountDetailsContent.qml:196
 msgctxt "AccountDetailsContent|"
@@ -1236,17 +1247,11 @@ msgstr ""
 "Pridať chat na synchronizáciu poznámok naprieč všetkými vašimi zariadeniami"
 
 #: src/qml/details/AccountDetailsContent.qml:642
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid ""
-#| "The notes chat could not be added to your contact list because your "
-#| "server does not support that"
 msgctxt "AccountDetailsContent|"
 msgid ""
 "The notes chat could not be added because your provider does not support that"
 msgstr ""
-"Chat poznámok sa nepodarilo pridať do zoznamu kontaktov, pretože váš server "
-"to nepodporuje"
+"Chat poznámok sa nepodarilo pridať, pretože váš poskytovateľ to nepodporuje"
 
 #: src/qml/details/AccountDetailsContent.qml:677
 msgctxt "AccountDetailsContent|"
@@ -1562,20 +1567,14 @@ msgid "You have no other trusted device to encrypt for"
 msgstr "Nemáte žiadne iné dôveryhodné zariadenie, pre ktoré by ste šifrovali"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have other devices that do not use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have other devices that do not use OMEMO"
-msgstr "Máte iné zariadenia, ktoré nepoužívajú OMEMO 2"
+msgstr "Máte iné zariadenia, ktoré nepoužívajú OMEMO"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have no known other device using OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have no known other device using OMEMO"
-msgstr "Nemáte žiadne známe iné zariadenie používajúce OMEMO 2"
+msgstr "Nemáte žiadne známe iné zariadenie používajúce OMEMO"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
 msgctxt "AccountKeyAuthenticationButton|"
@@ -1805,12 +1804,9 @@ msgid "Your contact has no trusted device to encrypt for"
 msgstr "Kontakt nemá žiadne dôveryhodné zariadenie, pre ktoré by ste šifrovali"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "ContactKeyAuthenticationButton|"
-#| msgid "Your contact has no known device using OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
 msgid "Your contact has no known device using OMEMO"
-msgstr "Kontakt nemá žiadne známe zariadenie používajúce OMEMO 2"
+msgstr "Kontakt nemá žiadne známe zariadenie používajúce OMEMO"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
 msgctxt "ContactKeyAuthenticationButton|"
@@ -2116,12 +2112,9 @@ msgstr ""
 "Žiadny účastník nemá dôveryhodné zariadenie, pre ktoré by ste šifrovali"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "GroupChatUserKeyAuthenticationButton|"
-#| msgid "No participant has a known device using OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
 msgid "No participant has a known device using OMEMO"
-msgstr "Žiadny účastník nemá známe zariadenie používajúce OMEMO 2"
+msgstr "Žiadny účastník nemá známe zariadenie používajúce OMEMO"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
 msgctxt "GroupChatUserKeyAuthenticationButton|"
@@ -2264,20 +2257,14 @@ msgid "Always"
 msgstr "Vždy"
 
 #: src/qml/details/RosterItemDetailsContent.qml:49
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Encryption"
 msgstr "Šifrovanie"
 
 #: src/qml/details/RosterItemDetailsContent.qml:53
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Selected encryption"
-msgstr "Šifrovanie"
+msgstr "Vybrané šifrovanie"
 
 #: src/qml/details/RosterItemDetailsContent.qml:54
 msgctxt "RosterItemDetailsContent|"
@@ -2288,11 +2275,13 @@ msgid ""
 "not other data such as read markers or reactions. Files are not sent to "
 "those devices."
 msgstr ""
+"End-to-end šifrovanie pomocou OMEMO 2 zaručuje, že údaje, ktoré si "
+"vymieňate, nemôže čítať ani meniť nikto okrem vás a vašich partnerov v "
+"chate. Staré OMEMO sa používa pre zariadenia, ktoré OMEMO 2 nepodporujú. "
+"Šifruje len text správy, nie ďalšie údaje, napríklad značky prečítania alebo "
+"reakcie. Na tieto zariadenia sa súbory neposielajú."
 
 #: src/qml/details/RosterItemDetailsContent.qml:61
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2"
 msgstr "OMEMO 2"
@@ -2300,15 +2289,12 @@ msgstr "OMEMO 2"
 #: src/qml/details/RosterItemDetailsContent.qml:65
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2 and legacy OMEMO"
-msgstr ""
+msgstr "OMEMO 2 a staré OMEMO"
 
 #: src/qml/details/RosterItemDetailsContent.qml:69
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "No encryption"
-msgstr "Šifrovanie"
+msgstr "Nekryptované"
 
 #: src/qml/details/RosterItemDetailsContent.qml:97
 msgctxt "RosterItemDetailsContent|"
@@ -2503,12 +2489,9 @@ msgid "Retry removal"
 msgstr "Skúsiť odstrániť znova"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:93
-#, fuzzy
-#| msgctxt "MessageBackground|"
-#| msgid "Unencrypted"
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend unencrypted"
-msgstr "Nezašifrované"
+msgstr "Znova odoslať nezašifrované"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
