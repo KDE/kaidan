@@ -208,6 +208,10 @@ class Message
     Q_DECLARE_TR_FUNCTIONS(Message)
 
     Q_PROPERTY(QString referenceId READ referenceId CONSTANT)
+    Q_PROPERTY(bool isOwn MEMBER isOwn CONSTANT)
+    Q_PROPERTY(QString groupChatSenderId MEMBER groupChatSenderId CONSTANT)
+    Q_PROPERTY(QString groupChatSenderJid MEMBER groupChatSenderJid CONSTANT)
+    Q_PROPERTY(QString groupChatSenderName MEMBER groupChatSenderName CONSTANT)
     Q_PROPERTY(QString formattedTimestamp READ formattedTimestamp CONSTANT)
     Q_PROPERTY(bool isEncrypted READ isEncrypted CONSTANT)
     Q_PROPERTY(DeliveryState deliveryState MEMBER deliveryState CONSTANT)

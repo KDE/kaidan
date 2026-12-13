@@ -344,7 +344,10 @@ QFuture<QList<Message>> MessageDb::fetchFiles(const QString &accountJid)
                       {u":accountJid", accountJid},
                   });
 
-        return _fetchMessagesFromQuery(query);
+        auto messages = _fetchMessagesFromQuery(query);
+        _fetchGroupChatUsers(messages);
+
+        return messages;
     });
 }
 
@@ -364,7 +367,10 @@ QFuture<QList<Message>> MessageDb::fetchFiles(const QString &accountJid, const Q
                       {u":chatJid", chatJid},
                   });
 
-        return _fetchMessagesFromQuery(query);
+        auto messages = _fetchMessagesFromQuery(query);
+        _fetchGroupChatUsers(messages);
+
+        return messages;
     });
 }
 

@@ -28,6 +28,7 @@ public:
         Images,
         Videos,
         Other,
+        Media, ///< images and videos not shared as attachments
     };
     Q_ENUM(Mode)
 

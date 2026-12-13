@@ -305,25 +305,12 @@ SearchBarPage {
 	}
 
 	Component {
-		id: mediaViewerDialog
+		id: mediaViewer
 
-		MediaViewerDialog {
+		MediaViewer {
 			chatController: root.chatController
 			onHighlightMessageRequested: function(messageId) {
 				root.messageListView.highlightShortly(root.messageListView.model.searchMessageById(messageId))
-				close()
-			}
-		}
-	}
-
-	Component {
-		id: mediaViewerPage
-
-		MediaViewerPage {
-			chatController: root.chatController
-			onHighlightMessageRequested: function(messageId) {
-				root.messageListView.highlightShortly(root.messageListView.model.searchMessageById(messageId))
-				popPage()
 			}
 		}
 	}
@@ -419,8 +406,8 @@ SearchBarPage {
 			geoCoordinate: model.geoCoordinate
 			marked: model.marked
 
-			onOpenMediaViewerRequested: function(fileId) {
-				openView(mediaViewerDialog, mediaViewerPage, false, {fileId: fileId})
+			onOpenMediaViewerRequested: function(fileId, mediaOnly) {
+				openOverlay(mediaViewer, {fileId: fileId, mediaOnly: mediaOnly})
 			}
 		}
 		// Everything is upside down, looks like a footer

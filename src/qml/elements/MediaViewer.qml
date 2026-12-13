@@ -1,474 +1,577 @@
 // SPDX-FileCopyrightText: 2026 Filipe Azevedo <pasnox@gmail.com>
 // SPDX-FileCopyrightText: 2026 Melvin Keskin <melvo@olomono.de>
+// SPDX-FileCopyrightText: 2026 Linus Jahn <lnj@kaidan.im>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
-import QtMultimedia as Multimedia
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
-import org.kde.kirigamiaddons.formcard as FormCard
 
 import im.kaidan.kaidan
 
-Controls.Control {
+/**
+ * Viewer covering the whole window for browsing through the media of a chat.
+ */
+Controls.Popup {
 	id: root
 
 	property ChatController chatController
 	property string fileId
+	property bool mediaOnly: true
+	property bool barsShown: true
+	readonly property Item currentMediaItem: mediaListView.currentItem
+	readonly property var currentFile: currentMediaItem?.file ?? null
+	readonly property var currentMessage: currentMediaItem?.message ?? null
+	readonly property bool currentFileLocallyAvailable: currentFile?.locallyAvailable ?? false
+	readonly property bool currentFilePlayable: currentFileLocallyAvailable && (currentFile.type === Enums.MessageType.MessageAudio || currentFile.type === Enums.MessageType.MessageVideo)
+	readonly property string currentSenderName: _senderName(currentMessage)
+	readonly property string currentSenderJid: _senderJid(currentMessage)
+	readonly property real backgroundOpacity: Kirigami.Settings.isMobile ? 1 : 0.95
+	property bool _windowFullScreenedByViewer: false
 
 	signal highlightMessageRequested(messageId: string)
 
-	topPadding: 0
-	bottomPadding: 0
-	leftPadding: 0
-	rightPadding: 0
-	topInset: 0
-	bottomInset: 0
-	leftInset: 0
-	rightInset: 0
-	hoverEnabled: true
-	contentItem: ListView {
-		id: mediaListView
-
-		readonly property QtObject currentItemModel: currentItem?.model ?? null
-		readonly property bool currentItemLocallyAvailable: currentItemModel?.file.locallyAvailable ?? false
-
-		orientation: ListView.Horizontal
-		highlightRangeMode: ListView.StrictlyEnforceRange
-		snapMode: ListView.SnapOneItem
-		clip: true
-		highlightMoveDuration: Kirigami.Units.longDuration
-		model: FileProxyModel {
-			id: fileProxyModel
-			mode: FileProxyModel.All
-			locallyAvailableOnly: false
-			sourceModel: FileModel {
-				id: fileModel
-				accountJid: root.chatController.account.settings.jid
-				chatJid: root.chatController.jid
-				onRowCountChanged: mediaListView.currentIndex = Math.max(0, fileProxyModel.fileIndex(root.fileId).row)
-			}
+	parent: Controls.Overlay.overlay
+	x: 0
+	y: 0
+	width: parent ? parent.width : 0
+	height: parent ? parent.height : 0
+	padding: 0
+	modal: true
+	focus: true
+	closePolicy: Controls.Popup.CloseOnEscape
+	Controls.Overlay.modal: Item {}
+	Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
+	Kirigami.Theme.inherit: false
+	background: Rectangle {
+		color: "black"
+		opacity: root.backgroundOpacity * (1 - (root.currentMediaItem?.dismissProgress ?? 0) * 0.8)
+	}
+	enter: Transition {
+		NumberAnimation {
+			property: "opacity"
+			from: 0
+			to: 1
+			duration: Kirigami.Units.longDuration
+			easing.type: Easing.OutCubic
 		}
-		delegate: Loader {
-			required property QtObject model
-			// Used to get x of the item within mediaListView.
-			readonly property real contentItemX: x
-			// Used to fade out the item while being flicked.
-			readonly property real contentItemOpacity: {
-				const opacityChangeIntensity = 0.4
-
-				const itemCenterX = x + width / 2
-				const contentCenterX = ListView.view.contentX + Math.round(width / 2)
-				const centerDistance = Math.abs(contentCenterX - itemCenterX)
-				const relativeCenterDistance = centerDistance / width * 2
-
-				return (1 - (relativeCenterDistance * opacityChangeIntensity))
-			}
-
-			width: ListView.view.width
-			height: ListView.view.height
-			sourceComponent: {
-				const file = model.file
-				return file.type === Enums.MessageType.MessageVideo && file.locallyAvailable ? videoDelegate : imageDelegate
-			}
+	}
+	exit: Transition {
+		NumberAnimation {
+			property: "opacity"
+			to: 0
+			duration: Kirigami.Units.longDuration
+			easing.type: Easing.OutCubic
 		}
-		Layout.fillWidth: true
-		Layout.fillHeight: true
-
-		IconButtonArea {
-			opacity: Kirigami.Settings.isMobile
-			visible: opacity
-			anchors {
-				top: parent.top
-				left: parent.left
-				topMargin: Kirigami.Units.largeSpacing
-				leftMargin: Kirigami.Units.largeSpacing
-			}
-
-			IconButton {
-				text: qsTr("Close media viewer")
-				icon.source: "go-previous-symbolic"
-				onClicked: popPage()
-			}
-		}
-
-		IconButtonArea {
-			id: toolbar
-			opacity: root.hovered || Kirigami.Settings.isMobile
-			anchors {
-				top: parent.top
-				right: parent.right
-				topMargin: Kirigami.Units.largeSpacing
-				rightMargin: Kirigami.Units.largeSpacing
-			}
-
-			Behavior on implicitWidth {
-				SmoothedAnimation {
-					duration: mediaListView.highlightMoveDuration
+	}
+	contentItem: Item {
+		ListView {
+			id: mediaListView
+			orientation: ListView.Horizontal
+			highlightRangeMode: ListView.StrictlyEnforceRange
+			snapMode: ListView.SnapOneItem
+			highlightMoveDuration: Kirigami.Units.longDuration
+			boundsBehavior: Flickable.StopAtBounds
+			interactive: !(root.currentMediaItem?.zoomed ?? false)
+			cacheBuffer: width
+			anchors.fill: parent
+			onCurrentIndexChanged: thumbnailListView.currentIndex = currentIndex
+			model: FileProxyModel {
+				id: fileProxyModel
+				mode: root.mediaOnly ? FileProxyModel.Media : FileProxyModel.All
+				locallyAvailableOnly: false
+				sourceModel: FileModel {
+					id: fileModel
+					accountJid: root.chatController.account.settings.jid
+					chatJid: root.chatController.jid
+					// The views need to process the new rows first.
+					onRowCountChanged: Qt.callLater(root.showInitialFile)
 				}
 			}
+			delegate: MediaViewerItem {
+				required property var model
+				required property int index
 
-			IconButton {
-				id: detailsButton
-				text: checked ? qsTr("Hide details") : qsTr("Show details")
-				icon.source: "info-symbolic"
-				checkable: true
-			}
-
-			IconButton {
-				text: qsTr("Go to message")
-				icon.source: "internet-mail-symbolic"
-				visible: mediaListView.currentItemLocallyAvailable
-				onClicked: root.highlightMessageRequested(mediaListView.currentItemModel.message.referenceId)
-			}
-
-			IconButton {
-				text: qsTr("Remove")
-				icon.source: "edit-delete-symbolic"
-				visible: mediaListView.currentItemModel?.file.locallyAvailable ?? false
-				onClicked: {
-					const model = mediaListView.currentItemModel
-					root.chatController.messageModel.deleteFile(model.message.referenceId, model.file)
+				file: model.file
+				message: model.message
+				chatController: root.chatController
+				isCurrent: ListView.isCurrentItem
+				fitMargin: Kirigami.Settings.isMobile ? 0 : Kirigami.Units.gridUnit * 3
+				width: ListView.view.width
+				height: ListView.view.height
+				onBackgroundTapped: {
+					if (Kirigami.Settings.tabletMode) {
+						root.barsShown = !root.barsShown
+					} else {
+						root.close()
+					}
 				}
+				onMediumTapped: {
+					if (Kirigami.Settings.tabletMode) {
+						root.barsShown = !root.barsShown
+					}
+				}
+				onDismissRequested: root.close()
 			}
+		}
 
-			IconButton {
-				text: qsTr("Open in folder")
-				icon.source: "folder-symbolic"
-				visible: mediaListView.currentItemLocallyAvailable
-				onClicked: MediaUtils.openFileInFolder(mediaListView.currentItemModel.file.localFileUrl)
-			}
+		NavigationArea {
+			forward: false
+			anchors.left: parent.left
+		}
 
-			IconButton {
-				text: qsTr("Open externally")
-				icon.source: "view-fullscreen-symbolic"
-				visible: mediaListView.currentItemLocallyAvailable
-				onClicked: {
-					if (mediaPlayerControl.player.playing) {
+		NavigationArea {
+			forward: true
+			anchors.right: parent.right
+		}
+
+		Bar {
+			id: topBar
+			atTop: true
+			contentHeight: topBarContent.implicitHeight
+
+			RowLayout {
+				id: topBarContent
+				spacing: Kirigami.Units.largeSpacing
+				anchors {
+					top: parent.top
+					left: parent.left
+					right: parent.right
+					margins: Kirigami.Units.largeSpacing
+				}
+
+				ViewerButton {
+					text: qsTr("Close media viewer")
+					icon.name: "go-previous-symbolic"
+					visible: Kirigami.Settings.isMobile
+					onClicked: root.close()
+				}
+
+				Controls.AbstractButton {
+					id: senderButton
+					visible: root.currentMessage
+					hoverEnabled: true
+					Layout.fillWidth: true
+					Layout.maximumWidth: implicitWidth
+					contentItem: RowLayout {
+						spacing: Kirigami.Units.largeSpacing
+
+						Avatar {
+							jid: root.currentSenderJid
+							name: root.currentSenderName
+							Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+							Layout.preferredHeight: Layout.preferredWidth
+						}
+
+						ColumnLayout {
+							spacing: 0
+
+							Controls.Label {
+								text: root.currentSenderName
+								color: "white"
+								font.weight: Font.Medium
+								elide: Text.ElideRight
+								Layout.fillWidth: true
+							}
+
+							Controls.Label {
+								text: root.currentMessage?.formattedTimestamp ?? ""
+								color: Qt.rgba(1, 1, 1, 0.7)
+								font: Kirigami.Theme.smallFont
+								elide: Text.ElideRight
+								Layout.fillWidth: true
+							}
+						}
+					}
+					background: Rectangle {
+						color: "white"
+						opacity: senderButton.hovered ? 0.1 : 0
+						radius: roundedCornersRadius
+						anchors.margins: - Kirigami.Units.smallSpacing
+					}
+					onClicked: root.goToMessage()
+
+					Controls.ToolTip.text: qsTr("Go to message")
+					Controls.ToolTip.visible: hovered && !Kirigami.Settings.isMobile
+					Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+				}
+
+				Item {
+					Layout.fillWidth: true
+				}
+
+				ViewerButton {
+					text: qsTr("Open in folder")
+					icon.name: "folder-symbolic"
+					visible: root.currentFileLocallyAvailable && !Kirigami.Settings.isMobile
+					onClicked: MediaUtils.openFileInFolder(root.currentFile.localFileUrl)
+				}
+
+				ViewerButton {
+					text: qsTr("Open externally")
+					icon.name: "document-open-symbolic"
+					visible: root.currentFileLocallyAvailable
+					onClicked: {
 						mediaPlayerControl.player.pause()
+						Qt.openUrlExternally(root.currentFile.localFileUrl)
 					}
-
-					Qt.openUrlExternally(mediaListView.currentItemModel.file.localFileUrl)
 				}
+
+				ViewerButton {
+					text: qsTr("Remove")
+					icon.name: "edit-delete-symbolic"
+					visible: root.currentFileLocallyAvailable
+					onClicked: root.chatController.messageModel.deleteFile(root.currentMessage.referenceId, root.currentFile)
+				}
+
+				ViewerButton {
+					readonly property bool fullScreen: applicationWindow().visibility === Window.FullScreen
+
+					text: fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")
+					icon.name: fullScreen ? "view-restore-symbolic" : "view-fullscreen-symbolic"
+					visible: !Kirigami.Settings.isMobile
+					onClicked: root.toggleFullScreen()
+				}
+
+				ViewerButton {
+					text: qsTr("Close media viewer")
+					icon.name: "window-close-symbolic"
+					visible: !Kirigami.Settings.isMobile
+					onClicked: root.close()
+				}
+			}
+
+			Controls.Label {
+				id: positionLabel
+				text: root.mediaOnly ? qsTr("%1 of %2").arg(mediaListView.currentIndex + 1).arg(mediaListView.count) : ""
+				visible: mediaListView.count > 1 && parent.width > Kirigami.Units.gridUnit * 30
+				color: Qt.rgba(1, 1, 1, 0.7)
+				anchors.centerIn: topBarContent
 			}
 		}
 
-		Controls.Control {
-			id: detailsArea
-			opacity: (root.hovered || Kirigami.Settings.isMobile) && detailsButton.checked ? toolbar.mainBackground.opacity : 0
-			contentItem: ColumnLayout {
-				DetailsCard {
-					FormCard.FormTextDelegate {
-						text: mediaListView.currentItemModel?.message?.body ?? ""
-						textItem.wrapMode: Text.Wrap
-						description: qsTr("Message")
-						visible: text.length
-						Layout.alignment: Qt.AlignTop
-					}
+		Bar {
+			id: bottomBar
+			atTop: false
+			contentHeight: bottomBarContent.implicitHeight
 
-					FormCard.FormTextDelegate {
-						text: mediaListView.currentItemModel?.file?.description ?? ""
-						textItem.wrapMode: Text.Wrap
-						description: qsTr("Description")
-						visible: text.length
-					}
+			ColumnLayout {
+				id: bottomBarContent
+				spacing: Kirigami.Units.largeSpacing
+				anchors {
+					bottom: parent.bottom
+					left: parent.left
+					right: parent.right
+					margins: Kirigami.Units.largeSpacing
 				}
 
-				DetailsCard {
-					FormCard.FormTextDelegate {
-						text: mediaListView.currentItemModel?.file?.name ?? ""
-						textItem.wrapMode: Text.Wrap
-						description: qsTr("Name")
-						Layout.alignment: Qt.AlignTop
+				Controls.Label {
+					id: captionLabel
+					text: {
+						const parts = [root.currentFile?.description ?? "", root.currentMessage?.body ?? ""]
+						return parts.filter(part => part.length).join("\n")
 					}
+					visible: text.length
+					color: "white"
+					wrapMode: Text.Wrap
+					maximumLineCount: 4
+					elide: Text.ElideRight
+					horizontalAlignment: Text.AlignHCenter
+					Layout.fillWidth: true
+					Layout.maximumWidth: Kirigami.Units.gridUnit * 40
+					Layout.alignment: Qt.AlignHCenter
 				}
 
-				DetailsCard {
-					FormCard.FormTextDelegate {
-						text: mediaListView.currentItemModel?.file?.formattedSize ?? ""
-						textItem.wrapMode: Text.Wrap
-						description: qsTr("Size")
-						visible: text.length
-						Layout.alignment: Qt.AlignTop
+				MediaPlayerControl {
+					id: mediaPlayerControl
+					visible: root.currentFilePlayable
+					player {
+						source: root.currentFilePlayable ? root.currentFile.localFileUrl : ""
+						videoOutput: root.currentMediaItem?.videoPlayable ? root.currentMediaItem.videoOutput : null
+						autoPlay: true
 					}
-
-					FormCard.FormTextDelegate {
-						text: mediaListView.currentItemModel?.message?.formattedTimestamp ?? ""
-						textItem.wrapMode: Text.Wrap
-						description: qsTr("Sent/Received")
-						visible: text.length
-					}
+					durationText.visible: parent.width > Kirigami.Units.gridUnit * 15
+					Layout.fillWidth: true
+					Layout.maximumWidth: Kirigami.Units.gridUnit * 30
+					Layout.alignment: Qt.AlignHCenter
 				}
 
-				component DetailsCard: FormCard.FormCard {
+				ListView {
+					id: thumbnailListView
+
+					readonly property real thumbnailSize: Kirigami.Units.gridUnit * 2.5
+
+					visible: count > 1
+					orientation: ListView.Horizontal
+					spacing: Kirigami.Units.smallSpacing
+					highlightRangeMode: ListView.StrictlyEnforceRange
+					preferredHighlightBegin: width / 2 - thumbnailSize / 2
+					preferredHighlightEnd: width / 2 + thumbnailSize / 2
+					highlightMoveDuration: Kirigami.Units.longDuration
+					model: fileProxyModel
 					clip: true
-					visible: implicitHeight > 2
-					maximumWidth: parent.width - Kirigami.Units.smallSpacing
-					Kirigami.Theme.colorSet: Kirigami.Theme.Window
+					Layout.fillWidth: true
+					Layout.preferredHeight: thumbnailSize
+					onCurrentIndexChanged: {
+						const flickedByUser = moving
 
-					Behavior on implicitHeight {
-						SmoothedAnimation {
-							duration: mediaListView.highlightMoveDuration
+						if (flickedByUser && mediaListView.currentIndex !== currentIndex) {
+							mediaListView.currentIndex = currentIndex
+						}
+					}
+					delegate: Item {
+						id: thumbnail
+
+						required property var model
+						required property int index
+						readonly property bool isCurrent: ListView.isCurrentItem
+
+						width: thumbnailListView.thumbnailSize
+						height: width
+						opacity: isCurrent ? 1 : thumbnailMouseArea.containsMouse ? 0.85 : 0.55
+
+						Behavior on opacity {
+							NumberAnimation {}
+						}
+
+						Rectangle {
+							color: Qt.rgba(1, 1, 1, 0.1)
+							radius: Kirigami.Units.cornerRadius
+							anchors.fill: parent
+						}
+
+						Image {
+							readonly property var file: thumbnail.model.file
+
+							source: {
+								if (file.locallyAvailable && file.type === Enums.MessageType.MessageImage) {
+									return file.localFileUrl
+								}
+
+								if (file.locallyAvailable || file.hasThumbnail) {
+									return ImageProvider.generatedFileImageUrl(file)
+								}
+
+								return ""
+							}
+							sourceSize.width: width
+							sourceSize.height: height
+							fillMode: Image.PreserveAspectCrop
+							asynchronous: true
+							autoTransform: true
+							anchors.fill: parent
+						}
+
+						Kirigami.Icon {
+							source: thumbnail.model.file.mimeTypeIcon
+							visible: !thumbnail.model.file.locallyAvailable && !thumbnail.model.file.hasThumbnail
+							anchors.fill: parent
+							anchors.margins: Kirigami.Units.smallSpacing
+						}
+
+						Rectangle {
+							color: "transparent"
+							border.color: "white"
+							border.width: 2
+							radius: Kirigami.Units.cornerRadius
+							visible: thumbnail.isCurrent
+							anchors.fill: parent
+						}
+
+						MouseArea {
+							id: thumbnailMouseArea
+							hoverEnabled: true
+							cursorShape: Qt.PointingHandCursor
+							anchors.fill: parent
+							onClicked: mediaListView.currentIndex = thumbnail.index
 						}
 					}
 				}
 			}
-			anchors {
-				top: toolbar.bottom
-				right: toolbar.right
-				topMargin: toolbar.anchors.topMargin
+		}
+
+		Keys.onPressed: (event) => {
+			switch (event.key) {
+			case Qt.Key_Left:
+				mediaListView.decrementCurrentIndex()
+				break
+			case Qt.Key_Right:
+				mediaListView.incrementCurrentIndex()
+				break
+			case Qt.Key_Home:
+				mediaListView.currentIndex = 0
+				break
+			case Qt.Key_End:
+				mediaListView.currentIndex = mediaListView.count - 1
+				break
+			case Qt.Key_Space:
+				if (root.currentFilePlayable) {
+					mediaPlayerControl.playButton.clicked()
+				}
+				break
+			case Qt.Key_F:
+			case Qt.Key_F11:
+				if (!Kirigami.Settings.isMobile) {
+					root.toggleFullScreen()
+				}
+				break
+			default:
+				return
 			}
-			width: Math.min(Kirigami.Units.gridUnit * 14, parent.width - Kirigami.Units.largeSpacing * 2)
-			topPadding: 0
-			bottomPadding: 0
-			leftPadding: 0
-			rightPadding: 0
+
+			event.accepted = true
+		}
+
+		MouseArea {
+			acceptedButtons: Qt.BackButton | Qt.ForwardButton
+			anchors.fill: parent
+			onClicked: (event) => {
+				if (event.button === Qt.BackButton) {
+					mediaListView.decrementCurrentIndex()
+				} else if (event.button === Qt.ForwardButton) {
+					mediaListView.incrementCurrentIndex()
+				}
+			}
+		}
+	}
+
+	Component.onCompleted: fileModel.loadFiles()
+	onOpened: contentItem.forceActiveFocus()
+	onClosed: {
+		if (_windowFullScreenedByViewer) {
+			applicationWindow().showNormal()
+		}
+
+		destroy()
+	}
+
+	component NavigationArea: MouseArea {
+		id: navigationArea
+
+		required property bool forward
+		readonly property bool possible: forward ? mediaListView.currentIndex < mediaListView.count - 1 : mediaListView.currentIndex > 0
+
+		visible: !Kirigami.Settings.tabletMode && possible
+		hoverEnabled: true
+		cursorShape: Qt.PointingHandCursor
+		width: Math.min(Kirigami.Units.gridUnit * 5, root.width / 6)
+		anchors.top: topBar.bottom
+		anchors.bottom: bottomBar.top
+		onClicked: forward ? mediaListView.incrementCurrentIndex() : mediaListView.decrementCurrentIndex()
+
+		Rectangle {
+			width: Kirigami.Units.iconSizes.large
+			height: width
+			radius: width / 2
+			color: Qt.rgba(0, 0, 0, 0.5)
+			opacity: navigationArea.containsMouse ? 1 : 0
+			anchors.centerIn: parent
 
 			Behavior on opacity {
 				NumberAnimation {}
 			}
-		}
 
-		IconButtonArea {
-			id: navigationArea
-			opacity: !Kirigami.Settings.isMobile && root.hovered
-			visible: opacity
-			anchors {
-				left: parent.left
-				bottom: parent.bottom
-				leftMargin: Kirigami.Units.largeSpacing
-				bottomMargin: Kirigami.Units.largeSpacing
-			}
-
-			IconButton {
-				text: qsTr("Previous")
-				icon.source: "go-previous-symbolic"
-				enabled: mediaListView.currentIndex > 0
-				onClicked: mediaListView.decrementCurrentIndex()
-			}
-
-			IconButton {
-				text: qsTr("Next")
-				icon.source: "go-next-symbolic"
-				enabled: mediaListView.currentIndex < mediaListView.count - 1
-				onClicked: mediaListView.incrementCurrentIndex()
-			}
-		}
-
-		MediaPlayerControl {
-			id: mediaPlayerControl
-			opacity: {
-				const file = mediaListView.currentItemModel?.file
-
-				return (root.hovered || Kirigami.Settings.isMobile) && file && file.localFileUrl.toString() && (file.type === Enums.MessageType.MessageAudio || file.type === Enums.MessageType.MessageVideo) ? 1 : 0
-			}
-			visible: opacity
-			player {
-				source: {
-					const file = mediaListView.currentItemModel?.file
-
-					if (file && (file.type === Enums.MessageType.MessageAudio || file.type === Enums.MessageType.MessageVideo)){
-						return file.localFileUrl
-					}
-
-					return ""
-				}
-				autoPlay: true
-			}
-			durationText.visible: parent.width > Kirigami.Units.gridUnit * 15
-			anchors {
-				left: Kirigami.Settings.isMobile ? parent.left : navigationArea.right
-				verticalCenter: navigationArea.verticalCenter
-				right: parent.right
-				leftMargin: Kirigami.Units.largeSpacing
-				rightMargin: Kirigami.Units.largeSpacing
-			}
-			Layout.fillWidth: true
-			Layout.bottomMargin: detailsArea.height + detailsArea.spacing
-		}
-	}
-	Component.onCompleted: fileModel.loadFiles()
-
-	Shortcut {
-		sequence: "Left"
-		onActivated: mediaListView.decrementCurrentIndex()
-	}
-
-	Shortcut {
-		sequence: "Right"
-		onActivated: mediaListView.incrementCurrentIndex()
-	}
-
-	MouseArea {
-		acceptedButtons: Qt.BackButton | Qt.ForwardButton
-		anchors.fill: parent
-		onClicked: event => {
-			if (event.button === Qt.BackButton) {
-				mediaListView.decrementCurrentIndex()
-			} else if (event.button === Qt.ForwardButton) {
-				mediaListView.incrementCurrentIndex()
-			}
-		}
-	}
-
-	Component {
-		id: imageDelegate
-
-		Item {
-			anchors.fill: parent
-
-			RoundedImage {
-				id: image
-
-				readonly property bool iconForLocallyUnavailableFileShown: {
-					const file = model?.file
-					return file ? !file.locallyAvailable && !file.hasThumbnail : false
-				}
-
-				readonly property bool iconShown: {
-					const file = model?.file
-					return file ? (file.type !== Enums.MessageType.MessageImage && file.type !== Enums.MessageType.MessageVideo) || iconForLocallyUnavailableFileShown : false
-				}
-
-				source: {
-					const file = model?.file
-					return file ? ImageProvider.generatedFileImageUrl(file) : ""
-				}
-				radius: Kirigami.Units.cornerRadius
-				fillMode: Image.PreserveAspectFit
-				blurEnabled: {
-					const file = model?.file
-					return file ? !file.locallyAvailable && file.hasThumbnail : false
-				}
-				horizontalAlignment: Image.AlignHCenter
-				verticalAlignment: Image.AlignVCenter
-				width: iconShown ? Kirigami.Units.iconSizes.enormous * 2 : parent.width
-				height: iconShown ? Kirigami.Units.iconSizes.enormous * 2 : parent.height
+			Kirigami.Icon {
+				source: navigationArea.forward ? "go-next-symbolic" : "go-previous-symbolic"
+				color: "white"
+				isMask: true
+				width: Kirigami.Units.iconSizes.smallMedium
+				height: width
 				anchors.centerIn: parent
-
-				Behavior on opacity {
-					NumberAnimation {}
-				}
-
-				// Fades the item out while being flicked.
-				MultiEffect {
-					colorization: 1 - contentItemOpacity
-					colorizationColor: parent.iconShown ? Kirigami.Theme.backgroundColor : "black"
-					source: parent
-					anchors.fill: parent
-				}
-			}
-
-			Loader {
-				sourceComponent: model?.file && model?.message ? transferProgressBar : undefined
-				anchors.centerIn: parent
-
-				Component {
-					id: transferProgressBar
-
-					MediumTransferProgressBar {
-						file: model.file
-						deliveryState: model.message.deliveryState
-						opacity: {
-							if ((root.hovered || Kirigami.Settings.isMobile) && shown) {
-								let itemOpacity
-
-								if (opacityChangingMouseArea.pressed) {
-									itemOpacity = 0.7
-								} else if (opacityChangingMouseArea.containsMouse) {
-									itemOpacity = 0.55
-								} else {
-									itemOpacity = 0.35
-								}
-
-								return image.iconForLocallyUnavailableFileShown ? itemOpacity + 0.2 : itemOpacity
-							}
-
-							return 0
-						}
-						visible: opacity
-
-						OpacityChangingMouseArea {
-							id: opacityChangingMouseArea
-							opacityItem: image
-							baseOpacity: image.iconForLocallyUnavailableFileShown ? 0.15 : 1
-							hoverOpacity: image.iconForLocallyUnavailableFileShown ? 0.1 : 0.9
-							enabled: parent.visible
-							onClicked: {
-								const chatJid = root.chatController.jid
-								const file = model.file
-								const message = model.message
-								const messageId = message.referenceId
-
-								if (file.transferState === File.TransferState.Pending || file.transferState === File.TransferState.Transferring) {
-									root.chatController.account.fileSharingController.cancelTransfer(chatJid, messageId, file)
-								} else if (!file.locallyAvailable) {
-									root.chatController.account.fileSharingController.downloadFile(chatJid, messageId, file)
-								} else {
-									root.chatController.account.fileSharingController.sendFile(chatJid, messageId, file, message.isEncrypted)
-								}
-							}
-						}
-					}
-				}
 			}
 		}
 	}
 
-	Component {
-		id: videoDelegate
+	component Bar: Rectangle {
+		required property bool atTop
+		property real contentHeight
 
-		Item {
-			id: videoArea
-
-			Multimedia.VideoOutput {
-				id: videoOutput
-				anchors.fill: parent
-				endOfStreamPolicy: Multimedia.VideoOutput.KeepLastFrame
-
-				// Fades the item out while being flicked.
-				MultiEffect {
-					colorization: 1 - contentItemOpacity
-					colorizationColor: "black"
-					source: parent
-					anchors.fill: parent
-				}
-
-				Multimedia.MediaPlayer {
-					id: firstLastFramePlayer
-					source: model?.file?.localFileUrl ?? ""
-					videoOutput: videoOutput
-					autoPlay: true
-					onPlayingChanged: {
-						position = 0
-						pause()
-					}
-				}
-
-				Connections {
-					target: mediaListView
-
-					function onContentXChanged() {
-						// Reset the preview once the item is out of view.
-						// That way, a new preview is displayed when flicking again to the item instead of displaying the last position.
-						if (contentItemX - videoArea.width >= mediaListView.contentX || contentItemX + videoArea.width <= mediaListView.contentX) {
-							firstLastFramePlayer.videoOutput = videoOutput
-							firstLastFramePlayer.play()
-						}
-					}
-
-					function onCurrentItemChanged() {
-						if (mediaListView.currentItem.item === videoArea) {
-							mediaPlayerControl.player.videoOutput = videoOutput
-						} else if (mediaPlayerControl.player.videoOutput === videoOutput) {
-							mediaPlayerControl.player.videoOutput = null
-						}
-					}
-				}
-			}
+		opacity: root.barsShown ? 1 : 0
+		visible: opacity
+		height: contentHeight + Kirigami.Units.largeSpacing * 4
+		gradient: Gradient {
+			GradientStop { position: 0; color: atTop ? Qt.rgba(0, 0, 0, 0.6) : "transparent" }
+			GradientStop { position: 1; color: atTop ? "transparent" : Qt.rgba(0, 0, 0, 0.6) }
 		}
+		anchors {
+			top: atTop ? parent.top : undefined
+			bottom: atTop ? undefined : parent.bottom
+			left: parent.left
+			right: parent.right
+		}
+
+		Behavior on opacity {
+			NumberAnimation {}
+		}
+	}
+
+	component ViewerButton: Controls.ToolButton {
+		display: Controls.AbstractButton.IconOnly
+		icon.color: "white"
+		Controls.ToolTip.text: text
+		Controls.ToolTip.visible: hovered && !Kirigami.Settings.isMobile
+		Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+	}
+
+	function showInitialFile() {
+		const index = Math.max(0, fileProxyModel.fileIndex(fileId).row)
+		mediaListView.currentIndex = index
+		mediaListView.positionViewAtIndex(index, ListView.Beginning)
+		thumbnailListView.currentIndex = index
+		thumbnailListView.positionViewAtIndex(index, ListView.Center)
+	}
+
+	function goToMessage() {
+		if (currentMessage) {
+			highlightMessageRequested(currentMessage.referenceId)
+			close()
+		}
+	}
+
+	function toggleFullScreen() {
+		const window = applicationWindow()
+
+		if (window.visibility === Window.FullScreen) {
+			window.showNormal()
+			_windowFullScreenedByViewer = false
+		} else {
+			window.showFullScreen()
+			_windowFullScreenedByViewer = true
+		}
+	}
+
+	function _senderName(message) {
+		if (!message) {
+			return ""
+		}
+
+		if (message.isOwn) {
+			return chatController.account.settings.displayName
+		}
+
+		if (message.groupChatSenderId) {
+			return message.groupChatSenderName
+		}
+
+		return chatController.rosterItem.displayName
+	}
+
+	function _senderJid(message) {
+		if (!message) {
+			return ""
+		}
+
+		if (message.isOwn) {
+			return chatController.account.settings.jid
+		}
+
+		if (message.groupChatSenderId) {
+			return message.groupChatSenderJid ? message.groupChatSenderJid : message.groupChatSenderId
+		}
+
+		return chatController.jid
 	}
 }

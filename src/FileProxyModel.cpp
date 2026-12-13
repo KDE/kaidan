@@ -233,6 +233,8 @@ bool FileProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
             return filterAcceptsVideo(file);
         case Mode::Other:
             return filterAcceptsOther(file);
+        case Mode::Media:
+            return (filterAcceptsImage(file) || filterAcceptsVideo(file)) && file.displayInline();
         }
 
         Q_UNREACHABLE();

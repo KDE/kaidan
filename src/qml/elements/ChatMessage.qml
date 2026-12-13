@@ -74,7 +74,7 @@ Controls.ItemDelegate {
 	property real maximumBubbleContentWidth: width - Kirigami.Units.largeSpacing * ((markedMessageArea.visible ? 3 : 0) + (isGroupChatMessage && !isOwn ? 14 : 8))
 	property ChatMessageContextMenu contextMenu
 
-	signal openMediaViewerRequested(fileId: string)
+	signal openMediaViewerRequested(fileId: string, mediaOnly: bool)
 
 	width: messageListView.width
 	height: messageArea.implicitHeight + (isGroupEnd ? Kirigami.Units.largeSpacing : Kirigami.Units.smallSpacing)
@@ -201,7 +201,7 @@ Controls.ItemDelegate {
 								topRadius: root.startsWithMediaAlbum ? roundedCornersRadius : 0
 								bottomRadius: 0
 								maximumHeight: Math.min(Kirigami.Units.gridUnit * 26, root.messageListView.height * 0.7)
-								onOpenMediaViewerRequested: (fileId) => root.openMediaViewerRequested(fileId)
+								onOpenMediaViewerRequested: (fileId) => root.openMediaViewerRequested(fileId, true)
 							}
 						}
 					}
@@ -227,7 +227,7 @@ Controls.ItemDelegate {
 									minimumWidth: parent.minimumWidth
 									maximumWidth: parent.maximumWidth
 									mainAreaBackground.color: parent.backgroundColor
-									onOpenMediaViewerRequested: root.openMediaViewerRequested(file.fileId)
+									onOpenMediaViewerRequested: root.openMediaViewerRequested(file.fileId, false)
 								}
 							}
 

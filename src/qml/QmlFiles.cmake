@@ -147,8 +147,7 @@ set(KAIDAN_QML_FILES
     elements/MediaAlbum.qml
     elements/MediaAlbumTile.qml
     elements/MediaViewer.qml
-    elements/MediaViewerDialog.qml
-    elements/MediaViewerPage.qml
+    elements/MediaViewerItem.qml
     elements/MediumMessagePreview.qml
     elements/MediumMouseArea.qml
     elements/MediumPreview.qml
