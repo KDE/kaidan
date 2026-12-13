@@ -13,6 +13,7 @@
 #include <QtQml/qqmlregistration.h>
 // QXmpp
 #include <QXmppClient.h>
+#include <QXmppDiscoveryManager.h>
 // Kaidan
 #include "Enums.h"
 
@@ -23,7 +24,6 @@ class QXmppAccountMigrationManager;
 class QXmppAtmManager;
 class QXmppBlockingManager;
 class QXmppCallManager;
-class QXmppDiscoveryManager;
 class QXmppEncryptedFileSharingProvider;
 class QXmppFileSharingManager;
 class QXmppHttpFileSharingProvider;
@@ -109,11 +109,6 @@ public:
     QXmppCallManager *callManager() const
     {
         return m_callManager;
-    }
-
-    QXmppDiscoveryManager *discoveryManager() const
-    {
-        return m_discoveryManager;
     }
 
     QXmppFileSharingManager *fileSharingManager() const
@@ -230,6 +225,8 @@ public:
     Q_SIGNAL void connectionErrorChanged(ClientController::ConnectionError error);
 
 private:
+    void handleServerInfo();
+
     /**
      * Called when an authenticated connection to the server is established.
      */
@@ -292,4 +289,7 @@ private:
     QXmppConfiguration m_configToBeUsedOnNextConnect;
 
     bool m_waitingToSendPendingData = false;
+
+    QXmppDiscoInfoWatch m_serverInfoWatch;
+    QPropertyNotifier m_serverInfoNotifier;
 };

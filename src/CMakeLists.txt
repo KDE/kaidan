@@ -78,8 +78,6 @@ target_sources(libkaidancore PRIVATE
     Database.h
     DataFormModel.cpp
     DataFormModel.h
-    DiscoveryController.cpp
-    DiscoveryController.h
     EmojiModel.cpp
     EmojiModel.h
     EncryptionController.cpp

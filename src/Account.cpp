@@ -18,7 +18,6 @@
 #include "Blocking.h"
 #include "CallController.h"
 #include "ChatStateCache.h"
-#include "DiscoveryController.h"
 #include "EncryptionController.h"
 #include "FileSharingController.h"
 #include "Globals.h"
@@ -571,7 +570,6 @@ Account::Account(AccountSettings::Data accountSettingsData, QObject *parent)
     , m_versionController(new VersionController(m_presenceCache, m_clientController->versionManager()))
 {
     new LogHandler(m_settings, m_clientController->xmppClient(), this);
-    new DiscoveryController(m_settings, m_connection, m_clientController->discoveryManager(), this);
 
     m_clientController->initialize(m_messageController, m_registrationController, m_presenceCache);
 }

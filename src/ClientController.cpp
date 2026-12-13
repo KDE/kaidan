@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2020 Melvin Keskin <melvo@olomono.de>
 // SPDX-FileCopyrightText: 2020 Yury Gubich <blue@macaw.me>
 // SPDX-FileCopyrightText: 2020 Jonah Brüchert <jbb@kaidan.im>
+// SPDX-FileCopyrightText: 2020 Nicolas Fella <nicolas.fella@gmx.de>
 // SPDX-FileCopyrightText: 2024 Filipe Azevedo <pasnox@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -18,6 +19,7 @@
 #include <QXmppBlockingManager.h>
 #include <QXmppCallManager.h>
 #include <QXmppCarbonManagerV2.h>
+#include <QXmppContactAddresses.h>
 #include <QXmppCredentials.h>
 #include <QXmppDiscoveryManager.h>
 #include <QXmppEncryptedFileSharingProvider.h>
@@ -39,12 +41,13 @@
 #include <QXmppRosterManager.h>
 #include <QXmppSasl2UserAgent.h>
 #include <QXmppStreamError.h>
+#include <QXmppUri.h>
 #include <QXmppUtils.h>
 #include <QXmppVCardManager.h>
 #include <QXmppVersionManager.h>
 // Kaidan
 #include "Account.h"
-#include "DiscoveryController.h"
+#include "Globals.h"
 #include "KaidanCoreLog.h"
 #include "MediaUtils.h"
 #include "MessageController.h"
@@ -106,6 +109,20 @@ ClientController::ClientController(AccountSettings *accountSettings, QObject *pa
         return encryptedProvider;
     }())
 {
+#if defined Q_OS_ANDROID
+    // For systems such as Android, the type is determined by Kaidan's build.
+    const auto identityType = QXmpp::Disco::Type::Phone;
+#else
+    // For systems such as Plasma Mobile, the type is not determined by Kaidan's build.
+    const auto identityType = qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_MOBILE") ? QXmpp::Disco::Type::Pc : QXmpp::Disco::Type::Phone;
+#endif
+    m_discoveryManager->setIdentities({QXmppDiscoIdentity(QXmpp::Disco::Category::Client, identityType, QStringLiteral(APPLICATION_DISPLAY_NAME))});
+
+    m_serverInfoWatch = m_discoveryManager->watchServerInfo();
+    m_serverInfoNotifier = m_serverInfoWatch.info().addNotifier([this] {
+        handleServerInfo();
+    });
+
     connect(m_client, &QXmppClient::connected, this, &ClientController::onConnected);
     connect(m_client, &QXmppClient::disconnected, this, &ClientController::onDisconnected);
 
@@ -218,6 +235,36 @@ void ClientController::logOut(bool isApplicationBeingClosed)
         break;
     case QXmppClient::ConnectedState:
         m_client->disconnectFromServer();
+    }
+}
+
+void ClientController::handleServerInfo()
+{
+    const auto info = m_serverInfoWatch.info().value();
+
+    // Keep the last known addresses if the server's information could not be retrieved.
+    if (!info) {
+        return;
+    }
+
+    if (auto contactAddresses = info->dataForm<QXmppContactAddresses>()) {
+        QList<QString> chatSupportAddresses;
+        QList<QString> groupChatSupportAddresses;
+
+        for (const auto &supportAddress : contactAddresses->supportAddresses()) {
+            const auto uriParsingResult = QXmppUri::fromString(supportAddress);
+
+            if (const auto *uri = std::get_if<QXmppUri>(&uriParsingResult)) {
+                if (!uri->query().has_value()) {
+                    chatSupportAddresses.append(uri->jid());
+                } else if (uri->query().type() == typeid(QXmpp::Uri::Join)) {
+                    groupChatSupportAddresses.append(uri->jid());
+                }
+            }
+        }
+
+        m_accountSettings->setChatSupportAddresses(chatSupportAddresses);
+        m_accountSettings->setGroupChatSupportAddresses(groupChatSupportAddresses);
     }
 }
 
