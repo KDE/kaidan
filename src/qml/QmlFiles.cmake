@@ -144,6 +144,8 @@ set(KAIDAN_QML_FILES
     elements/LoginArea.qml
     elements/LoginQrCode.qml
     elements/MediaPlayerControl.qml
+    elements/MediaAlbum.qml
+    elements/MediaAlbumTile.qml
     elements/MediaViewer.qml
     elements/MediaViewerDialog.qml
     elements/MediaViewerPage.qml
@@ -190,6 +192,7 @@ set(KAIDAN_QML_FILES
     elements/ToolbarCallButton.qml
     elements/UrlFormButtonDelegate.qml
     elements/UserKeyAuthenticationPage.qml
+    elements/VideoPlayIndicator.qml
     elements/VideoRecordingDialog.qml
     elements/ZoomSlider.qml
     elements/fields/Field.qml

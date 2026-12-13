@@ -59,6 +59,8 @@ Controls.ItemDelegate {
 	property bool isShowingSpoiler: false
 	property string errorText: ""
 	property var files
+	readonly property var albumFiles: files.filter(file => _isAlbumFile(file))
+	readonly property var otherFiles: files.filter(file => !_isAlbumFile(file))
 	property var displayedReactions
 	property var detailedReactions
 	property bool ownReactionsFailed
@@ -68,6 +70,7 @@ Controls.ItemDelegate {
 	property bool isGroupBegin: determineMessageGroupDelimiter(messageListView.count - 1, 1)
 	property bool isGroupEnd: determineMessageGroupDelimiter()
 	property real bubblePadding: Kirigami.Units.smallSpacing
+	readonly property bool startsWithMediaAlbum: albumFiles.length && !replyId && !(isGroupChatMessage && !isOwn && isGroupBegin)
 	property real maximumBubbleContentWidth: width - Kirigami.Units.largeSpacing * ((markedMessageArea.visible ? 3 : 0) + (isGroupChatMessage && !isOwn ? 14 : 8))
 	property ChatMessageContextMenu contextMenu
 
@@ -130,7 +133,7 @@ Controls.ItemDelegate {
 				background: MessageBackground {
 					id: bubbleBackground
 					message: root
-					showTail: root.isGroupBegin
+					showTail: root.isGroupBegin && !root.startsWithMediaAlbum
 					highlighted: root.messageListView.currentIndex === root.modelIndex
 
 					MouseArea {
@@ -178,9 +181,34 @@ Controls.ItemDelegate {
 						}
 					}
 
+					Loader {
+						id: mediaAlbumLoader
+						sourceComponent: root.albumFiles.length ? mediaAlbum : undefined
+						visible: item
+						// The album reaches the bubble's edges.
+						Layout.topMargin: root.startsWithMediaAlbum ? - parent.spacing : 0
+						Layout.leftMargin: - root.bubblePadding
+						Layout.rightMargin: Layout.leftMargin
+
+						Component {
+							id: mediaAlbum
+
+							MediaAlbum {
+								files: root.albumFiles
+								message: root
+								minimumWidth: Math.max(spoilerHintArea.width, messageReactionArea.width, bubbleBackground.metaInfo.width) + 2 * root.bubblePadding
+								maximumWidth: Math.min(root.maximumBubbleContentWidth + 2 * root.bubblePadding, Kirigami.Units.gridUnit * 24)
+								topRadius: root.startsWithMediaAlbum ? roundedCornersRadius : 0
+								bottomRadius: 0
+								maximumHeight: Math.min(Kirigami.Units.gridUnit * 26, root.messageListView.height * 0.7)
+								onOpenMediaViewerRequested: (fileId) => root.openMediaViewerRequested(fileId)
+							}
+						}
+					}
+
 					Repeater {
 						id: mediaList
-						model: root.files
+						model: root.otherFiles
 
 						Loader {
 							property var file: modelData
@@ -297,7 +325,7 @@ Controls.ItemDelegate {
 										visible: messageBody
 										enhancedFormatting: true
 										padding: root.bubblePadding
-										Layout.maximumWidth: root.maximumBubbleContentWidth
+										Layout.maximumWidth: mediaAlbumLoader.item ? mediaAlbumLoader.item.implicitWidth - 2 * root.bubblePadding : root.maximumBubbleContentWidth
 									}
 								}
 							}
@@ -649,5 +677,9 @@ Controls.ItemDelegate {
 		if (root.chatController.account.openGeoLocation(geoCoordinate)) {
 			openPage(geoLocationMapPage)
 		}
+	}
+
+	function _isAlbumFile(file) {
+		return file.displayInline && (file.type === Enums.MessageType.MessageImage || file.type === Enums.MessageType.MessageVideo)
 	}
 }
