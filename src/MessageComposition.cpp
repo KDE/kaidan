@@ -600,7 +600,11 @@ void FileSelectionModel::addFile(const QUrl &localFileUrl, bool isNew)
         file.height = dimensions.height();
     }
 
-    file.disposition = QXmppFileShare::Disposition::Attachment;
+    // Receiving clients decide how to display images and videos.
+    if (const auto type = file.type(); type != Enums::MessageType::MessageImage && type != Enums::MessageType::MessageVideo) {
+        file.disposition = QXmppFileShare::Disposition::Attachment;
+    }
+
     file.isNew = isNew;
     file.transferOutgoing = true;
 
