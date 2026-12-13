@@ -21,7 +21,6 @@ ExtendedMessageContent {
 	property alias previewImage: previewImage
 	property alias previewImageArea: previewImageArea
 	property alias detailsArea: detailsArea
-	property alias detailsTopArea: detailsTopArea
 	property real minimumDetailsWidth: minimumWidth - detailsWidthLimitBase
 	property real maximumDetailsWidth: maximumWidth - detailsWidthLimitBase
 	readonly property real detailsWidthLimitBase: mainArea.leftPadding + previewImageArea.Layout.leftMargin + previewImageArea.width + contentArea.spacing + mainArea.rightPadding
@@ -46,8 +45,8 @@ ExtendedMessageContent {
 		ColumnLayout {
 			id: detailsArea
 
-			RowLayout {
-				id: detailsTopArea
+			ColumnLayout {
+				spacing: 0
 
 				Controls.Label {
 					text: nameTextMetrics.elidedText
@@ -56,17 +55,12 @@ ExtendedMessageContent {
 					TextMetrics {
 						id: nameTextMetrics
 						text: root.name
-						elide: Text.ElideRight
-						elideWidth: root.maximumDetailsWidth - detailsTopArea.spacing * 2 - sizeText.implicitWidth
+						elide: Text.ElideMiddle
+						elideWidth: root.maximumDetailsWidth
 					}
 				}
 
-				Item {
-					Layout.fillWidth: true
-				}
-
 				ScalableText {
-					id: sizeText
 					text: root.size
 					maximumLineCount: 1
 					color: Kirigami.Theme.disabledTextColor

@@ -24,6 +24,7 @@ MediumPreview {
 	mainArea.data: MediumMouseArea {
 		id: opacityChangingMouseArea
 		opacityItem: parent.background
+		baseOpacity: 0
 		selected: root.message.contextMenu?.file === file
 		acceptedButtons: Qt.LeftButton | Qt.RightButton
 		onClicked: (event) => {
@@ -48,7 +49,6 @@ MediumPreview {
 		}
 	}
 	previewImage {
-		opacity: transferProgressBar.opacity ? 1 : mainAreaBackground.opacity
 		source: ImageProvider.generatedFileImageUrl(file)
 		blurEnabled: !root.file.locallyAvailable && root.file.hasThumbnail
 		blurMax: 8
