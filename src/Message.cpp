@@ -126,6 +126,15 @@ bool File::hasThumbnail() const
     return !thumbnail.isEmpty();
 }
 
+QSize File::dimensions() const
+{
+    if (width && height) {
+        return QSize(int(*width), int(*height));
+    }
+
+    return {};
+}
+
 MessageType File::type() const
 {
     return MediaUtils::messageType(mimeType);

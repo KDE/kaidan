@@ -74,6 +74,7 @@ struct File {
     Q_PROPERTY(QUrl localFileUrl READ localFileUrl CONSTANT)
     Q_PROPERTY(QString externalId MEMBER externalId)
     Q_PROPERTY(bool hasThumbnail READ hasThumbnail CONSTANT)
+    Q_PROPERTY(QSize dimensions READ dimensions CONSTANT)
     Q_PROPERTY(Enums::MessageType type READ type CONSTANT)
     Q_PROPERTY(QString details READ details CONSTANT)
     Q_PROPERTY(bool isNew MEMBER isNew)
@@ -142,6 +143,7 @@ public:
     [[nodiscard]] bool locallyAvailable() const;
     [[nodiscard]] QUrl localFileUrl() const;
     [[nodiscard]] bool hasThumbnail() const;
+    [[nodiscard]] QSize dimensions() const;
     [[nodiscard]] Enums::MessageType type() const;
     [[nodiscard]] QString fileId() const
     {

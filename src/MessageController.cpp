@@ -998,6 +998,19 @@ void MessageController::parseSharedFiles(const QXmppMessage &message, Message &m
             file.mimeType = fileShare.metadata().mediaType().value_or(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("application/octet-stream")));
             file.size = fileShare.metadata().size();
             file.lastModified = fileShare.metadata().lastModified().value_or(QDateTime());
+            file.width = fileShare.metadata().width();
+            file.height = fileShare.metadata().height();
+
+            // The thumbnail has at least the file's aspect ratio.
+            if ((!file.width || !file.height) && !fileShare.metadata().thumbnails().empty()) {
+                const auto &thumbnail = fileShare.metadata().thumbnails().front();
+
+                if (thumbnail.width() && thumbnail.height()) {
+                    file.width = thumbnail.width();
+                    file.height = thumbnail.height();
+                }
+            }
+
             file.disposition = fileShare.dispositionOpt();
             file.externalId = fileShare.id();
             file.hashes = transform(fileShare.metadata().hashes(), [&](const QXmppHash &hash) {

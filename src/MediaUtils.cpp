@@ -583,6 +583,11 @@ QSize MediaUtils::dimensions(const QString &filePath)
             imageSize = image.read().size();
         }
 
+        // Exif orientation of photos taken in portrait mode
+        if (image.transformation().testFlag(QImageIOHandler::TransformationRotate90)) {
+            imageSize.transpose();
+        }
+
         return imageSize;
     }
 
