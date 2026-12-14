@@ -667,6 +667,10 @@ void Account::enable()
 
 void Account::disable()
 {
+    // The support addresses may be outdated when the account is enabled again, so they are not kept.
+    m_settings->setChatSupportAddresses({});
+    m_settings->setGroupChatSupportAddresses({});
+
     m_settings->setEnabled(false);
     m_connection->logOut();
 }

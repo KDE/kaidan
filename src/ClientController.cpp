@@ -288,6 +288,10 @@ QXmppTask<void> ClientController::onConnected()
     // Store the valid connection data and other temporary data such as the name.
     m_accountSettings->storeTemporaryData();
 
+    // The support addresses are reset when the account is disabled.
+    // The watch does not notify if the server's information did not change in the meantime.
+    handleServerInfo();
+
     // Enable auto reconnection so that the client is always trying to reconnect
     // automatically in case of a connection outage.
     m_client->configuration().setAutoReconnectionEnabled(true);

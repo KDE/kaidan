@@ -390,7 +390,7 @@ DetailsContent {
 			text: qsTr("Open support chat")
 			description: qsTr("Start chat with your provider's support contact")
 			checkable: root.account.settings.chatSupportAddresses.length > 1
-			visible: root.account.settings.enabled && root.account.settings.chatSupportAddresses.length
+			visible: root.account.settings.chatSupportAddresses.length
 			onClicked: {
 				if (root.account.settings.chatSupportAddresses.length === 1) {
 					let contactAdditionView = openView(contactAdditionDialog, contactAdditionPage)
