@@ -870,7 +870,13 @@ bool MessageModel::canModifyMessage(int index) const
 
 bool MessageModel::canCorrectMessage(int index) const
 {
-    return canModifyMessage(index);
+    if (!canModifyMessage(index)) {
+        return false;
+    }
+
+    // The actual content is unknown and would be lost by a correction.
+    const auto &message = m_messages.at(index);
+    return !message.isFallback && !message.undecryptable;
 }
 
 bool MessageModel::canRetractMessage(int index) const
