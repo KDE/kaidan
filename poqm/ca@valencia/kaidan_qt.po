@@ -131,7 +131,7 @@ msgctxt ""
 msgid "Account %1 (%2) migrated to %3 (%4)"
 msgstr "El compte %1 (%2) s'ha migrat a %3 (%4)"
 
-#: src/AuthenticatedEncryptionKeyModel.cpp:29
+#: src/AuthenticatedEncryptionKeyModel.cpp:32
 msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr "Este dispositiu"
@@ -156,58 +156,66 @@ msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr "Dispositius en els servidors"
 
-#: src/ChatController.cpp:239
+#: src/ChatController.cpp:223
 #, qt-format
 msgctxt "ChatController|%1 is a username"
 msgid "%1 is typing…"
 msgstr "%1 està teclejant…"
 
-#: src/ChatController.cpp:241
+#: src/ChatController.cpp:225
 #, qt-format
 msgctxt "ChatController|%1 is a username"
 msgid "%1 paused typing"
 msgstr "%1 ha parat de teclejar"
 
-#: src/ChatHintModel.cpp:269
+#: src/ChatHintModel.cpp:163
+#, fuzzy
+#| msgctxt "MessageReactionDisplayButton|"
+#| msgid "Will be removed once you are connected"
+msgctxt "ChatHintModel|"
+msgid "The encryption can be repaired once you are connected"
+msgstr "S'eliminarà una vegada vos hàgeu connectat"
+
+#: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
 msgid "Your account is disabled - Messages are exchanged once connected"
 msgstr ""
 "El compte està desactivat – Els missatges s'enviaran i es rebran una vegada "
 "hi haja connexió"
 
-#: src/ChatHintModel.cpp:270 src/ChatHintModel.cpp:280
-#: src/ChatHintModel.cpp:330 src/ChatHintModel.cpp:378
-#: src/ChatHintModel.cpp:399
+#: src/ChatHintModel.cpp:316 src/ChatHintModel.cpp:326
+#: src/ChatHintModel.cpp:376 src/ChatHintModel.cpp:449
+#: src/ChatHintModel.cpp:459 src/ChatHintModel.cpp:480
 msgctxt "ChatHintModel|"
 msgid "Dismiss"
 msgstr "Descarta"
 
-#: src/ChatHintModel.cpp:270
+#: src/ChatHintModel.cpp:316
 msgctxt "ChatHintModel|"
 msgid "Enable"
 msgstr "Activa"
 
-#: src/ChatHintModel.cpp:272
+#: src/ChatHintModel.cpp:318
 msgctxt "ChatHintModel|"
 msgid "Enabling…"
 msgstr "S'està activant…"
 
-#: src/ChatHintModel.cpp:279
+#: src/ChatHintModel.cpp:325
 msgctxt "ChatHintModel|"
 msgid "Could not connect"
 msgstr "No s'ha pogut connectar"
 
-#: src/ChatHintModel.cpp:280
+#: src/ChatHintModel.cpp:326
 msgctxt "ChatHintModel|"
 msgid "Show error"
 msgstr "Mostra l'error"
 
-#: src/ChatHintModel.cpp:282
+#: src/ChatHintModel.cpp:328
 msgctxt "ChatHintModel|"
 msgid "Connecting…"
 msgstr "S'està connectant…"
 
-#: src/ChatHintModel.cpp:295
+#: src/ChatHintModel.cpp:341
 #, qt-format
 msgctxt ""
 "ChatHintModel|%1 is an account display name, %2 is appended text that begins "
@@ -220,7 +228,7 @@ msgstr ""
 "%1 voldria rebre les vostres dades personals com la disponibilitat, "
 "dispositius i altra informació personal%2"
 
-#: src/ChatHintModel.cpp:302
+#: src/ChatHintModel.cpp:348
 #, qt-format
 msgctxt ""
 "ChatHintModel|%1 and %3 are account display names, %2 and %4 are account "
@@ -233,22 +241,22 @@ msgstr ""
 "El contacte %1 (%2) ara és %3 (%4) i voldria rebre les vostres dades "
 "personals com la disponibilitat, dispositius i altra informació personal%5"
 
-#: src/ChatHintModel.cpp:311
+#: src/ChatHintModel.cpp:357
 msgctxt "ChatHintModel|"
 msgid "Refuse"
 msgstr "Rebutja"
 
-#: src/ChatHintModel.cpp:311
+#: src/ChatHintModel.cpp:357
 msgctxt "ChatHintModel|"
 msgid "Allow"
 msgstr "Permet"
 
-#: src/ChatHintModel.cpp:313
+#: src/ChatHintModel.cpp:359
 msgctxt "ChatHintModel|"
 msgid "Allowing…"
 msgstr "S'està permetent…"
 
-#: src/ChatHintModel.cpp:331
+#: src/ChatHintModel.cpp:377
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Encryption"
@@ -256,19 +264,19 @@ msgctxt "ChatHintModel|"
 msgid "Disable encryption"
 msgstr "Encriptació"
 
-#: src/ChatHintModel.cpp:335
+#: src/ChatHintModel.cpp:381
 msgctxt "ChatHintModel|"
 msgid "They are only sent if you disable the encryption for this chat"
 msgstr ""
 
-#: src/ChatHintModel.cpp:340
+#: src/ChatHintModel.cpp:386
 msgctxt "ChatHintModel|"
 msgid ""
 "Messages cannot be encrypted because the group members only use legacy OMEMO "
 "- They are sent if you allow it for this chat"
 msgstr ""
 
-#: src/ChatHintModel.cpp:341
+#: src/ChatHintModel.cpp:387
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
@@ -276,17 +284,17 @@ msgid ""
 "sent if you allow it for this chat"
 msgstr ""
 
-#: src/ChatHintModel.cpp:342
+#: src/ChatHintModel.cpp:388
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
 msgstr ""
 
-#: src/ChatHintModel.cpp:344
+#: src/ChatHintModel.cpp:390
 msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
 msgstr ""
 
-#: src/ChatHintModel.cpp:348
+#: src/ChatHintModel.cpp:394
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
@@ -294,13 +302,13 @@ msgid ""
 "encryption - %1"
 msgstr ""
 
-#: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
-#: src/ChatHintModel.cpp:370
+#: src/ChatHintModel.cpp:397 src/ChatHintModel.cpp:405
+#: src/ChatHintModel.cpp:416
 msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
 msgstr ""
 
-#: src/ChatHintModel.cpp:355
+#: src/ChatHintModel.cpp:401
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
@@ -308,7 +316,7 @@ msgid ""
 "supporting encryption - %1"
 msgstr ""
 
-#: src/ChatHintModel.cpp:356
+#: src/ChatHintModel.cpp:402
 #, fuzzy, qt-format
 #| msgctxt "FileSelectionModel|"
 #| msgid "Voice message cannot be sent because it is larger than %2"
@@ -318,43 +326,96 @@ msgid ""
 "- %2"
 msgstr "El missatge de veu no s'ha pogut enviar perquè és més gran que %2"
 
-#: src/ChatHintModel.cpp:367
+#: src/ChatHintModel.cpp:413
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr ""
 
-#: src/ChatHintModel.cpp:377
+#: src/ChatHintModel.cpp:440
+#, fuzzy
+#| msgctxt "MessageController|%1 is the name of an encryption method"
+#| msgid "This message is encrypted with %1 but could not be decrypted"
+msgctxt "ChatHintModel|"
+msgid "Messages from your other devices could not be decrypted"
+msgstr "Este missatge està encriptat amb %1, però no s'ha pogut desencriptar"
+
+#: src/ChatHintModel.cpp:442
+#, fuzzy, qt-format
+#| msgctxt "MessageController|%1 is the name of an encryption method"
+#| msgid "This message is encrypted with %1 but could not be decrypted"
+msgctxt "ChatHintModel|%1 is a list of names"
+msgid "Messages from %1 and your other devices could not be decrypted"
+msgstr "Este missatge està encriptat amb %1, però no s'ha pogut desencriptar"
+
+#: src/ChatHintModel.cpp:444
+#, fuzzy, qt-format
+#| msgctxt "MessageController|"
+#| msgid "Message could not be sent"
+msgctxt "ChatHintModel|%1 is a list of names"
+msgid "Messages from %1 could not be decrypted"
+msgstr "No s'ha pogut enviar el missatge"
+
+#: src/ChatHintModel.cpp:449
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "ChatHintModel|"
+msgid "Repair encryption"
+msgstr "Encriptació"
+
+#: src/ChatHintModel.cpp:451
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Preparing account migration…"
+msgctxt "ChatHintModel|"
+msgid "Repairing encryption…"
+msgstr "S'està preparant la migració del compte…"
+
+#: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
 msgid "This group has no users"
 msgstr "Este grup no té cap usuari"
 
-#: src/ChatHintModel.cpp:378
+#: src/ChatHintModel.cpp:459
 msgctxt "ChatHintModel|"
 msgid "Invite contacts"
 msgstr "Convida contactes"
 
-#: src/ChatHintModel.cpp:380
+#: src/ChatHintModel.cpp:461
 msgctxt "ChatHintModel|"
 msgid "Opening invitation area"
 msgstr "Obri l'àrea d'invitació"
 
-#: src/ChatHintModel.cpp:398
+#: src/ChatHintModel.cpp:479
 msgctxt "ChatHintModel|"
 msgid "This group is deleted"
 msgstr "Este grup s'ha suprimit"
 
-#: src/ChatHintModel.cpp:399
+#: src/ChatHintModel.cpp:480
 msgctxt "ChatHintModel|"
 msgid "Leave"
 msgstr "Ix"
 
-#: src/ChatHintModel.cpp:401
+#: src/ChatHintModel.cpp:482
 msgctxt "ChatHintModel|"
 msgid "Leaving group chat"
 msgstr "S'està eixint del grup de xat"
 
-#: src/EncryptionKeyModel.cpp:104
+#: src/EncryptionController.cpp:134
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "EncryptionController|"
+msgid "Repairing the encryption"
+msgstr "Encriptació"
+
+#: src/EncryptionController.cpp:134
+msgctxt "EncryptionController|"
+msgid "The encryption is already being repaired, waiting for a response"
+msgstr ""
+
+#: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
 msgstr ""
@@ -602,29 +663,29 @@ msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "No s'ha pogut enviar el missatge."
 
-#: src/MessageController.cpp:651
+#: src/MessageController.cpp:672
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:657
+#: src/MessageController.cpp:679
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Este missatge està encriptat amb %1, però no s'ha pogut desencriptar"
 
-#: src/MessageController.cpp:1104
+#: src/MessageController.cpp:1129
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "No s'ha pogut enviar la reacció: %1"
 
-#: src/MessageController.cpp:1188
+#: src/MessageController.cpp:1213
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "Massa antic per a ser eliminat per a tothom"
 
-#: src/MessageController.cpp:1210
+#: src/MessageController.cpp:1235
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
@@ -633,60 +694,60 @@ msgstr ""
 "Esta persona ha intentat retractar un missatge. Però no és compatible amb la "
 "vostra aplicació."
 
-#: src/MessageController.cpp:1232
+#: src/MessageController.cpp:1257
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "No s'ha pogut eliminar el missatge: %1"
 
-#: src/MessageModel.cpp:307
+#: src/MessageModel.cpp:310
 msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Eliminació pendent"
 
-#: src/MessageModel.cpp:309
+#: src/MessageModel.cpp:312
 msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "L'eliminació ha fallat"
 
-#: src/MessageModel.cpp:316
+#: src/MessageModel.cpp:319
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "Pendent"
 
-#: src/MessageModel.cpp:318
+#: src/MessageModel.cpp:321
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Enviat"
 
-#: src/MessageModel.cpp:320
+#: src/MessageModel.cpp:323
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Lliurat"
 
-#: src/MessageModel.cpp:322
+#: src/MessageModel.cpp:325
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "S'ha produït un error"
 
-#: src/MessageModel.cpp:619 src/MessageModel.cpp:710
+#: src/MessageModel.cpp:622 src/MessageModel.cpp:713
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "No s'ha pogut enviar la reacció: %1"
 
-#: src/MessageModel.cpp:789
+#: src/MessageModel.cpp:792
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "No s'han pogut enviar les reaccions: %1"
 
-#: src/MessageModel.cpp:1393
+#: src/MessageModel.cpp:1396
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr "Hui"
 
-#: src/MessageModel.cpp:1396
+#: src/MessageModel.cpp:1399
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr "Ahir"
@@ -925,17 +986,17 @@ msgctxt "ChatPage|"
 msgid "Search"
 msgstr "Busca"
 
-#: src/qml/ChatPage.qml:598
+#: src/qml/ChatPage.qml:599
 msgctxt "ChatPage|"
 msgid "Cancel forwarding"
 msgstr "Cancel·la el reenviament"
 
-#: src/qml/ChatPage.qml:612
+#: src/qml/ChatPage.qml:613
 msgctxt "ChatPage|"
 msgid "Select a chat to forward the message"
 msgstr "Trieu un xat al qual reenviar el missatge"
 
-#: src/qml/ChatPage.qml:660
+#: src/qml/ChatPage.qml:661
 msgctxt "ChatPage|"
 msgid "Drop files to be sent"
 msgstr "Deixeu anar ací els fitxers que s'han d'enviar"
@@ -2496,27 +2557,27 @@ msgctxt "CameraStatus|"
 msgid "No camera available"
 msgstr "Cap càmera disponible"
 
-#: src/qml/elements/ChatMessage.qml:232
+#: src/qml/elements/ChatMessage.qml:233
 msgctxt "ChatMessage|"
 msgid "Spoiler"
 msgstr "Espòiler"
 
-#: src/qml/elements/ChatMessage.qml:239
+#: src/qml/elements/ChatMessage.qml:240
 msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
 msgstr "Oculta la part oculta del missatge"
 
-#: src/qml/elements/ChatMessage.qml:239
+#: src/qml/elements/ChatMessage.qml:240
 msgctxt "ChatMessage|"
 msgid "Show hidden message part"
 msgstr "Mostra la part oculta del missatge"
 
-#: src/qml/elements/ChatMessage.qml:528
+#: src/qml/elements/ChatMessage.qml:529
 msgctxt "ChatMessage|"
 msgid "New"
 msgstr "Nou"
 
-#: src/qml/elements/ChatMessage.qml:556
+#: src/qml/elements/ChatMessage.qml:557
 #, qt-format
 msgctxt "ChatMessage|%1 is a username"
 msgid "%1 has read up to this point"
@@ -2790,7 +2851,7 @@ msgctxt "ContactKeyAuthenticationPage|"
 msgid "Unverified contact devices"
 msgstr "Dispositius no verificats de contacte"
 
-#: src/qml/elements/CopyFormTextDelegate.qml:18
+#: src/qml/elements/CopyFormTextDelegate.qml:21
 msgctxt "CopyFormTextDelegate|"
 msgid "Copy"
 msgstr "Copia"
@@ -3137,20 +3198,10 @@ msgstr ""
 "L'empremta digital ha de tindre 64 caràcters amb dígits i lletres des de l'a "
 "fins la f"
 
-#: src/qml/elements/KeyAuthenticationPage.qml:134
+#: src/qml/elements/KeyAuthenticationPage.qml:136
 msgctxt "KeyAuthenticationPage|"
 msgid "Verified own devices"
 msgstr "Dispositius verificats propis"
-
-#: src/qml/elements/KeyAuthenticationPage.qml:155
-msgctxt "KeyAuthenticationPage|"
-msgid "Copy fingerprint"
-msgstr "Copia l'empremta digital"
-
-#: src/qml/elements/KeyAuthenticationPage.qml:159
-msgctxt "KeyAuthenticationPage|"
-msgid "Fingerprint copied to clipboard"
-msgstr "L'empremta digital s'ha copiat a dins del porta-retalls"
 
 #: src/qml/elements/LoadingArea.qml:34
 msgctxt "LoadingArea|"
@@ -3267,12 +3318,12 @@ msgctxt "MediumSendingPreview|"
 msgid "Remove file"
 msgstr "Elimina el fitxer"
 
-#: src/qml/elements/MessageBackground.qml:129
+#: src/qml/elements/MessageBackground.qml:130
 msgctxt "MessageBackground|"
 msgid "Unencrypted"
 msgstr "Sense encriptar"
 
-#: src/qml/elements/MessageBackground.qml:134
+#: src/qml/elements/MessageBackground.qml:135
 msgctxt "MessageBackground|"
 msgid "Untrusted"
 msgstr "No fiable"
@@ -4058,7 +4109,7 @@ msgctxt "StartPage|"
 msgid "Create account manually"
 msgstr "Crea un compte manualment"
 
-#: src/QmlUtils.cpp:232
+#: src/QmlUtils.cpp:245
 msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Mida desconeguda"
@@ -4151,9 +4202,13 @@ msgctxt "VCardModel|"
 msgid "Website"
 msgstr "Lloc web"
 
-#~ msgctxt "MessageController|"
-#~ msgid "Message could not be sent"
-#~ msgstr "No s'ha pogut enviar el missatge"
+#~ msgctxt "KeyAuthenticationPage|"
+#~ msgid "Copy fingerprint"
+#~ msgstr "Copia l'empremta digital"
+
+#~ msgctxt "KeyAuthenticationPage|"
+#~ msgid "Fingerprint copied to clipboard"
+#~ msgstr "L'empremta digital s'ha copiat a dins del porta-retalls"
 
 #~ msgctxt "OmemoController|"
 #~ msgid "End-to-end encryption via OMEMO 2 could not be set up"

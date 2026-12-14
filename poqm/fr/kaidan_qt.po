@@ -126,7 +126,7 @@ msgctxt ""
 msgid "Account %1 (%2) migrated to %3 (%4)"
 msgstr "Le compte « %1 » a été migré vers « %2 »."
 
-#: src/AuthenticatedEncryptionKeyModel.cpp:29
+#: src/AuthenticatedEncryptionKeyModel.cpp:32
 msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr "Ce périphérique"
@@ -151,7 +151,7 @@ msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr "Périphériques des serveurs "
 
-#: src/ChatController.cpp:239
+#: src/ChatController.cpp:223
 #, fuzzy, qt-format
 #| msgctxt "ChatController|"
 #| msgid "%1 is typing…"
@@ -159,7 +159,7 @@ msgctxt "ChatController|%1 is a username"
 msgid "%1 is typing…"
 msgstr "%1 est en cours de saisie..."
 
-#: src/ChatController.cpp:241
+#: src/ChatController.cpp:225
 #, fuzzy, qt-format
 #| msgctxt "ChatController|"
 #| msgid "%1 paused typing"
@@ -167,46 +167,54 @@ msgctxt "ChatController|%1 is a username"
 msgid "%1 paused typing"
 msgstr "%1 a suspendu sa saisie"
 
-#: src/ChatHintModel.cpp:269
+#: src/ChatHintModel.cpp:163
+#, fuzzy
+#| msgctxt "MessageReactionDisplayButton|"
+#| msgid "Will be removed once you are connected"
+msgctxt "ChatHintModel|"
+msgid "The encryption can be repaired once you are connected"
+msgstr "Ne sera effectuée qu'une fois que vous vous serez connecté."
+
+#: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
 msgid "Your account is disabled - Messages are exchanged once connected"
 msgstr ""
 "Votre compte est désactivé - Les messages ne sont envoyés et reçus qu'une "
 "fois vous serez connecté."
 
-#: src/ChatHintModel.cpp:270 src/ChatHintModel.cpp:280
-#: src/ChatHintModel.cpp:330 src/ChatHintModel.cpp:378
-#: src/ChatHintModel.cpp:399
+#: src/ChatHintModel.cpp:316 src/ChatHintModel.cpp:326
+#: src/ChatHintModel.cpp:376 src/ChatHintModel.cpp:449
+#: src/ChatHintModel.cpp:459 src/ChatHintModel.cpp:480
 msgctxt "ChatHintModel|"
 msgid "Dismiss"
 msgstr "Rejeter"
 
-#: src/ChatHintModel.cpp:270
+#: src/ChatHintModel.cpp:316
 msgctxt "ChatHintModel|"
 msgid "Enable"
 msgstr "Activer"
 
-#: src/ChatHintModel.cpp:272
+#: src/ChatHintModel.cpp:318
 msgctxt "ChatHintModel|"
 msgid "Enabling…"
 msgstr "Activation en cours..."
 
-#: src/ChatHintModel.cpp:279
+#: src/ChatHintModel.cpp:325
 msgctxt "ChatHintModel|"
 msgid "Could not connect"
 msgstr "Impossible de se connecter"
 
-#: src/ChatHintModel.cpp:280
+#: src/ChatHintModel.cpp:326
 msgctxt "ChatHintModel|"
 msgid "Show error"
 msgstr "Afficher l'erreur"
 
-#: src/ChatHintModel.cpp:282
+#: src/ChatHintModel.cpp:328
 msgctxt "ChatHintModel|"
 msgid "Connecting…"
 msgstr "Connexion en cours..."
 
-#: src/ChatHintModel.cpp:295
+#: src/ChatHintModel.cpp:341
 #, fuzzy, qt-format
 #| msgctxt "ChatHintModel|"
 #| msgid ""
@@ -223,7 +231,7 @@ msgstr ""
 "%1 voudrait recevoir vos données personnelles comme votre disponibilité, vos "
 "périphériques et vos autres informations personnelles de %2"
 
-#: src/ChatHintModel.cpp:302
+#: src/ChatHintModel.cpp:348
 #, fuzzy, qt-format
 #| msgctxt "ChatHintModel|"
 #| msgid ""
@@ -242,22 +250,22 @@ msgstr ""
 "données personnelles comme votre disponibilité, vos périphériques et vos "
 "autres informations personnelles vis-à-vis de %5."
 
-#: src/ChatHintModel.cpp:311
+#: src/ChatHintModel.cpp:357
 msgctxt "ChatHintModel|"
 msgid "Refuse"
 msgstr "Refuser"
 
-#: src/ChatHintModel.cpp:311
+#: src/ChatHintModel.cpp:357
 msgctxt "ChatHintModel|"
 msgid "Allow"
 msgstr "Autoriser"
 
-#: src/ChatHintModel.cpp:313
+#: src/ChatHintModel.cpp:359
 msgctxt "ChatHintModel|"
 msgid "Allowing…"
 msgstr "Permission en cours..."
 
-#: src/ChatHintModel.cpp:331
+#: src/ChatHintModel.cpp:377
 #, fuzzy
 #| msgctxt "UserProfileSheet|"
 #| msgid "Enable OMEMO 2 encryption"
@@ -265,19 +273,19 @@ msgctxt "ChatHintModel|"
 msgid "Disable encryption"
 msgstr "Activer le chiffrement « OMEMO 2 »"
 
-#: src/ChatHintModel.cpp:335
+#: src/ChatHintModel.cpp:381
 msgctxt "ChatHintModel|"
 msgid "They are only sent if you disable the encryption for this chat"
 msgstr ""
 
-#: src/ChatHintModel.cpp:340
+#: src/ChatHintModel.cpp:386
 msgctxt "ChatHintModel|"
 msgid ""
 "Messages cannot be encrypted because the group members only use legacy OMEMO "
 "- They are sent if you allow it for this chat"
 msgstr ""
 
-#: src/ChatHintModel.cpp:341
+#: src/ChatHintModel.cpp:387
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
@@ -285,12 +293,12 @@ msgid ""
 "sent if you allow it for this chat"
 msgstr ""
 
-#: src/ChatHintModel.cpp:342
+#: src/ChatHintModel.cpp:388
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
 msgstr ""
 
-#: src/ChatHintModel.cpp:344
+#: src/ChatHintModel.cpp:390
 #, fuzzy
 #| msgctxt "SendMediaSheet|"
 #| msgid "Enter description…"
@@ -298,7 +306,7 @@ msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
 msgstr "Saisissez une description..."
 
-#: src/ChatHintModel.cpp:348
+#: src/ChatHintModel.cpp:394
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
@@ -306,8 +314,8 @@ msgid ""
 "encryption - %1"
 msgstr ""
 
-#: src/ChatHintModel.cpp:351 src/ChatHintModel.cpp:359
-#: src/ChatHintModel.cpp:370
+#: src/ChatHintModel.cpp:397 src/ChatHintModel.cpp:405
+#: src/ChatHintModel.cpp:416
 #, fuzzy
 #| msgctxt "SendMediaSheet|"
 #| msgid "Enter description…"
@@ -315,7 +323,7 @@ msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
 msgstr "Saisissez une description..."
 
-#: src/ChatHintModel.cpp:355
+#: src/ChatHintModel.cpp:401
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid ""
@@ -323,7 +331,7 @@ msgid ""
 "supporting encryption - %1"
 msgstr ""
 
-#: src/ChatHintModel.cpp:356
+#: src/ChatHintModel.cpp:402
 #, fuzzy, qt-format
 #| msgctxt "FileSelectionModel|"
 #| msgid "'%1' cannot be sent because it is larger than %2"
@@ -333,43 +341,98 @@ msgid ""
 "- %2"
 msgstr "Il est impossible d'envoyer « %1 » car il est supérieur à %2"
 
-#: src/ChatHintModel.cpp:367
+#: src/ChatHintModel.cpp:413
 #, qt-format
 msgctxt "ChatHintModel|"
 msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr ""
 
-#: src/ChatHintModel.cpp:377
+#: src/ChatHintModel.cpp:440
+#, fuzzy
+#| msgctxt "MessageController|"
+#| msgid "This message is encrypted with %1 but could not be decrypted"
+msgctxt "ChatHintModel|"
+msgid "Messages from your other devices could not be decrypted"
+msgstr ""
+"Ce message est chiffré avec %1 mais il est impossible de le déchiffrer."
+
+#: src/ChatHintModel.cpp:442
+#, fuzzy, qt-format
+#| msgctxt "MessageController|"
+#| msgid "This message is encrypted with %1 but could not be decrypted"
+msgctxt "ChatHintModel|%1 is a list of names"
+msgid "Messages from %1 and your other devices could not be decrypted"
+msgstr ""
+"Ce message est chiffré avec %1 mais il est impossible de le déchiffrer."
+
+#: src/ChatHintModel.cpp:444
+#, fuzzy, qt-format
+#| msgctxt "MessageController|"
+#| msgid "Message could not be sent"
+msgctxt "ChatHintModel|%1 is a list of names"
+msgid "Messages from %1 could not be decrypted"
+msgstr "Il a été impossible d'envoyer le message."
+
+#: src/ChatHintModel.cpp:449
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Encryption"
+msgctxt "ChatHintModel|"
+msgid "Repair encryption"
+msgstr "Chiffrement"
+
+#: src/ChatHintModel.cpp:451
+#, fuzzy
+#| msgctxt "SendMediaSheet|"
+#| msgid "Enter description…"
+msgctxt "ChatHintModel|"
+msgid "Repairing encryption…"
+msgstr "Saisissez une description..."
+
+#: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
 msgid "This group has no users"
 msgstr "Ce groupe ne possède aucun utilisateur"
 
-#: src/ChatHintModel.cpp:378
+#: src/ChatHintModel.cpp:459
 msgctxt "ChatHintModel|"
 msgid "Invite contacts"
 msgstr "Inviter des contacts"
 
-#: src/ChatHintModel.cpp:380
+#: src/ChatHintModel.cpp:461
 msgctxt "ChatHintModel|"
 msgid "Opening invitation area"
 msgstr "Ouvrir une zone d'invitation"
 
-#: src/ChatHintModel.cpp:398
+#: src/ChatHintModel.cpp:479
 msgctxt "ChatHintModel|"
 msgid "This group is deleted"
 msgstr "Ce groupe est supprimé"
 
-#: src/ChatHintModel.cpp:399
+#: src/ChatHintModel.cpp:480
 msgctxt "ChatHintModel|"
 msgid "Leave"
 msgstr "Quitter"
 
-#: src/ChatHintModel.cpp:401
+#: src/ChatHintModel.cpp:482
 msgctxt "ChatHintModel|"
 msgid "Leaving group chat"
 msgstr "Sortie du groupe de discussions"
 
-#: src/EncryptionKeyModel.cpp:104
+#: src/EncryptionController.cpp:134
+#, fuzzy
+#| msgctxt "SendMediaSheet|"
+#| msgid "Enter description…"
+msgctxt "EncryptionController|"
+msgid "Repairing the encryption"
+msgstr "Saisissez une description..."
+
+#: src/EncryptionController.cpp:134
+msgctxt "EncryptionController|"
+msgid "The encryption is already being repaired, waiting for a response"
+msgstr ""
+
+#: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
 msgstr ""
@@ -638,12 +701,12 @@ msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Il a été impossible d'envoyer le message."
 
-#: src/MessageController.cpp:651
+#: src/MessageController.cpp:672
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:657
+#: src/MessageController.cpp:679
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "This message is encrypted with %1 but could not be decrypted"
@@ -652,7 +715,7 @@ msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 "Ce message est chiffré avec %1 mais il est impossible de le déchiffrer."
 
-#: src/MessageController.cpp:1104
+#: src/MessageController.cpp:1129
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -660,19 +723,19 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Il a été impossible d'envoyer une réaction : %1"
 
-#: src/MessageController.cpp:1188
+#: src/MessageController.cpp:1213
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1210
+#: src/MessageController.cpp:1235
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1232
+#: src/MessageController.cpp:1257
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Message could not be sent"
@@ -680,7 +743,7 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Il a été impossible d'envoyer le message."
 
-#: src/MessageModel.cpp:307
+#: src/MessageModel.cpp:310
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -688,7 +751,7 @@ msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Suppression"
 
-#: src/MessageModel.cpp:309
+#: src/MessageModel.cpp:312
 #, fuzzy
 #| msgctxt "ChatMessageContextMenu|"
 #| msgid "Remove file"
@@ -696,27 +759,27 @@ msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Supprimer le fichier"
 
-#: src/MessageModel.cpp:316
+#: src/MessageModel.cpp:319
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "En attente"
 
-#: src/MessageModel.cpp:318
+#: src/MessageModel.cpp:321
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Envoyé"
 
-#: src/MessageModel.cpp:320
+#: src/MessageModel.cpp:323
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Livrés"
 
-#: src/MessageModel.cpp:322
+#: src/MessageModel.cpp:325
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "Erreur"
 
-#: src/MessageModel.cpp:619 src/MessageModel.cpp:710
+#: src/MessageModel.cpp:622 src/MessageModel.cpp:713
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -724,7 +787,7 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Il a été impossible d'envoyer une réaction : %1"
 
-#: src/MessageModel.cpp:789
+#: src/MessageModel.cpp:792
 #, fuzzy, qt-format
 #| msgctxt "MessageModel|"
 #| msgid "Reactions could not be sent: %1"
@@ -732,12 +795,12 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Il a été impossible d'envoyer des réactions : %1"
 
-#: src/MessageModel.cpp:1393
+#: src/MessageModel.cpp:1396
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr "Aujourd'hui"
 
-#: src/MessageModel.cpp:1396
+#: src/MessageModel.cpp:1399
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr "Hier"
@@ -998,17 +1061,17 @@ msgctxt "ChatPage|"
 msgid "Search"
 msgstr "Rechercher"
 
-#: src/qml/ChatPage.qml:598
+#: src/qml/ChatPage.qml:599
 msgctxt "ChatPage|"
 msgid "Cancel forwarding"
 msgstr "Annuler la redirection"
 
-#: src/qml/ChatPage.qml:612
+#: src/qml/ChatPage.qml:613
 msgctxt "ChatPage|"
 msgid "Select a chat to forward the message"
 msgstr "Sélectionner un salon pour redirection du message"
 
-#: src/qml/ChatPage.qml:660
+#: src/qml/ChatPage.qml:661
 msgctxt "ChatPage|"
 msgid "Drop files to be sent"
 msgstr "Déposer les fichiers à envoyer"
@@ -2645,12 +2708,12 @@ msgctxt "CameraStatus|"
 msgid "No camera available"
 msgstr "Aucun appareil photo disponible"
 
-#: src/qml/elements/ChatMessage.qml:232
+#: src/qml/elements/ChatMessage.qml:233
 msgctxt "ChatMessage|"
 msgid "Spoiler"
 msgstr "Message inapproprié"
 
-#: src/qml/elements/ChatMessage.qml:239
+#: src/qml/elements/ChatMessage.qml:240
 #, fuzzy
 #| msgctxt "ChatPageSendingPane|"
 #| msgid "Add hidden message part"
@@ -2658,7 +2721,7 @@ msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
 msgstr "Ajouter une partie masquée de message"
 
-#: src/qml/elements/ChatMessage.qml:239
+#: src/qml/elements/ChatMessage.qml:240
 #, fuzzy
 #| msgctxt "ChatPageSendingPane|"
 #| msgid "Add hidden message part"
@@ -2666,12 +2729,12 @@ msgctxt "ChatMessage|"
 msgid "Show hidden message part"
 msgstr "Ajouter une partie masquée de message"
 
-#: src/qml/elements/ChatMessage.qml:528
+#: src/qml/elements/ChatMessage.qml:529
 msgctxt "ChatMessage|"
 msgid "New"
 msgstr "Nouveau"
 
-#: src/qml/elements/ChatMessage.qml:556
+#: src/qml/elements/ChatMessage.qml:557
 #, fuzzy, qt-format
 #| msgctxt "ChatMessage|"
 #| msgid "%1 has read up to this point"
@@ -2962,7 +3025,7 @@ msgctxt "ContactKeyAuthenticationPage|"
 msgid "Unverified contact devices"
 msgstr "Périphériques de contacts non vérifiés"
 
-#: src/qml/elements/CopyFormTextDelegate.qml:18
+#: src/qml/elements/CopyFormTextDelegate.qml:21
 msgctxt "CopyFormTextDelegate|"
 msgid "Copy"
 msgstr "Copier"
@@ -3393,20 +3456,10 @@ msgstr ""
 "L'empreinte numérique doit avoir 64 caractères avec des chiffres et des "
 "lettres de « a » à « f »."
 
-#: src/qml/elements/KeyAuthenticationPage.qml:134
+#: src/qml/elements/KeyAuthenticationPage.qml:136
 msgctxt "KeyAuthenticationPage|"
 msgid "Verified own devices"
 msgstr "Périphériques personnes vérifiés"
-
-#: src/qml/elements/KeyAuthenticationPage.qml:155
-msgctxt "KeyAuthenticationPage|"
-msgid "Copy fingerprint"
-msgstr "Copier l'empreinte numérique"
-
-#: src/qml/elements/KeyAuthenticationPage.qml:159
-msgctxt "KeyAuthenticationPage|"
-msgid "Fingerprint copied to clipboard"
-msgstr "Empreinte digitale copiée dans le presse-papier"
 
 #: src/qml/elements/LoadingArea.qml:34
 msgctxt "LoadingArea|"
@@ -3556,12 +3609,12 @@ msgctxt "MediumSendingPreview|"
 msgid "Remove file"
 msgstr "Supprimer un fichier"
 
-#: src/qml/elements/MessageBackground.qml:129
+#: src/qml/elements/MessageBackground.qml:130
 msgctxt "MessageBackground|"
 msgid "Unencrypted"
 msgstr "Non chiffré"
 
-#: src/qml/elements/MessageBackground.qml:134
+#: src/qml/elements/MessageBackground.qml:135
 msgctxt "MessageBackground|"
 msgid "Untrusted"
 msgstr "Non fiable"
@@ -4386,7 +4439,7 @@ msgctxt "StartPage|"
 msgid "Create account manually"
 msgstr "Créer manuellement un compte"
 
-#: src/QmlUtils.cpp:232
+#: src/QmlUtils.cpp:245
 msgctxt "QmlUtils|"
 msgid "Unknown size"
 msgstr "Taille inconnue"
@@ -4489,9 +4542,13 @@ msgctxt "VCardModel|"
 msgid "Website"
 msgstr "Site Internet"
 
-#~ msgctxt "MessageController|"
-#~ msgid "Message could not be sent"
-#~ msgstr "Il a été impossible d'envoyer le message."
+#~ msgctxt "KeyAuthenticationPage|"
+#~ msgid "Copy fingerprint"
+#~ msgstr "Copier l'empreinte numérique"
+
+#~ msgctxt "KeyAuthenticationPage|"
+#~ msgid "Fingerprint copied to clipboard"
+#~ msgstr "Empreinte digitale copiée dans le presse-papier"
 
 #~ msgctxt "OmemoController|"
 #~ msgid "End-to-end encryption via OMEMO 2 could not be set up"
