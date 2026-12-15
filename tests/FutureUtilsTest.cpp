@@ -26,6 +26,8 @@ private:
     Q_SLOT void testReturnVoidFuture();
     Q_SLOT void testReturnFutureCanceled();
     Q_SLOT void testReturnFutureException();
+    Q_SLOT void testLater();
+    Q_SLOT void testLaterContextDestroyed();
 };
 
 namespace
@@ -293,6 +295,31 @@ void FutureUtilsTest::testReturnFutureException()
     auto future = coroutine();
     QVERIFY(future.isFinished());
     QVERIFY_THROWS_EXCEPTION(std::runtime_error, future.result());
+}
+
+void FutureUtilsTest::testLater()
+{
+    using namespace std::chrono_literals;
+
+    QObject context;
+    auto future = later(10ms, &context);
+    QVERIFY(!future.isFinished());
+
+    QTRY_VERIFY(future.isFinished());
+    QVERIFY(!future.isCanceled());
+}
+
+void FutureUtilsTest::testLaterContextDestroyed()
+{
+    using namespace std::chrono_literals;
+
+    auto context = std::make_unique<QObject>();
+    auto future = later(10ms, context.get());
+    context.reset();
+
+    // The promise is destroyed together with the timer, which cancels the future.
+    QVERIFY(future.isFinished());
+    QVERIFY(future.isCanceled());
 }
 
 QTEST_GUILESS_MAIN(FutureUtilsTest)

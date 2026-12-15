@@ -7,12 +7,14 @@
 #pragma once
 
 // std
+#include <chrono>
 #include <coroutine>
 #include <memory>
 // Qt
 #include <QFuture>
 #include <QFutureWatcher>
 #include <QThread>
+#include <QTimer>
 // QXmpp
 #include <QXmppPromise.h>
 #include <QXmppTask.h>
@@ -176,6 +178,18 @@ template<typename T, typename... Args>
 struct std::coroutine_traits<QFuture<T>, Args...> {
     using promise_type = QFutureCoroutinePromise<T>;
 };
+
+// Returns a future that is finished after duration, or canceled if context is destroyed before.
+inline QFuture<void> later(std::chrono::milliseconds duration, const QObject *context)
+{
+    QPromise<void> promise;
+    promise.start();
+    auto future = promise.future();
+    QTimer::singleShot(duration, context, [promise = std::move(promise)]() mutable {
+        promise.finish();
+    });
+    return future;
+}
 
 template<typename T>
 void reportFinishedResult(QPromise<T> &promise, const T &result)
