@@ -607,8 +607,14 @@ QFuture<void> FileSharingController::handleTransferError(const QString &chatJid,
 
             if (it != message.files.end()) {
                 if (canceledByUser) {
+                    // Canceling is no error but a normal action of the user.
                     it->transferState = File::TransferState::CanceledByUser;
-                    message.errorText = tr("Transfer canceled");
+
+                    if (std::ranges::none_of(message.files, [](const File &file) {
+                            return file.transferState == File::TransferState::Failed;
+                        })) {
+                        message.errorText.clear();
+                    }
                 } else if (canceled) {
                     // The file transfer is started again once connected to the server.
                     it->transferState = File::TransferState::Pending;
