@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-29 22:56+0100\n"
+"PO-Revision-Date: 2026-12-14 13:32+0100\n"
 "Last-Translator: Libor Filípek <libor.filipek@gmail.com>\n"
 "Language-Team: Czech <kde-i18n-doc@kde.org>\n"
 "Language: cs\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
-"X-Generator: Lokalize 26.08.3\n"
+"X-Generator: Lokalize 26.12.0\n"
 "X-Qt-Contexts: true\n"
 
 #: src/Account.cpp:489
@@ -56,7 +56,7 @@ msgid ""
 "Could not connect to the server. Please check your internet connection or "
 "your server name."
 msgstr ""
-"Nepodařilo se navázat spojení se serverem. Zkontrolujte prosím připojení k "
+"Nepodařilo se navázat připojení se serverem. Zkontrolujte prosím připojení k "
 "internetu nebo název serveru."
 
 #: src/Account.cpp:514
@@ -156,12 +156,9 @@ msgid "%1 paused typing"
 msgstr "%1 pozastavil psaní"
 
 #: src/ChatHintModel.cpp:163
-#, fuzzy
-#| msgctxt "MessageReactionDisplayButton|"
-#| msgid "Will be removed once you are connected"
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr "Bude odebrán jakmile se připojíte"
+msgstr "Šifrování lze opravit, jakmile se připojíte"
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -325,44 +322,31 @@ msgstr ""
 "Zprávy nelze zašifrovat, protože neexistují žádná důvěryhodná zařízení – %1"
 
 #: src/ChatHintModel.cpp:440
-#, fuzzy
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr "Tato zpráva je šifrovaná pomocí %1 ale nelze ji dešifrovat"
+msgstr "Zprávy z vašich ostatních zařízení se nepodařilo dešifrovat"
 
 #: src/ChatHintModel.cpp:442
-#, fuzzy, qt-format
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr "Tato zpráva je šifrovaná pomocí %1 ale nelze ji dešifrovat"
+msgstr "Zprávy od %1 a z vašich dalších zařízení se nepodařilo dešifrovat"
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "Zprávu se nepodařilo odeslat"
+msgstr "Zprávy od %1 se nepodařilo dešifrovat"
 
 #: src/ChatHintModel.cpp:449
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "No encryption"
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr "Bez šifrování"
+msgstr "Opravit šifrování"
 
 #: src/ChatHintModel.cpp:451
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr "Změna šifrování…"
+msgstr "Probíhá oprava šifrování…"
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -395,17 +379,14 @@ msgid "Leaving group chat"
 msgstr "Opustit skupinovou konverzaci"
 
 #: src/EncryptionController.cpp:134
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr "Změna šifrování…"
+msgstr "Probíhá oprava šifrování"
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "The encryption is already being repaired, waiting for a response"
-msgstr ""
+msgstr "Oprava šifrování již probíhá, čeká se na odpověď"
 
 #: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"

@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-29 07:49+0200\n"
+"PO-Revision-Date: 2026-12-14 07:46+0200\n"
 "Last-Translator: Alexander Yavorsky <kekcuha@gmail.com>\n"
 "Language-Team: Basealt Translation Team\n"
 "Language: ru\n"
@@ -157,12 +157,9 @@ msgid "%1 paused typing"
 msgstr "%1 перестал(а) печатать"
 
 #: src/ChatHintModel.cpp:163
-#, fuzzy
-#| msgctxt "MessageReactionDisplayButton|"
-#| msgid "Will be removed once you are connected"
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr "Удаление будет выполнено после подключения"
+msgstr "Шифрование можно будет восстановить после подключения"
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -326,44 +323,31 @@ msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr "Сообщения нельзя зашифровать, так как нет доверенных устройств — %1"
 
 #: src/ChatHintModel.cpp:440
-#, fuzzy
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr "Это сообщение зашифровано с помощью %1, но его не удалось расшифровать"
+msgstr "Не удалось расшифровать сообщения с других ваших устройств"
 
 #: src/ChatHintModel.cpp:442
-#, fuzzy, qt-format
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr "Это сообщение зашифровано с помощью %1, но его не удалось расшифровать"
+msgstr "Не удалось расшифровать сообщения от %1 и с других ваших устройств"
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "Не удалось отправить сообщение"
+msgstr "Не удалось расшифровать сообщения от %1"
 
 #: src/ChatHintModel.cpp:449
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "No encryption"
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr "Без шифрования"
+msgstr "Восстановить шифрование"
 
 #: src/ChatHintModel.cpp:451
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr "Изменение шифрования…"
+msgstr "Восстановление шифрования…"
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -396,17 +380,14 @@ msgid "Leaving group chat"
 msgstr "Выход из группового чата"
 
 #: src/EncryptionController.cpp:134
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr "Изменение шифрования…"
+msgstr "Выполняется восстановление шифрования"
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "The encryption is already being repaired, waiting for a response"
-msgstr ""
+msgstr "Восстановление шифрования уже выполняется, ожидается ответ"
 
 #: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"

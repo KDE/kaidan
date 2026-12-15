@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: kaidan_qt\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-01-01 16:36+0100\n"
-"PO-Revision-Date: 2026-12-02 12:01+0100\n"
+"PO-Revision-Date: 2026-12-15 00:22+0100\n"
 "Last-Translator: Eloy Cuadra <ecuadra@eloihr.net>\n"
 "Language-Team: Spanish <kde-l10n-es@kde.org>\n"
 "Language: es\n"
@@ -165,12 +165,9 @@ msgid "%1 paused typing"
 msgstr "%1 ha dejado de escribir"
 
 #: src/ChatHintModel.cpp:163
-#, fuzzy
-#| msgctxt "MessageReactionDisplayButton|"
-#| msgid "Will be removed once you are connected"
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr "Se eliminará cuando esté conectado"
+msgstr "El cifrado se puede reparar en cuanto se conecte"
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -337,44 +334,32 @@ msgstr ""
 "(%1)."
 
 #: src/ChatHintModel.cpp:440
-#, fuzzy
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr "Este mensaje está cifrado con %1, pero no se puede descifrar"
+msgstr "Los mensajes del resto de sus dispositivos no se han podido descifrar"
 
 #: src/ChatHintModel.cpp:442
-#, fuzzy, qt-format
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr "Este mensaje está cifrado con %1, pero no se puede descifrar"
+msgstr ""
+"Los mensajes de %1 y del resto de sus dispositivos no se han podido descifrar"
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent."
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "No se ha podido enviar el mensaje."
+msgstr "Los mensajes de %1 no se han podido descifrar"
 
 #: src/ChatHintModel.cpp:449
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "No encryption"
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr "Sin cifrado"
+msgstr "Reparar cifrado"
 
 #: src/ChatHintModel.cpp:451
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr "Cambiando cifrado…"
+msgstr "Reparando cifrado…"
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -407,17 +392,14 @@ msgid "Leaving group chat"
 msgstr "Abandonando conversación de grupo"
 
 #: src/EncryptionController.cpp:134
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr "Cambiando cifrado…"
+msgstr "Reparando el cifrado…"
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "The encryption is already being repaired, waiting for a response"
-msgstr ""
+msgstr "Ya se está reparando el cifrado. Esperando respuesta."
 
 #: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"
@@ -4194,11 +4176,3 @@ msgstr "Cumpleaños"
 msgctxt "VCardModel|"
 msgid "Website"
 msgstr "Sitio web"
-
-#~ msgctxt "KeyAuthenticationPage|"
-#~ msgid "Copy fingerprint"
-#~ msgstr "Copiar huella digital"
-
-#~ msgctxt "KeyAuthenticationPage|"
-#~ msgid "Fingerprint copied to clipboard"
-#~ msgstr "Huella digital copiada al portapapeles"
