@@ -7,12 +7,12 @@ msgstr ""
 "X-Language: el\n"
 "X-Qt-Contexts: true\n"
 
-#: src/Account.cpp:489
+#: src/Account.cpp:462
 msgctxt "Connection|"
 msgid "Disconnected"
 msgstr ""
 
-#: src/Account.cpp:491
+#: src/Account.cpp:464
 #, fuzzy
 #| msgctxt "AccountSecurity|"
 #| msgid "Account Security"
@@ -20,7 +20,7 @@ msgctxt "Connection|"
 msgid "Connecting…"
 msgstr "Ασφάλεια λογαριασμού"
 
-#: src/Account.cpp:493
+#: src/Account.cpp:466
 #, fuzzy
 #| msgctxt "AccountSecurity|"
 #| msgid "Account Security"
@@ -28,66 +28,66 @@ msgctxt "Connection|"
 msgid "Connected"
 msgstr "Ασφάλεια λογαριασμού"
 
-#: src/Account.cpp:504
+#: src/Account.cpp:477
 msgctxt "Connection|"
 msgid "Invalid username or password."
 msgstr ""
 
-#: src/Account.cpp:506
+#: src/Account.cpp:479
 msgctxt "Connection|"
 msgid "Cannot connect to the server. Please check your internet connection."
 msgstr ""
 
-#: src/Account.cpp:508
+#: src/Account.cpp:481
 msgctxt "Connection|"
 msgid "Error while trying to connect securely."
 msgstr ""
 
-#: src/Account.cpp:510
+#: src/Account.cpp:483
 msgctxt "Connection|"
 msgid "The server doesn't support secure connections."
 msgstr ""
 
-#: src/Account.cpp:512
+#: src/Account.cpp:485
 msgctxt "Connection|"
 msgid ""
 "Could not connect to the server. Please check your internet connection or "
 "your server name."
 msgstr ""
 
-#: src/Account.cpp:514
+#: src/Account.cpp:487
 msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
 msgstr ""
 
-#: src/Account.cpp:516
+#: src/Account.cpp:489
 msgctxt "Connection|"
 msgid "Authentication protocol not supported by the server."
 msgstr ""
 
-#: src/Account.cpp:518
+#: src/Account.cpp:491
 msgctxt "Connection|"
 msgid "The connection could not be refreshed."
 msgstr ""
 
-#: src/Account.cpp:520
+#: src/Account.cpp:493
 msgctxt "Connection|"
 msgid ""
 "The internet access is not permitted. Please check your system's internet "
 "access configuration."
 msgstr ""
 
-#: src/Account.cpp:522
+#: src/Account.cpp:495
 msgctxt "Connection|"
 msgid "This server does not support registration."
 msgstr ""
 
-#: src/Account.cpp:524
+#: src/Account.cpp:497
 msgctxt "Connection|"
 msgid "Could not log in. Confirm the email message you received first."
 msgstr ""
 
-#: src/Account.cpp:526
+#: src/Account.cpp:499
 msgctxt "Connection|"
 msgid "Could not connect to the server."
 msgstr ""
@@ -117,22 +117,22 @@ msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr ""
 
-#: src/Blocking.cpp:398
+#: src/Blocking.cpp:404
 msgctxt "BlockingModel|"
 msgid "Devices"
 msgstr ""
 
-#: src/Blocking.cpp:400
+#: src/Blocking.cpp:406
 msgctxt "BlockingModel|"
 msgid "Users"
 msgstr ""
 
-#: src/Blocking.cpp:402
+#: src/Blocking.cpp:408
 msgctxt "BlockingModel|"
 msgid "Servers"
 msgstr ""
 
-#: src/Blocking.cpp:404
+#: src/Blocking.cpp:410
 msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr ""
@@ -388,7 +388,7 @@ msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
 msgstr ""
 
-#: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
+#: src/FileSharingController.cpp:312 src/FileSharingController.cpp:443
 #, fuzzy
 #| msgctxt "ChangePassword|"
 #| msgid "Cancel"
@@ -396,34 +396,34 @@ msgctxt "FileSharingController|"
 msgid "Canceled"
 msgstr "Ακύρωση"
 
-#: src/FileSharingController.cpp:336
+#: src/FileSharingController.cpp:343
 #, qt-format
 msgctxt "FileSharingController|"
 msgid "Could not download file: %1"
 msgstr ""
 
-#: src/FileSharingController.cpp:383
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing support is unknown"
 msgstr ""
 
-#: src/FileSharingController.cpp:386
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing is unsupported"
 msgstr ""
 
-#: src/FileSharingController.cpp:509
+#: src/FileSharingController.cpp:512
 #, qt-format
 msgctxt "FileSharingController|%1 is an error message"
 msgid "Could not upload file: %1"
 msgstr ""
 
-#: src/FileSharingController.cpp:624
+#: src/FileSharingController.cpp:611
 msgctxt "FileSharingController|"
 msgid "Transfer canceled"
 msgstr ""
 
-#: src/FileSharingController.cpp:630
+#: src/FileSharingController.cpp:617
 #, qt-format
 msgctxt "FileSharingController|%1 is an error message"
 msgid "Transfer failed: %1"
@@ -582,7 +582,7 @@ msgctxt ""
 msgid "%1 (%2)"
 msgstr ""
 
-#: src/Message.cpp:140
+#: src/Message.cpp:144
 #, fuzzy
 #| msgctxt "ChatPage|"
 #| msgid "Mute notifications"
@@ -590,12 +590,12 @@ msgctxt "QObject|"
 msgid "No information"
 msgstr "Σίγαση ειδοποιήσεων"
 
-#: src/Message.cpp:377
+#: src/Message.cpp:381
 msgctxt "Message|"
 msgid "Spoiler"
 msgstr ""
 
-#: src/Message.cpp:387
+#: src/Message.cpp:391
 #, fuzzy
 #| msgctxt "ChatPage|"
 #| msgid "Mute notifications"
@@ -603,7 +603,7 @@ msgctxt "Message|"
 msgid "Location"
 msgstr "Σίγαση ειδοποιήσεων"
 
-#: src/Message.cpp:484
+#: src/Message.cpp:488
 #, qt-format
 msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
@@ -633,46 +633,46 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr ""
 
-#: src/MessageController.cpp:289
+#: src/MessageController.cpp:292
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr ""
 
-#: src/MessageController.cpp:672
+#: src/MessageController.cpp:676
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:679
+#: src/MessageController.cpp:683
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 
-#: src/MessageController.cpp:1129
+#: src/MessageController.cpp:1167
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr ""
 
-#: src/MessageController.cpp:1213
+#: src/MessageController.cpp:1251
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1235
+#: src/MessageController.cpp:1273
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1257
+#: src/MessageController.cpp:1295
 #, fuzzy, qt-format
 #| msgctxt "AccountSecurity|"
 #| msgid "Account Security"
@@ -680,7 +680,7 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Ασφάλεια λογαριασμού"
 
-#: src/MessageModel.cpp:310
+#: src/MessageModel.cpp:311
 #, fuzzy
 #| msgctxt "ChatPage|"
 #| msgid "Search down"
@@ -688,7 +688,7 @@ msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Αναζήτηση προς τα κάτω"
 
-#: src/MessageModel.cpp:312
+#: src/MessageModel.cpp:313
 #, fuzzy
 #| msgctxt "ChatPage|"
 #| msgid "Search down"
@@ -696,119 +696,119 @@ msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Αναζήτηση προς τα κάτω"
 
-#: src/MessageModel.cpp:319
+#: src/MessageModel.cpp:320
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr ""
 
-#: src/MessageModel.cpp:321
+#: src/MessageModel.cpp:322
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr ""
 
-#: src/MessageModel.cpp:323
+#: src/MessageModel.cpp:324
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr ""
 
-#: src/MessageModel.cpp:325
+#: src/MessageModel.cpp:326
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr ""
 
-#: src/MessageModel.cpp:622 src/MessageModel.cpp:713
+#: src/MessageModel.cpp:625 src/MessageModel.cpp:716
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr ""
 
-#: src/MessageModel.cpp:792
+#: src/MessageModel.cpp:795
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr ""
 
-#: src/MessageModel.cpp:1396
+#: src/MessageModel.cpp:1405
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr ""
 
-#: src/MessageModel.cpp:1399
+#: src/MessageModel.cpp:1408
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr ""
 
-#: src/MixController.cpp:103
+#: src/MixController.cpp:102
 msgctxt "MixController|"
 msgid "The group already exists"
 msgstr ""
 
-#: src/MixController.cpp:124
+#: src/MixController.cpp:123
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Whether %1 is public could not be determined: %2"
 msgstr ""
 
-#: src/MixController.cpp:138
+#: src/MixController.cpp:137
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Could not retrieve information of group %1: %2"
 msgstr ""
 
-#: src/MixController.cpp:150 src/MixController.cpp:159
+#: src/MixController.cpp:149 src/MixController.cpp:158
 #, qt-format
 msgctxt "MixController|%1 is the old channel JID, %2 is an error message"
 msgid "Could not rename group %1: %2"
 msgstr ""
 
-#: src/MixController.cpp:179
+#: src/MixController.cpp:178
 msgctxt "MixController|"
 msgid "The group does not exist"
 msgstr ""
 
-#: src/MixController.cpp:182
+#: src/MixController.cpp:181
 msgctxt "MixController|"
 msgid "You aren't allowed to join the group"
 msgstr ""
 
-#: src/MixController.cpp:236 src/MixController.cpp:243
+#: src/MixController.cpp:235 src/MixController.cpp:242
 #, qt-format
 msgctxt ""
 "MixController|%1 is a contact JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be invited to %2: %3"
 msgstr ""
 
-#: src/MixController.cpp:271
+#: src/MixController.cpp:270
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Nodes of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:279
+#: src/MixController.cpp:278
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Allowed users of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:294
+#: src/MixController.cpp:293
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Banned users of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:310
+#: src/MixController.cpp:309
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Joined users of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:325
+#: src/MixController.cpp:324
 #, qt-format
 msgctxt "MixController|%1 is a user JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be banned from %2: %3"
 msgstr ""
 
-#: src/MixController.cpp:370
+#: src/MixController.cpp:369
 msgctxt "MixController|"
 msgid "You aren't allowed to delete the group"
 msgstr ""
@@ -984,17 +984,17 @@ msgctxt "ChatPage|"
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: src/qml/ChatPage.qml:599
+#: src/qml/ChatPage.qml:600
 msgctxt "ChatPage|"
 msgid "Cancel forwarding"
 msgstr ""
 
-#: src/qml/ChatPage.qml:613
+#: src/qml/ChatPage.qml:614
 msgctxt "ChatPage|"
 msgid "Select a chat to forward the message"
 msgstr ""
 
-#: src/qml/ChatPage.qml:661
+#: src/qml/ChatPage.qml:662
 msgctxt "ChatPage|"
 msgid "Drop files to be sent"
 msgstr ""
@@ -2748,27 +2748,32 @@ msgctxt "CameraStatus|"
 msgid "No camera available"
 msgstr ""
 
-#: src/qml/elements/ChatMessage.qml:233
+#: src/qml/elements/ChatMessage.qml:234
 msgctxt "ChatMessage|"
 msgid "Spoiler"
 msgstr ""
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
 msgstr ""
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 msgctxt "ChatMessage|"
 msgid "Show hidden message part"
 msgstr ""
 
-#: src/qml/elements/ChatMessage.qml:529
+#: src/qml/elements/ChatMessage.qml:302
+msgctxt "ChatMessage|"
+msgid "Unsupported content"
+msgstr ""
+
+#: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
 msgid "New"
 msgstr ""
 
-#: src/qml/elements/ChatMessage.qml:557
+#: src/qml/elements/ChatMessage.qml:561
 #, qt-format
 msgctxt "ChatMessage|%1 is a username"
 msgid "%1 has read up to this point"

@@ -19,7 +19,7 @@ msgstr ""
 "X-Generator: translate-po (https://github.com/zcribe/translate-po)\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
-#: src/Account.cpp:489
+#: src/Account.cpp:462
 #, fuzzy
 #| msgctxt "ChatHintModel|"
 #| msgid "Connect"
@@ -27,7 +27,7 @@ msgctxt "Connection|"
 msgid "Disconnected"
 msgstr "Konekti"
 
-#: src/Account.cpp:491
+#: src/Account.cpp:464
 #, fuzzy
 #| msgctxt "ChatHintModel|"
 #| msgid "Connecting…"
@@ -35,7 +35,7 @@ msgctxt "Connection|"
 msgid "Connecting…"
 msgstr "Konektante…"
 
-#: src/Account.cpp:493
+#: src/Account.cpp:466
 #, fuzzy
 #| msgctxt "ChatHintModel|"
 #| msgid "Connect"
@@ -43,7 +43,7 @@ msgctxt "Connection|"
 msgid "Connected"
 msgstr "Konekti"
 
-#: src/Account.cpp:504
+#: src/Account.cpp:477
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Invalid username or password."
@@ -51,7 +51,7 @@ msgctxt "Connection|"
 msgid "Invalid username or password."
 msgstr "Nevalida uzantnomo aŭ pasvorto."
 
-#: src/Account.cpp:506
+#: src/Account.cpp:479
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Cannot connect to the server. Please check your internet connection."
@@ -60,7 +60,7 @@ msgid "Cannot connect to the server. Please check your internet connection."
 msgstr ""
 "Ne povas konekti al la servilo. Bonvolu kontroli vian interretan konekton."
 
-#: src/Account.cpp:508
+#: src/Account.cpp:481
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Error while trying to connect securely."
@@ -68,7 +68,7 @@ msgctxt "Connection|"
 msgid "Error while trying to connect securely."
 msgstr "Eraro dum provado sekure konektiĝi."
 
-#: src/Account.cpp:510
+#: src/Account.cpp:483
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "The server doesn't support secure connections."
@@ -76,7 +76,7 @@ msgctxt "Connection|"
 msgid "The server doesn't support secure connections."
 msgstr "La servilo ne subtenas sekurajn konektojn."
 
-#: src/Account.cpp:512
+#: src/Account.cpp:485
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid ""
@@ -90,7 +90,7 @@ msgstr ""
 "Ne eblis konekti al la servilo. Bonvolu kontroli vian interretan konekton aŭ "
 "vian servilnomon."
 
-#: src/Account.cpp:514
+#: src/Account.cpp:487
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "The server is offline or blocked by a firewall."
@@ -98,7 +98,7 @@ msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
 msgstr "La servilo estas eksterreta aŭ blokita de fajroŝirmilo."
 
-#: src/Account.cpp:516
+#: src/Account.cpp:489
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Authentification protocol not supported by the server."
@@ -106,7 +106,7 @@ msgctxt "Connection|"
 msgid "Authentication protocol not supported by the server."
 msgstr "Aŭtentikiga protokolo ne subtenata de la servilo."
 
-#: src/Account.cpp:518
+#: src/Account.cpp:491
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "The connection could not be refreshed."
@@ -114,7 +114,7 @@ msgctxt "Connection|"
 msgid "The connection could not be refreshed."
 msgstr "La konekto ne povis esti refreŝigita."
 
-#: src/Account.cpp:520
+#: src/Account.cpp:493
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid ""
@@ -128,7 +128,7 @@ msgstr ""
 "La interreta aliro ne estas permesita. Bonvolu kontroli la agordon de "
 "interreta aliro de via sistemo."
 
-#: src/Account.cpp:522
+#: src/Account.cpp:495
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "This server does not support registration."
@@ -136,12 +136,12 @@ msgctxt "Connection|"
 msgid "This server does not support registration."
 msgstr "Ĉi tiu servilo ne subtenas registradon."
 
-#: src/Account.cpp:524
+#: src/Account.cpp:497
 msgctxt "Connection|"
 msgid "Could not log in. Confirm the email message you received first."
 msgstr ""
 
-#: src/Account.cpp:526
+#: src/Account.cpp:499
 #, fuzzy
 #| msgctxt "QmlUtils|"
 #| msgid "Could not connect to the server."
@@ -174,22 +174,22 @@ msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr "Ĉi tiu aparato"
 
-#: src/Blocking.cpp:398
+#: src/Blocking.cpp:404
 msgctxt "BlockingModel|"
 msgid "Devices"
 msgstr "Aparatoj"
 
-#: src/Blocking.cpp:400
+#: src/Blocking.cpp:406
 msgctxt "BlockingModel|"
 msgid "Users"
 msgstr "Uzantoj"
 
-#: src/Blocking.cpp:402
+#: src/Blocking.cpp:408
 msgctxt "BlockingModel|"
 msgid "Servers"
 msgstr "Serviloj"
 
-#: src/Blocking.cpp:404
+#: src/Blocking.cpp:410
 msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr "Aparatoj sur Serviloj"
@@ -484,7 +484,7 @@ msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
 msgstr ""
 
-#: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
+#: src/FileSharingController.cpp:312 src/FileSharingController.cpp:443
 #, fuzzy
 #| msgctxt "ConfirmationPage|"
 #| msgid "Cancel"
@@ -492,23 +492,23 @@ msgctxt "FileSharingController|"
 msgid "Canceled"
 msgstr "Nuligi"
 
-#: src/FileSharingController.cpp:336
+#: src/FileSharingController.cpp:343
 #, qt-format
 msgctxt "FileSharingController|"
 msgid "Could not download file: %1"
 msgstr "Ne eblis elŝuti dosieron: %1"
 
-#: src/FileSharingController.cpp:383
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing support is unknown"
 msgstr ""
 
-#: src/FileSharingController.cpp:386
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing is unsupported"
 msgstr ""
 
-#: src/FileSharingController.cpp:509
+#: src/FileSharingController.cpp:512
 #, fuzzy, qt-format
 #| msgctxt "FileSharingController|"
 #| msgid "Could not download file: %1"
@@ -516,12 +516,12 @@ msgctxt "FileSharingController|%1 is an error message"
 msgid "Could not upload file: %1"
 msgstr "Ne eblis elŝuti dosieron: %1"
 
-#: src/FileSharingController.cpp:624
+#: src/FileSharingController.cpp:611
 msgctxt "FileSharingController|"
 msgid "Transfer canceled"
 msgstr ""
 
-#: src/FileSharingController.cpp:630
+#: src/FileSharingController.cpp:617
 #, fuzzy, qt-format
 #| msgctxt "MessageComposition|"
 #| msgid "Upload failed: %1"
@@ -691,22 +691,22 @@ msgctxt ""
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
 
-#: src/Message.cpp:140
+#: src/Message.cpp:144
 msgctxt "QObject|"
 msgid "No information"
 msgstr "Neniu informo"
 
-#: src/Message.cpp:377
+#: src/Message.cpp:381
 msgctxt "Message|"
 msgid "Spoiler"
 msgstr "Spoiler"
 
-#: src/Message.cpp:387
+#: src/Message.cpp:391
 msgctxt "Message|"
 msgid "Location"
 msgstr "Loko"
 
-#: src/Message.cpp:484
+#: src/Message.cpp:488
 #, qt-format
 msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
@@ -740,22 +740,22 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "'%1' ne povas sendiĝi ĉar ĝi estas pli granda ol %2"
 
-#: src/MessageController.cpp:289
+#: src/MessageController.cpp:292
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Mesaĝo ne povis esti sendita."
 
-#: src/MessageController.cpp:672
+#: src/MessageController.cpp:676
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:679
+#: src/MessageController.cpp:683
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "This message is encrypted with %1 but could not be decrypted"
@@ -763,7 +763,7 @@ msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Ĉi tiu mesaĝo estas ĉifrita per %1 sed ne povus esti deĉifrita"
 
-#: src/MessageController.cpp:1129
+#: src/MessageController.cpp:1167
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -771,19 +771,19 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reago ne povis esti sendita: %1"
 
-#: src/MessageController.cpp:1213
+#: src/MessageController.cpp:1251
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1235
+#: src/MessageController.cpp:1273
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1257
+#: src/MessageController.cpp:1295
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Message could not be sent."
@@ -791,7 +791,7 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Mesaĝo ne povis esti sendita."
 
-#: src/MessageModel.cpp:310
+#: src/MessageModel.cpp:311
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -799,7 +799,7 @@ msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Forigo"
 
-#: src/MessageModel.cpp:312
+#: src/MessageModel.cpp:313
 #, fuzzy
 #| msgctxt "MediumSendingPreview|"
 #| msgid "Remove file"
@@ -807,27 +807,27 @@ msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Forigi dosieron"
 
-#: src/MessageModel.cpp:319
+#: src/MessageModel.cpp:320
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "Pritraktota"
 
-#: src/MessageModel.cpp:321
+#: src/MessageModel.cpp:322
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Sendita"
 
-#: src/MessageModel.cpp:323
+#: src/MessageModel.cpp:324
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Liverita"
 
-#: src/MessageModel.cpp:325
+#: src/MessageModel.cpp:326
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "Eraro"
 
-#: src/MessageModel.cpp:622 src/MessageModel.cpp:713
+#: src/MessageModel.cpp:625 src/MessageModel.cpp:716
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -835,7 +835,7 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reago ne povis esti sendita: %1"
 
-#: src/MessageModel.cpp:792
+#: src/MessageModel.cpp:795
 #, fuzzy, qt-format
 #| msgctxt "MessageModel|"
 #| msgid "Reactions could not be sent: %1"
@@ -843,22 +843,22 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Reagoj ne povis esti senditaj: %1"
 
-#: src/MessageModel.cpp:1396
+#: src/MessageModel.cpp:1405
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr "Hodiaŭ"
 
-#: src/MessageModel.cpp:1399
+#: src/MessageModel.cpp:1408
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr "Hieraŭ"
 
-#: src/MixController.cpp:103
+#: src/MixController.cpp:102
 msgctxt "MixController|"
 msgid "The group already exists"
 msgstr "La grupo jam ekzistas"
 
-#: src/MixController.cpp:124
+#: src/MixController.cpp:123
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Whether %1 is public could not be determined: %2"
@@ -866,7 +866,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Whether %1 is public could not be determined: %2"
 msgstr "Ĉu %1 estas publika ne povis esti taksita: %2"
 
-#: src/MixController.cpp:138
+#: src/MixController.cpp:137
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not rename group %1: %2"
@@ -874,7 +874,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Could not retrieve information of group %1: %2"
 msgstr "Ne eblis alinomi grupon %1: %2"
 
-#: src/MixController.cpp:150 src/MixController.cpp:159
+#: src/MixController.cpp:149 src/MixController.cpp:158
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not rename group %1: %2"
@@ -882,17 +882,17 @@ msgctxt "MixController|%1 is the old channel JID, %2 is an error message"
 msgid "Could not rename group %1: %2"
 msgstr "Ne eblis alinomi grupon %1: %2"
 
-#: src/MixController.cpp:179
+#: src/MixController.cpp:178
 msgctxt "MixController|"
 msgid "The group does not exist"
 msgstr ""
 
-#: src/MixController.cpp:182
+#: src/MixController.cpp:181
 msgctxt "MixController|"
 msgid "You aren't allowed to join the group"
 msgstr ""
 
-#: src/MixController.cpp:236 src/MixController.cpp:243
+#: src/MixController.cpp:235 src/MixController.cpp:242
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "%1 could not be invited to %2: %3"
@@ -901,7 +901,7 @@ msgctxt ""
 msgid "%1 could not be invited to %2: %3"
 msgstr "%1 ne povis esti invitita al %2: %3"
 
-#: src/MixController.cpp:271
+#: src/MixController.cpp:270
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Nodes of %1 could not be retrieved: %2"
@@ -909,7 +909,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Nodes of %1 could not be retrieved: %2"
 msgstr "Nodoj de %1 ne povis esti akiritaj: %2"
 
-#: src/MixController.cpp:279
+#: src/MixController.cpp:278
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Allowed users of %1 could not be retrieved: %2"
@@ -917,7 +917,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Allowed users of %1 could not be retrieved: %2"
 msgstr "Permesitaj uzantoj de %1 ne povis esti akiritaj: %2"
 
-#: src/MixController.cpp:294
+#: src/MixController.cpp:293
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Banned users of %1 could not be retrieved: %2"
@@ -925,7 +925,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Banned users of %1 could not be retrieved: %2"
 msgstr "Forbaritaj uzantoj de %1 ne povis esti akiritaj: %2"
 
-#: src/MixController.cpp:310
+#: src/MixController.cpp:309
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Joined users of %1 could not be retrieved: %2"
@@ -933,7 +933,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Joined users of %1 could not be retrieved: %2"
 msgstr "Aliĝintaj uzantoj de %1 ne povis esti akiritaj: %2"
 
-#: src/MixController.cpp:325
+#: src/MixController.cpp:324
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "%1 could not be banned from %2: %3"
@@ -941,7 +941,7 @@ msgctxt "MixController|%1 is a user JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be banned from %2: %3"
 msgstr "%1 ne povis esti forbarita de %2: %3"
 
-#: src/MixController.cpp:370
+#: src/MixController.cpp:369
 msgctxt "MixController|"
 msgid "You aren't allowed to delete the group"
 msgstr ""
@@ -1140,12 +1140,12 @@ msgctxt "ChatPage|"
 msgid "Search"
 msgstr "Serĉi"
 
-#: src/qml/ChatPage.qml:599
+#: src/qml/ChatPage.qml:600
 msgctxt "ChatPage|"
 msgid "Cancel forwarding"
 msgstr ""
 
-#: src/qml/ChatPage.qml:613
+#: src/qml/ChatPage.qml:614
 #, fuzzy
 #| msgctxt "EmptyChatPage|"
 #| msgid "Select a chat to start"
@@ -1153,7 +1153,7 @@ msgctxt "ChatPage|"
 msgid "Select a chat to forward the message"
 msgstr "Elekti babileton por komenci"
 
-#: src/qml/ChatPage.qml:661
+#: src/qml/ChatPage.qml:662
 msgctxt "ChatPage|"
 msgid "Drop files to be sent"
 msgstr ""
@@ -2795,12 +2795,12 @@ msgctxt "CameraStatus|"
 msgid "No camera available"
 msgstr "Neniu fotilo disponebla"
 
-#: src/qml/elements/ChatMessage.qml:233
+#: src/qml/elements/ChatMessage.qml:234
 msgctxt "ChatMessage|"
 msgid "Spoiler"
 msgstr "Spoiler"
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 #, fuzzy
 #| msgctxt "ChatPageSendingPane|"
 #| msgid "Add hidden message part"
@@ -2808,7 +2808,7 @@ msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
 msgstr "Aldonu kaŝitan mesaĝan parton"
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 #, fuzzy
 #| msgctxt "ChatPageSendingPane|"
 #| msgid "Add hidden message part"
@@ -2816,12 +2816,20 @@ msgctxt "ChatMessage|"
 msgid "Show hidden message part"
 msgstr "Aldonu kaŝitan mesaĝan parton"
 
-#: src/qml/elements/ChatMessage.qml:529
+#: src/qml/elements/ChatMessage.qml:302
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Open support chat"
+msgctxt "ChatMessage|"
+msgid "Unsupported content"
+msgstr "Malfermi subtenan babilejon"
+
+#: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
 msgid "New"
 msgstr "Nova"
 
-#: src/qml/elements/ChatMessage.qml:557
+#: src/qml/elements/ChatMessage.qml:561
 #, fuzzy, qt-format
 #| msgctxt "ChatMessage|"
 #| msgid "%1 has read up to this point"

@@ -15,42 +15,42 @@ msgstr ""
 "X-Generator: Lokalize 25.04.2\n"
 "X-Qt-Contexts: true\n"
 
-#: src/Account.cpp:489
+#: src/Account.cpp:462
 msgctxt "Connection|"
 msgid "Disconnected"
 msgstr "Rozłączony"
 
-#: src/Account.cpp:491
+#: src/Account.cpp:464
 msgctxt "Connection|"
 msgid "Connecting…"
 msgstr "Łączenie…"
 
-#: src/Account.cpp:493
+#: src/Account.cpp:466
 msgctxt "Connection|"
 msgid "Connected"
 msgstr "Połączony"
 
-#: src/Account.cpp:504
+#: src/Account.cpp:477
 msgctxt "Connection|"
 msgid "Invalid username or password."
 msgstr "Nieprawidłowa nazwa użytkownika lub hasło."
 
-#: src/Account.cpp:506
+#: src/Account.cpp:479
 msgctxt "Connection|"
 msgid "Cannot connect to the server. Please check your internet connection."
 msgstr "Nie można połączyć się z serwerem. Sprawdź swoje połączenie sieciowe."
 
-#: src/Account.cpp:508
+#: src/Account.cpp:481
 msgctxt "Connection|"
 msgid "Error while trying to connect securely."
 msgstr "Błąd podczas próby zabezpieczonego połączenia."
 
-#: src/Account.cpp:510
+#: src/Account.cpp:483
 msgctxt "Connection|"
 msgid "The server doesn't support secure connections."
 msgstr "Serwer nie obsługuje zabezpieczonych połączeń."
 
-#: src/Account.cpp:512
+#: src/Account.cpp:485
 msgctxt "Connection|"
 msgid ""
 "Could not connect to the server. Please check your internet connection or "
@@ -59,12 +59,12 @@ msgstr ""
 "Nie można połączyć się z serwerem. Sprawdź połączenie internetowe lub nazwę "
 "serwera."
 
-#: src/Account.cpp:514
+#: src/Account.cpp:487
 msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
 msgstr "Serwer jest niedostępny lub zablokowany przez zaporę sieciową."
 
-#: src/Account.cpp:516
+#: src/Account.cpp:489
 #, fuzzy
 #| msgctxt "Connection|"
 #| msgid "Authentification protocol not supported by the server."
@@ -72,12 +72,12 @@ msgctxt "Connection|"
 msgid "Authentication protocol not supported by the server."
 msgstr "Protokół uwierzytelniania nie jest obsługiwany przez serwer."
 
-#: src/Account.cpp:518
+#: src/Account.cpp:491
 msgctxt "Connection|"
 msgid "The connection could not be refreshed."
 msgstr "Nie udało się odświeżyć połączenia."
 
-#: src/Account.cpp:520
+#: src/Account.cpp:493
 msgctxt "Connection|"
 msgid ""
 "The internet access is not permitted. Please check your system's internet "
@@ -85,19 +85,19 @@ msgid ""
 msgstr ""
 "Dostęp do Internetu jest niedozwolony. Sprawdź, czy masz dostęp do internetu."
 
-#: src/Account.cpp:522
+#: src/Account.cpp:495
 msgctxt "Connection|"
 msgid "This server does not support registration."
 msgstr "Ten serwer nie obsługuje procesu rejestracji."
 
-#: src/Account.cpp:524
+#: src/Account.cpp:497
 msgctxt "Connection|"
 msgid "Could not log in. Confirm the email message you received first."
 msgstr ""
 "Nie można było się zalogować. Najpierw sprawdź, czy otrzymany adres pocztowy "
 "się zgadza."
 
-#: src/Account.cpp:526
+#: src/Account.cpp:499
 msgctxt "Connection|"
 msgid "Could not connect to the server."
 msgstr "Nie udało połączyć się z serwerem."
@@ -128,22 +128,22 @@ msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr "To urządzenie"
 
-#: src/Blocking.cpp:398
+#: src/Blocking.cpp:404
 msgctxt "BlockingModel|"
 msgid "Devices"
 msgstr "Urządzenia"
 
-#: src/Blocking.cpp:400
+#: src/Blocking.cpp:406
 msgctxt "BlockingModel|"
 msgid "Users"
 msgstr "Użytkownicy"
 
-#: src/Blocking.cpp:402
+#: src/Blocking.cpp:408
 msgctxt "BlockingModel|"
 msgid "Servers"
 msgstr "Serwery"
 
-#: src/Blocking.cpp:404
+#: src/Blocking.cpp:410
 msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr "Urządzenia na serwerach"
@@ -440,7 +440,7 @@ msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
 msgstr ""
 
-#: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
+#: src/FileSharingController.cpp:312 src/FileSharingController.cpp:443
 #, fuzzy
 #| msgctxt "ConfirmationPage|"
 #| msgid "Cancel"
@@ -448,18 +448,18 @@ msgctxt "FileSharingController|"
 msgid "Canceled"
 msgstr "Anuluj"
 
-#: src/FileSharingController.cpp:336
+#: src/FileSharingController.cpp:343
 #, qt-format
 msgctxt "FileSharingController|"
 msgid "Could not download file: %1"
 msgstr "Nie można pobrać pliku: %1"
 
-#: src/FileSharingController.cpp:383
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing support is unknown"
 msgstr ""
 
-#: src/FileSharingController.cpp:386
+#: src/FileSharingController.cpp:391
 #, fuzzy
 #| msgctxt "AccountSelectionDialog|"
 #| msgid "Feature unsupported"
@@ -467,7 +467,7 @@ msgctxt "FileSharingController|"
 msgid "Media sharing is unsupported"
 msgstr "Nieobsługiwana funkcja"
 
-#: src/FileSharingController.cpp:509
+#: src/FileSharingController.cpp:512
 #, fuzzy, qt-format
 #| msgctxt "FileSharingController|"
 #| msgid "Could not download file: %1"
@@ -475,12 +475,12 @@ msgctxt "FileSharingController|%1 is an error message"
 msgid "Could not upload file: %1"
 msgstr "Nie można pobrać pliku: %1"
 
-#: src/FileSharingController.cpp:624
+#: src/FileSharingController.cpp:611
 msgctxt "FileSharingController|"
 msgid "Transfer canceled"
 msgstr ""
 
-#: src/FileSharingController.cpp:630
+#: src/FileSharingController.cpp:617
 #, fuzzy, qt-format
 #| msgctxt "MessageComposition|"
 #| msgid "Upload failed: %1"
@@ -650,22 +650,22 @@ msgctxt ""
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
 
-#: src/Message.cpp:140
+#: src/Message.cpp:144
 msgctxt "QObject|"
 msgid "No information"
 msgstr "Bez informacji"
 
-#: src/Message.cpp:377
+#: src/Message.cpp:381
 msgctxt "Message|"
 msgid "Spoiler"
 msgstr "Zwinięta wiadomość"
 
-#: src/Message.cpp:387
+#: src/Message.cpp:391
 msgctxt "Message|"
 msgid "Location"
 msgstr "Położenie"
 
-#: src/Message.cpp:484
+#: src/Message.cpp:488
 #, fuzzy, qt-format
 #| msgctxt "Message|"
 #| msgid "Invitation to group %1"
@@ -701,22 +701,22 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "Nie można wysłać '%1', bo jest większy niż %2"
 
-#: src/MessageController.cpp:289
+#: src/MessageController.cpp:292
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Nie można wysłać wiadomości."
 
-#: src/MessageController.cpp:672
+#: src/MessageController.cpp:676
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:679
+#: src/MessageController.cpp:683
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "This message is encrypted with %1 but could not be decrypted"
@@ -725,7 +725,7 @@ msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 "Ta wiadomość jest zaszyfrowana za pomocą %1, ale nie można jej odszyfrować"
 
-#: src/MessageController.cpp:1129
+#: src/MessageController.cpp:1167
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -733,19 +733,19 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Nie można wysłać reakcji: %1"
 
-#: src/MessageController.cpp:1213
+#: src/MessageController.cpp:1251
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1235
+#: src/MessageController.cpp:1273
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1257
+#: src/MessageController.cpp:1295
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Message could not be sent."
@@ -753,7 +753,7 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Nie można wysłać wiadomości."
 
-#: src/MessageModel.cpp:310
+#: src/MessageModel.cpp:311
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -761,7 +761,7 @@ msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Usunięcie"
 
-#: src/MessageModel.cpp:312
+#: src/MessageModel.cpp:313
 #, fuzzy
 #| msgctxt "MediumSendingPreview|"
 #| msgid "Remove file"
@@ -769,27 +769,27 @@ msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Usuń plik"
 
-#: src/MessageModel.cpp:319
+#: src/MessageModel.cpp:320
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "Oczekujący"
 
-#: src/MessageModel.cpp:321
+#: src/MessageModel.cpp:322
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Wysłane"
 
-#: src/MessageModel.cpp:323
+#: src/MessageModel.cpp:324
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Doręczono"
 
-#: src/MessageModel.cpp:325
+#: src/MessageModel.cpp:326
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "Błąd"
 
-#: src/MessageModel.cpp:622 src/MessageModel.cpp:713
+#: src/MessageModel.cpp:625 src/MessageModel.cpp:716
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -797,7 +797,7 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Nie można wysłać reakcji: %1"
 
-#: src/MessageModel.cpp:792
+#: src/MessageModel.cpp:795
 #, fuzzy, qt-format
 #| msgctxt "MessageModel|"
 #| msgid "Reactions could not be sent: %1"
@@ -805,22 +805,22 @@ msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Nie udało się wysłać reakcji: %1"
 
-#: src/MessageModel.cpp:1396
+#: src/MessageModel.cpp:1405
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr "Dzisiaj"
 
-#: src/MessageModel.cpp:1399
+#: src/MessageModel.cpp:1408
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr "Wczoraj"
 
-#: src/MixController.cpp:103
+#: src/MixController.cpp:102
 msgctxt "MixController|"
 msgid "The group already exists"
 msgstr "Grupa już istnieje"
 
-#: src/MixController.cpp:124
+#: src/MixController.cpp:123
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Whether %1 is public could not be determined: %2"
@@ -828,7 +828,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Whether %1 is public could not be determined: %2"
 msgstr "Nie można ustalić tego, czy %1 jest publiczny: %2"
 
-#: src/MixController.cpp:138
+#: src/MixController.cpp:137
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not retrieve information of group %1: %2"
@@ -836,7 +836,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Could not retrieve information of group %1: %2"
 msgstr "Nie można pobrać informacji o grupie %1: %2"
 
-#: src/MixController.cpp:150 src/MixController.cpp:159
+#: src/MixController.cpp:149 src/MixController.cpp:158
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not rename group %1: %2"
@@ -844,17 +844,17 @@ msgctxt "MixController|%1 is the old channel JID, %2 is an error message"
 msgid "Could not rename group %1: %2"
 msgstr "Nie można przemianować grupy %1: %2"
 
-#: src/MixController.cpp:179
+#: src/MixController.cpp:178
 msgctxt "MixController|"
 msgid "The group does not exist"
 msgstr "Grupa nie istnieje"
 
-#: src/MixController.cpp:182
+#: src/MixController.cpp:181
 msgctxt "MixController|"
 msgid "You aren't allowed to join the group"
 msgstr "Nie masz pozwolenia na dołączenie do grupy"
 
-#: src/MixController.cpp:236 src/MixController.cpp:243
+#: src/MixController.cpp:235 src/MixController.cpp:242
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "%1 could not be invited to %2: %3"
@@ -863,7 +863,7 @@ msgctxt ""
 msgid "%1 could not be invited to %2: %3"
 msgstr "Nie można zaprosić %1 do %2: %3"
 
-#: src/MixController.cpp:271
+#: src/MixController.cpp:270
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Nodes of %1 could not be retrieved: %2"
@@ -871,7 +871,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Nodes of %1 could not be retrieved: %2"
 msgstr "Nie można pobrać węzłów %1: %2"
 
-#: src/MixController.cpp:279
+#: src/MixController.cpp:278
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Allowed users of %1 could not be retrieved: %2"
@@ -879,7 +879,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Allowed users of %1 could not be retrieved: %2"
 msgstr "Nie można pobrać dozwolonych użytkowników %1: %2"
 
-#: src/MixController.cpp:294
+#: src/MixController.cpp:293
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Banned users of %1 could not be retrieved: %2"
@@ -887,7 +887,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Banned users of %1 could not be retrieved: %2"
 msgstr "Nie można pobrać zbanowanych użytkowników %1: %2"
 
-#: src/MixController.cpp:310
+#: src/MixController.cpp:309
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Joined users of %1 could not be retrieved: %2"
@@ -895,7 +895,7 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Joined users of %1 could not be retrieved: %2"
 msgstr "Nie można pobrać użytkowników, którzy dołączyli %1: %2"
 
-#: src/MixController.cpp:325
+#: src/MixController.cpp:324
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "%1 could not be banned from %2: %3"
@@ -903,7 +903,7 @@ msgctxt "MixController|%1 is a user JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be banned from %2: %3"
 msgstr "Nie można zbanować %1 w %2: %3"
 
-#: src/MixController.cpp:370
+#: src/MixController.cpp:369
 msgctxt "MixController|"
 msgid "You aren't allowed to delete the group"
 msgstr "Nie masz pozwolenia na usunięcie do grupy"
@@ -1100,12 +1100,12 @@ msgctxt "ChatPage|"
 msgid "Search"
 msgstr "Poszukaj"
 
-#: src/qml/ChatPage.qml:599
+#: src/qml/ChatPage.qml:600
 msgctxt "ChatPage|"
 msgid "Cancel forwarding"
 msgstr ""
 
-#: src/qml/ChatPage.qml:613
+#: src/qml/ChatPage.qml:614
 #, fuzzy
 #| msgctxt "EmptyChatPage|"
 #| msgid "Select a chat to start"
@@ -1113,7 +1113,7 @@ msgctxt "ChatPage|"
 msgid "Select a chat to forward the message"
 msgstr "Wybierz kanał, aby rozpocząć"
 
-#: src/qml/ChatPage.qml:661
+#: src/qml/ChatPage.qml:662
 msgctxt "ChatPage|"
 msgid "Drop files to be sent"
 msgstr "Upuść pliki do wysłania"
@@ -2741,12 +2741,12 @@ msgctxt "CameraStatus|"
 msgid "No camera available"
 msgstr "Nie znaleziono żadnej kamery"
 
-#: src/qml/elements/ChatMessage.qml:233
+#: src/qml/elements/ChatMessage.qml:234
 msgctxt "ChatMessage|"
 msgid "Spoiler"
 msgstr "Zwinięta wiadomość"
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 #, fuzzy
 #| msgctxt "ChatPageSendingPane|"
 #| msgid "Add hidden message part"
@@ -2754,7 +2754,7 @@ msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
 msgstr "Dodaj ukrytą część wiadomości"
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 #, fuzzy
 #| msgctxt "ChatPageSendingPane|"
 #| msgid "Add hidden message part"
@@ -2762,12 +2762,20 @@ msgctxt "ChatMessage|"
 msgid "Show hidden message part"
 msgstr "Dodaj ukrytą część wiadomości"
 
-#: src/qml/elements/ChatMessage.qml:529
+#: src/qml/elements/ChatMessage.qml:302
+#, fuzzy
+#| msgctxt "AccountDetailsContent|"
+#| msgid "Open support chat"
+msgctxt "ChatMessage|"
+msgid "Unsupported content"
+msgstr "Otwórz rozmowę działu obsługi"
+
+#: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
 msgid "New"
 msgstr "Nowy"
 
-#: src/qml/elements/ChatMessage.qml:557
+#: src/qml/elements/ChatMessage.qml:561
 #, fuzzy, qt-format
 #| msgctxt "ChatMessage|"
 #| msgid "%1 has read up to this point"

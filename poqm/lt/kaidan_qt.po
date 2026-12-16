@@ -14,42 +14,42 @@ msgstr ""
 "X-Qt-Contexts: true\n"
 "X-Generator: Poedit 3.9\n"
 
-#: src/Account.cpp:489
+#: src/Account.cpp:462
 msgctxt "Connection|"
 msgid "Disconnected"
 msgstr "Atsijungta"
 
-#: src/Account.cpp:491
+#: src/Account.cpp:464
 msgctxt "Connection|"
 msgid "Connecting…"
 msgstr "Jungiamasi…"
 
-#: src/Account.cpp:493
+#: src/Account.cpp:466
 msgctxt "Connection|"
 msgid "Connected"
 msgstr "Prisijungta"
 
-#: src/Account.cpp:504
+#: src/Account.cpp:477
 msgctxt "Connection|"
 msgid "Invalid username or password."
 msgstr "Neteisingas naudotojo vardas ar slaptažodis."
 
-#: src/Account.cpp:506
+#: src/Account.cpp:479
 msgctxt "Connection|"
 msgid "Cannot connect to the server. Please check your internet connection."
 msgstr "Nepavyksta prisijungti prie serverio. Patikrinkite interneto ryšį."
 
-#: src/Account.cpp:508
+#: src/Account.cpp:481
 msgctxt "Connection|"
 msgid "Error while trying to connect securely."
 msgstr "Klaida bandant saugiai prisijungti."
 
-#: src/Account.cpp:510
+#: src/Account.cpp:483
 msgctxt "Connection|"
 msgid "The server doesn't support secure connections."
 msgstr "Serveris nepalaiko saugių ryšių."
 
-#: src/Account.cpp:512
+#: src/Account.cpp:485
 msgctxt "Connection|"
 msgid ""
 "Could not connect to the server. Please check your internet connection or "
@@ -58,22 +58,22 @@ msgstr ""
 "Nepavyko prisijungti prie serverio. Patikrinkite interneto ryšį arba "
 "serverio pavadinimą."
 
-#: src/Account.cpp:514
+#: src/Account.cpp:487
 msgctxt "Connection|"
 msgid "The server is offline or blocked by a firewall."
 msgstr "Serveris yra atsijungęs nuo interneto arba užblokuotas užkardos."
 
-#: src/Account.cpp:516
+#: src/Account.cpp:489
 msgctxt "Connection|"
 msgid "Authentication protocol not supported by the server."
 msgstr "Serveris nepalaiko tapatybės nustatymo protokolo."
 
-#: src/Account.cpp:518
+#: src/Account.cpp:491
 msgctxt "Connection|"
 msgid "The connection could not be refreshed."
 msgstr "Nepavyko atnaujinti ryšio."
 
-#: src/Account.cpp:520
+#: src/Account.cpp:493
 msgctxt "Connection|"
 msgid ""
 "The internet access is not permitted. Please check your system's internet "
@@ -82,19 +82,19 @@ msgstr ""
 "Prieiga prie interneto yra neleidžiama. Patikrinkite savo sistemos prieigos "
 "prie interneto konfigūraciją."
 
-#: src/Account.cpp:522
+#: src/Account.cpp:495
 msgctxt "Connection|"
 msgid "This server does not support registration."
 msgstr "Šis serveris nepalaiko registracijos."
 
-#: src/Account.cpp:524
+#: src/Account.cpp:497
 msgctxt "Connection|"
 msgid "Could not log in. Confirm the email message you received first."
 msgstr ""
 "Nepavyko prisijungti prie paskyros. Iš pradžių, turite atlikti patvirtinimą "
 "el. laiške, kurį gavote."
 
-#: src/Account.cpp:526
+#: src/Account.cpp:499
 msgctxt "Connection|"
 msgid "Could not connect to the server."
 msgstr "Nepavyko prisijungti prie serverio."
@@ -125,22 +125,22 @@ msgctxt "AuthenticatedEncryptionKeyModel|"
 msgid "This device"
 msgstr "Šis įrenginys"
 
-#: src/Blocking.cpp:398
+#: src/Blocking.cpp:404
 msgctxt "BlockingModel|"
 msgid "Devices"
 msgstr "Įrenginiai"
 
-#: src/Blocking.cpp:400
+#: src/Blocking.cpp:406
 msgctxt "BlockingModel|"
 msgid "Users"
 msgstr "Naudotojai"
 
-#: src/Blocking.cpp:402
+#: src/Blocking.cpp:408
 msgctxt "BlockingModel|"
 msgid "Servers"
 msgstr "Serveriai"
 
-#: src/Blocking.cpp:404
+#: src/Blocking.cpp:410
 msgctxt "BlockingModel|"
 msgid "Devices on Servers"
 msgstr "Įrenginiai serveriuose"
@@ -400,39 +400,39 @@ msgctxt "EncryptionKeyModel|"
 msgid "Device with legacy OMEMO"
 msgstr ""
 
-#: src/FileSharingController.cpp:305 src/FileSharingController.cpp:440
+#: src/FileSharingController.cpp:312 src/FileSharingController.cpp:443
 msgctxt "FileSharingController|"
 msgid "Canceled"
 msgstr "Atsisakyta"
 
-#: src/FileSharingController.cpp:336
+#: src/FileSharingController.cpp:343
 #, qt-format
 msgctxt "FileSharingController|"
 msgid "Could not download file: %1"
 msgstr "Nepavyko atsisiųsti failo: %1"
 
-#: src/FileSharingController.cpp:383
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing support is unknown"
 msgstr "Medijos bendrinimo palaikymas yra nežinomos būsenos"
 
-#: src/FileSharingController.cpp:386
+#: src/FileSharingController.cpp:391
 msgctxt "FileSharingController|"
 msgid "Media sharing is unsupported"
 msgstr "Medijos bendrinimas nepalaikomas"
 
-#: src/FileSharingController.cpp:509
+#: src/FileSharingController.cpp:512
 #, qt-format
 msgctxt "FileSharingController|%1 is an error message"
 msgid "Could not upload file: %1"
 msgstr "Nepavyko išsiųsti failo: %1"
 
-#: src/FileSharingController.cpp:624
+#: src/FileSharingController.cpp:611
 msgctxt "FileSharingController|"
 msgid "Transfer canceled"
 msgstr "Perdavimo atsisakyta"
 
-#: src/FileSharingController.cpp:630
+#: src/FileSharingController.cpp:617
 #, fuzzy, qt-format
 #| msgctxt "FileSharingController|"
 #| msgid "Transfer failed: %1"
@@ -590,22 +590,22 @@ msgctxt ""
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
 
-#: src/Message.cpp:140
+#: src/Message.cpp:144
 msgctxt "QObject|"
 msgid "No information"
 msgstr "Nėra informacijos"
 
-#: src/Message.cpp:377
+#: src/Message.cpp:381
 msgctxt "Message|"
 msgid "Spoiler"
 msgstr "„Spoileris“"
 
-#: src/Message.cpp:387
+#: src/Message.cpp:391
 msgctxt "Message|"
 msgid "Location"
 msgstr ""
 
-#: src/Message.cpp:484
+#: src/Message.cpp:488
 #, qt-format
 msgctxt "Message|%1 is the group JID"
 msgid "Invitation to group %1"
@@ -635,46 +635,46 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "„%1“ negali būti išsiųstas, nes jis didesnis nei %2"
 
-#: src/MessageController.cpp:289
+#: src/MessageController.cpp:292
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:290
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Nepavyko išsiųsti žinutės."
 
-#: src/MessageController.cpp:672
+#: src/MessageController.cpp:676
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:679
+#: src/MessageController.cpp:683
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 
-#: src/MessageController.cpp:1129
+#: src/MessageController.cpp:1167
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Nepavyko išsiųsti reakcijos: %1"
 
-#: src/MessageController.cpp:1213
+#: src/MessageController.cpp:1251
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1235
+#: src/MessageController.cpp:1273
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1257
+#: src/MessageController.cpp:1295
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Message could not be sent"
@@ -682,7 +682,7 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
 msgstr "Nepavyko išsiųsti žinutės"
 
-#: src/MessageModel.cpp:310
+#: src/MessageModel.cpp:311
 #, fuzzy
 #| msgctxt "AccountDetailsContent|"
 #| msgid "Removal"
@@ -690,7 +690,7 @@ msgctxt "MessageModel|"
 msgid "Removal pending"
 msgstr "Šalinimas"
 
-#: src/MessageModel.cpp:312
+#: src/MessageModel.cpp:313
 #, fuzzy
 #| msgctxt "ChatMessageContextMenu|"
 #| msgid "Remove file"
@@ -698,60 +698,60 @@ msgctxt "MessageModel|"
 msgid "Removal failed"
 msgstr "Šalinti failą"
 
-#: src/MessageModel.cpp:319
+#: src/MessageModel.cpp:320
 msgctxt "MessageModel|"
 msgid "Pending"
 msgstr "Laukia"
 
-#: src/MessageModel.cpp:321
+#: src/MessageModel.cpp:322
 msgctxt "MessageModel|"
 msgid "Sent"
 msgstr "Išsiųsta"
 
-#: src/MessageModel.cpp:323
+#: src/MessageModel.cpp:324
 msgctxt "MessageModel|"
 msgid "Delivered"
 msgstr "Pristatyta"
 
-#: src/MessageModel.cpp:325
+#: src/MessageModel.cpp:326
 msgctxt "MessageModel|"
 msgid "Error"
 msgstr "Klaida"
 
-#: src/MessageModel.cpp:622 src/MessageModel.cpp:713
+#: src/MessageModel.cpp:625 src/MessageModel.cpp:716
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Nepavyko išsiųsti reakcijos: %1"
 
-#: src/MessageModel.cpp:792
+#: src/MessageModel.cpp:795
 #, qt-format
 msgctxt "MessageModel|%1 is an error message"
 msgid "Reactions could not be sent: %1"
 msgstr "Nepavyko išsiųsti reakcijų: %1"
 
-#: src/MessageModel.cpp:1396
+#: src/MessageModel.cpp:1405
 msgctxt "MessageModel|"
 msgid "Today"
 msgstr "Šiandien"
 
-#: src/MessageModel.cpp:1399
+#: src/MessageModel.cpp:1408
 msgctxt "MessageModel|"
 msgid "Yesterday"
 msgstr "Vakar"
 
-#: src/MixController.cpp:103
+#: src/MixController.cpp:102
 msgctxt "MixController|"
 msgid "The group already exists"
 msgstr "Grupė jau yra"
 
-#: src/MixController.cpp:124
+#: src/MixController.cpp:123
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Whether %1 is public could not be determined: %2"
 msgstr ""
 
-#: src/MixController.cpp:138
+#: src/MixController.cpp:137
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not rename group %1: %2"
@@ -759,23 +759,23 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Could not retrieve information of group %1: %2"
 msgstr "Nepavyko pervadinti grupės %1: %2"
 
-#: src/MixController.cpp:150 src/MixController.cpp:159
+#: src/MixController.cpp:149 src/MixController.cpp:158
 #, qt-format
 msgctxt "MixController|%1 is the old channel JID, %2 is an error message"
 msgid "Could not rename group %1: %2"
 msgstr "Nepavyko pervadinti grupės %1: %2"
 
-#: src/MixController.cpp:179
+#: src/MixController.cpp:178
 msgctxt "MixController|"
 msgid "The group does not exist"
 msgstr "Grupės nėra"
 
-#: src/MixController.cpp:182
+#: src/MixController.cpp:181
 msgctxt "MixController|"
 msgid "You aren't allowed to join the group"
 msgstr "Jums neleidžiama prisijungti prie grupės"
 
-#: src/MixController.cpp:236 src/MixController.cpp:243
+#: src/MixController.cpp:235 src/MixController.cpp:242
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not rename group %1: %2"
@@ -784,7 +784,7 @@ msgctxt ""
 msgid "%1 could not be invited to %2: %3"
 msgstr "Nepavyko pervadinti grupės %1: %2"
 
-#: src/MixController.cpp:271
+#: src/MixController.cpp:270
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -792,25 +792,25 @@ msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Nodes of %1 could not be retrieved: %2"
 msgstr "Nepavyko išsiųsti reakcijos: %1"
 
-#: src/MixController.cpp:279
+#: src/MixController.cpp:278
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Allowed users of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:294
+#: src/MixController.cpp:293
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Banned users of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:310
+#: src/MixController.cpp:309
 #, qt-format
 msgctxt "MixController|%1 is a channel JID, %2 an error message"
 msgid "Joined users of %1 could not be retrieved: %2"
 msgstr ""
 
-#: src/MixController.cpp:325
+#: src/MixController.cpp:324
 #, fuzzy, qt-format
 #| msgctxt "MixController|"
 #| msgid "Could not rename group %1: %2"
@@ -818,7 +818,7 @@ msgctxt "MixController|%1 is a user JID, %2 a channel JID, %3 an error message"
 msgid "%1 could not be banned from %2: %3"
 msgstr "Nepavyko pervadinti grupės %1: %2"
 
-#: src/MixController.cpp:370
+#: src/MixController.cpp:369
 msgctxt "MixController|"
 msgid "You aren't allowed to delete the group"
 msgstr "Jums neleidžiama ištrinti grupę"
@@ -984,17 +984,17 @@ msgctxt "ChatPage|"
 msgid "Search"
 msgstr ""
 
-#: src/qml/ChatPage.qml:599
+#: src/qml/ChatPage.qml:600
 msgctxt "ChatPage|"
 msgid "Cancel forwarding"
 msgstr ""
 
-#: src/qml/ChatPage.qml:613
+#: src/qml/ChatPage.qml:614
 msgctxt "ChatPage|"
 msgid "Select a chat to forward the message"
 msgstr ""
 
-#: src/qml/ChatPage.qml:661
+#: src/qml/ChatPage.qml:662
 msgctxt "ChatPage|"
 msgid "Drop files to be sent"
 msgstr ""
@@ -2487,27 +2487,32 @@ msgctxt "CameraStatus|"
 msgid "No camera available"
 msgstr "Nėra prieinamų kamerų"
 
-#: src/qml/elements/ChatMessage.qml:233
+#: src/qml/elements/ChatMessage.qml:234
 msgctxt "ChatMessage|"
 msgid "Spoiler"
 msgstr "„Spoileris“"
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 msgctxt "ChatMessage|"
 msgid "Hide hidden message part"
 msgstr "Slėpti paslėptą žinutės dalį"
 
-#: src/qml/elements/ChatMessage.qml:240
+#: src/qml/elements/ChatMessage.qml:241
 msgctxt "ChatMessage|"
 msgid "Show hidden message part"
 msgstr "Rodyti paslėptą žinutės dalį"
 
-#: src/qml/elements/ChatMessage.qml:529
+#: src/qml/elements/ChatMessage.qml:302
+msgctxt "ChatMessage|"
+msgid "Unsupported content"
+msgstr ""
+
+#: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
 msgid "New"
 msgstr ""
 
-#: src/qml/elements/ChatMessage.qml:557
+#: src/qml/elements/ChatMessage.qml:561
 #, qt-format
 msgctxt "ChatMessage|%1 is a username"
 msgid "%1 has read up to this point"
