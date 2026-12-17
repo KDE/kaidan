@@ -2,8 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-14 14:22+0100\n"
-"Last-Translator: Freek de Kruijf <f.de.kruijf@gmail.com>\n"
+"PO-Revision-Date: 2026-12-16 15:53+0100\n"
+"Last-Translator: Freek de Kruijf <freekdekruijf@kde.nl>\n"
 "Language-Team: \n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -2535,12 +2535,9 @@ msgid "Show hidden message part"
 msgstr "Verborgen deel van bericht tonen"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Chat voor ondersteuning openen"
+msgstr "Niet ondersteunde inhoud"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"

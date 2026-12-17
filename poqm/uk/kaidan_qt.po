@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-14 10:06+0200\n"
+"PO-Revision-Date: 2026-12-16 12:36+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
@@ -2548,12 +2548,9 @@ msgid "Show hidden message part"
 msgstr "Показати приховану частину зображення"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Відкрити спілкування з підтримкою"
+msgstr "Непідтримувані дані"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"

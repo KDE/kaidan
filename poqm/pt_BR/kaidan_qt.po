@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-14 14:33-0300\n"
+"PO-Revision-Date: 2026-12-16 07:42-0300\n"
 "Last-Translator: Marcus Gama <marcus.gama@kde.org>\n"
 "Language-Team: Brazilian Portuguese <kde-i18n-pt_BR@kde.org>\n"
 "Language: pt_BR\n"
@@ -2542,12 +2542,9 @@ msgid "Show hidden message part"
 msgstr "Mostrar parte de mensagem oculta"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Abrir bate-papo de suporte"
+msgstr "Conteúdo não suportado"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"

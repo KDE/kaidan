@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-14 07:46+0200\n"
+"PO-Revision-Date: 2026-12-16 07:47+0200\n"
 "Last-Translator: Alexander Yavorsky <kekcuha@gmail.com>\n"
 "Language-Team: Basealt Translation Team\n"
 "Language: ru\n"
@@ -2547,12 +2547,9 @@ msgid "Show hidden message part"
 msgstr "Показать скрытую часть сообщения"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Открыть чат с поддержкой"
+msgstr "Неподдерживаемое содержимое"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
