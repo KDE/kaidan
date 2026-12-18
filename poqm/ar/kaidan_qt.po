@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-03 14:31+0400\n"
+"PO-Revision-Date: 2026-12-17 10:49+0400\n"
 "Last-Translator: Zayed Al-Saidi <zayed.alsaidi@gmail.com>\n"
 "Language-Team: ar\n"
 "Language: ar\n"
@@ -149,12 +149,9 @@ msgid "%1 paused typing"
 msgstr "توقف %1 عن الكتابة مؤقتًا"
 
 #: src/ChatHintModel.cpp:163
-#, fuzzy
-#| msgctxt "MessageReactionDisplayButton|"
-#| msgid "Will be removed once you are connected"
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr "سيزال  بمجرد اتصالك"
+msgstr "يمكن إصلاح التعمية بمجرد اتصالك"
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -311,44 +308,31 @@ msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr "لا يمكن تعمية الرسائل لأنه لا توجد أجهزة موثوقة - %1"
 
 #: src/ChatHintModel.cpp:440
-#, fuzzy
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr "هذه الرّسالة معمّاة ب%1 لكن لا يمكن فك تعميتها"
+msgstr "تعذّر فك ترميز الرسائل الواردة من أجهزتك الأخرى"
 
 #: src/ChatHintModel.cpp:442
-#, fuzzy, qt-format
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr "هذه الرّسالة معمّاة ب%1 لكن لا يمكن فك تعميتها"
+msgstr "تعذّر فك ترميز الرسائل الواردة من %1 وأجهزتك الأخرى"
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "تعذر إرسال الرسالة"
+msgstr "تعذّر فك ترميز الرسائل الواردة من %1"
 
 #: src/ChatHintModel.cpp:449
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "No encryption"
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr "بلا تعمية"
+msgstr "أصلح التعمية"
 
 #: src/ChatHintModel.cpp:451
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr "تغيير التعمية…"
+msgstr "يجري إصلاح التعمية…"
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -381,17 +365,14 @@ msgid "Leaving group chat"
 msgstr "يترك الدردشة الجماعية"
 
 #: src/EncryptionController.cpp:134
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr "تغيير التعمية…"
+msgstr "إصلاح التعمية"
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "The encryption is already being repaired, waiting for a response"
-msgstr ""
+msgstr "يجري إصلاح التعمية بالفعل، في انتظار استجابة"
 
 #: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"

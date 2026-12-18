@@ -150,12 +150,9 @@ msgid "%1 paused typing"
 msgstr "%1 已暂停输入"
 
 #: src/ChatHintModel.cpp:163
-#, fuzzy
-#| msgctxt "MessageReactionDisplayButton|"
-#| msgid "Will be removed once you are connected"
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr "连接后将移除"
+msgstr ""
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -307,44 +304,31 @@ msgid "Messages cannot be encrypted because there are no trusted devices - %1"
 msgstr "无法加密消息，因为没有受信任的设备 - %1"
 
 #: src/ChatHintModel.cpp:440
-#, fuzzy
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr "此消息已使用 %1 加密，但无法解密"
+msgstr ""
 
 #: src/ChatHintModel.cpp:442
-#, fuzzy, qt-format
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr "此消息已使用 %1 加密，但无法解密"
+msgstr ""
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent."
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "无法发送消息。"
+msgstr ""
 
 #: src/ChatHintModel.cpp:449
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "No encryption"
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr "未加密"
+msgstr ""
 
 #: src/ChatHintModel.cpp:451
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr "正在更改加密…"
+msgstr ""
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -377,12 +361,9 @@ msgid "Leaving group chat"
 msgstr "正在离开群聊"
 
 #: src/EncryptionController.cpp:134
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr "正在更改加密…"
+msgstr ""
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
@@ -2462,12 +2443,9 @@ msgid "Show hidden message part"
 msgstr "显示隐藏消息部分"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "打开支持聊天"
+msgstr ""
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
@@ -4072,11 +4050,3 @@ msgstr "生日"
 msgctxt "VCardModel|"
 msgid "Website"
 msgstr "网站"
-
-#~ msgctxt "KeyAuthenticationPage|"
-#~ msgid "Copy fingerprint"
-#~ msgstr "复制指纹"
-
-#~ msgctxt "KeyAuthenticationPage|"
-#~ msgid "Fingerprint copied to clipboard"
-#~ msgstr "指纹已复制到剪贴板"

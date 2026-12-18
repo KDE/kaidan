@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: kaidan_qt\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-01-01 16:36+0100\n"
-"PO-Revision-Date: 2026-12-15 00:22+0100\n"
+"PO-Revision-Date: 2026-12-17 15:35+0100\n"
 "Last-Translator: Eloy Cuadra <ecuadra@eloihr.net>\n"
 "Language-Team: Spanish <kde-l10n-es@kde.org>\n"
 "Language: es\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Language: es\n"
 "X-Qt-Contexts: true\n"
-"X-Generator: Lokalize 26.08.3\n"
+"X-Generator: Lokalize 26.12.0\n"
 
 #: src/Account.cpp:462
 msgctxt "Connection|"
@@ -2554,12 +2554,9 @@ msgid "Show hidden message part"
 msgstr "Mostrar parte oculta del mensaje"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Abrir conversación de asistencia"
+msgstr "Contenido no compatible"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
