@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-14 13:32+0100\n"
+"PO-Revision-Date: 2026-12-17 23:53+0100\n"
 "Last-Translator: Libor Filípek <libor.filipek@gmail.com>\n"
 "Language-Team: Czech <kde-i18n-doc@kde.org>\n"
 "Language: cs\n"
@@ -2528,12 +2528,9 @@ msgid "Show hidden message part"
 msgstr "Zobrazit část skryté zprávy"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Otevřít konverzaci s podporou"
+msgstr "Nepodporovaný obsah"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
