@@ -54,9 +54,8 @@ QFuture<bool> AccountMigrationController::startMigration(Account *oldAccount)
     auto *migrationManager = m_oldAccount->clientController()->accountMigrationManager();
 
     // QXmpp reports errors this way that do not abort the migration (e.g., for MIX channels).
-    connect(migrationManager, &QXmppAccountMigrationManager::errorOccurred, this, [](const QXmppError &error) {
-        informUser(error.description);
-    });
+    // The connection is only made once, the same account can be migrated again after a failure.
+    connect(migrationManager, &QXmppAccountMigrationManager::errorOccurred, this, &AccountMigrationController::informUserAboutError, Qt::UniqueConnection);
 
     if (m_oldAccount->connection()->state() == Enums::ConnectionState::StateConnected) {
         if (const auto accountFilePath = diskAccountFilePath(); QFile::exists(accountFilePath)) {
@@ -94,9 +93,7 @@ QFuture<void> AccountMigrationController::finalizeMigration(Account *newAccount)
 
     auto *migrationManager = newAccount->clientController()->accountMigrationManager();
 
-    connect(migrationManager, &QXmppAccountMigrationManager::errorOccurred, this, [](const QXmppError &error) {
-        informUser(error.description);
-    });
+    connect(migrationManager, &QXmppAccountMigrationManager::errorOccurred, this, &AccountMigrationController::informUserAboutError, Qt::UniqueConnection);
 
     migrationManager->importData(m_exportData).then(this, [this, promise, newAccount](auto &&result) mutable {
         if (const auto accountFilePath = diskAccountFilePath(); const auto error = std::get_if<QXmppError>(&result)) {
@@ -149,6 +146,11 @@ QFuture<void> AccountMigrationController::finalizeMigration(Account *newAccount)
 void AccountMigrationController::informUser(const QString &notification)
 {
     Q_EMIT MainController::instance()->passiveNotificationRequested(notification);
+}
+
+void AccountMigrationController::informUserAboutError(const QXmppError &error)
+{
+    informUser(error.description);
 }
 
 QString AccountMigrationController::diskAccountFilePath() const

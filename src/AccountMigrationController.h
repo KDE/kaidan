@@ -34,6 +34,7 @@ public:
 
 private:
     static void informUser(const QString &notification);
+    void informUserAboutError(const QXmppError &error);
 
     QString diskAccountFilePath() const;
     static bool saveAccountDataToDisk(const QString &filePath, const QXmppExportData &data);
