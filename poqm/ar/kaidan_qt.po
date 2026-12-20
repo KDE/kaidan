@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-12-17 10:49+0400\n"
+"PO-Revision-Date: 2026-12-19 07:18+0400\n"
 "Last-Translator: Zayed Al-Saidi <zayed.alsaidi@gmail.com>\n"
 "Language-Team: ar\n"
 "Language: ar\n"
@@ -2472,12 +2472,9 @@ msgid "Show hidden message part"
 msgstr "اعرض جزء الرسالة المخفي"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "افتح دردشة الدعم"
+msgstr "محتوى غير مدعوم"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
