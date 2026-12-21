@@ -935,7 +935,12 @@ bool MessageController::handleCorrection(const Message &message,
 
         storedMessage.id = message.id;
         storedMessage.originId = message.originId;
-        storedMessage.stanzaId = message.stanzaId;
+        // A group chat assigns the stanza ID that all participants see, so the one of the original
+        // message is kept for referencing it, e.g., when attaching file sources (XEP-0367).
+        // TODO: Store the IDs of the original message separately from the ones of the correction.
+        if (!storedMessage.isGroupChatMessage() || storedMessage.stanzaId.isEmpty()) {
+            storedMessage.stanzaId = message.stanzaId;
+        }
         storedMessage.replaceId = replaceId;
         storedMessage.reply = message.reply;
         storedMessage.setPreparedBody(message.body());
@@ -1006,7 +1011,12 @@ bool MessageController::updateReflectedMessage(Message &message, const QString &
     if (message.isOwn && message.deliveryState == Enums::DeliveryState::Sent && (message.isGroupChatMessage() || message.accountJid == message.chatJid)) {
         message.deliveryState = Enums::DeliveryState::Delivered;
         message.errorText.clear();
-        message.stanzaId = stanzaId;
+
+        // The stanza ID of the original message is kept when a correction is reflected (see
+        // handleCorrection()).
+        if (!message.isGroupChatMessage() || message.stanzaId.isEmpty()) {
+            message.stanzaId = stanzaId;
+        }
 
         return true;
     }
