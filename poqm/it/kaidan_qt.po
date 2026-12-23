@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"PO-Revision-Date: 2026-11-30 14:27+0100\n"
+"PO-Revision-Date: 2026-12-18 16:15+0100\n"
 "Last-Translator: Vincenzo Reale <smart2128vr@gmail.com>\n"
 "Language-Team: Italian <kde-i18n-it@kde.org>\n"
 "Language: it\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Lokalize 26.08.3\n"
+"X-Generator: Lokalize 26.12.0\n"
 "X-Qt-Contexts: true\n"
 
 #: src/Account.cpp:462
@@ -156,12 +156,10 @@ msgid "%1 paused typing"
 msgstr "%1 ha sospeso la digitazione"
 
 #: src/ChatHintModel.cpp:163
-#, fuzzy
-#| msgctxt "MessageReactionDisplayButton|"
-#| msgid "Will be removed once you are connected"
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr "Sarà rimosso una volta connesso"
+msgstr ""
+"La cifratura può essere ripristinata una volta stabilita la connessione"
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -329,44 +327,34 @@ msgstr ""
 "attendibili - %1"
 
 #: src/ChatHintModel.cpp:440
-#, fuzzy
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr "Questo messaggio è cifrato con %1 ma non può essere decifrato"
+msgstr ""
+"Impossibile decifrare i messaggi provenienti dagli altri tuoi dispositivi"
 
 #: src/ChatHintModel.cpp:442
-#, fuzzy, qt-format
-#| msgctxt "MessageController|%1 is the name of an encryption method"
-#| msgid "This message is encrypted with %1 but could not be decrypted"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr "Questo messaggio è cifrato con %1 ma non può essere decifrato"
+msgstr ""
+"Impossibile decifrare i messaggi provenienti da %1 e dagli altri tuoi "
+"dispositivi"
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "Il messaggio non può essere inviato"
+msgstr "Impossibile decifrare i messaggi da %1"
 
 #: src/ChatHintModel.cpp:449
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "No encryption"
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr "Nessuna cifratura"
+msgstr "Ripara la cifratura"
 
 #: src/ChatHintModel.cpp:451
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr "Modifica della cifratura…"
+msgstr "Riparazione della cifratura…"
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -399,17 +387,14 @@ msgid "Leaving group chat"
 msgstr "Uscita dalla chat di gruppo"
 
 #: src/EncryptionController.cpp:134
-#, fuzzy
-#| msgctxt "ChatHintModel|"
-#| msgid "Changing encryption…"
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr "Modifica della cifratura…"
+msgstr "Riparazione della cifratura"
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "The encryption is already being repaired, waiting for a response"
-msgstr ""
+msgstr "La cifratura è già in fase di ripristino, in attesa di una risposta"
 
 #: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"
@@ -2555,12 +2540,9 @@ msgid "Show hidden message part"
 msgstr "Mostra la parte del messaggio nascosto"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "Apri la chat di supporto"
+msgstr "Contenuto non supportato"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
