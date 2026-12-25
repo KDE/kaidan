@@ -225,7 +225,7 @@ QXmppMessage Message::toQXmpp() const
             message.setBody(quote + m_body);
             message.setFallbackMarkers({QXmppFallback{
                 namespaceUri(Namespace::Reply0),
-                {QXmppFallback::Reference{QXmppFallback::Body, QXmppFallback::Range{0, uint32_t(quote.size())}}},
+                {QXmppFallback::Reference{QXmppFallback::Body, QXmppFallback::Range{0, QXmppFallback::characterCount(quote)}}},
             }});
         } else {
             message.setBody(m_body);
