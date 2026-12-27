@@ -306,6 +306,19 @@ QFuture<QImage> ImageProvider::generateLocalFileImage(const QString &localFilePa
     return promise->future();
 }
 
+// Reads an image file scaled down to fit into the given size.
+static QImage readScaledImage(const QString &filePath, const QSize &size)
+{
+    QImageReader reader(filePath);
+    reader.setAutoTransform(true);
+
+    if (const auto imageSize = reader.size(); imageSize.isValid() && (imageSize.width() > size.width() || imageSize.height() > size.height())) {
+        reader.setScaledSize(imageSize.scaled(size, Qt::KeepAspectRatio));
+    }
+
+    return reader.read();
+}
+
 QFuture<QImage> ImageProvider::generateImageWithDevicePixelRatio(const QUrl &localFileUrl, qreal devicePixelRatio, int edgePixelCount)
 {
     auto promise = std::make_shared<QPromise<QImage>>();
@@ -327,9 +340,15 @@ QFuture<QImage> ImageProvider::generateImageWithDevicePixelRatio(const QUrl &loc
         reportFinishedResult(*promise, preview);
     });
 
-    QObject::connect(job, &KIO::PreviewJob::failed, [promise](const KFileItem &item) {
-        qCDebug(KAIDAN_CORE_LOG) << "Could not generate thumbnail for" << item.url();
-        reportFinishedResult(*promise, {});
+    QObject::connect(job, &KIO::PreviewJob::failed, [promise, size = effectiveSize(edgePixelCount), devicePixelRatio](const KFileItem &item) {
+        // Thumbnail plugins are not available everywhere (e.g., in app bundles), so read images directly as a fallback.
+        auto image = readScaledImage(item.localPath(), size);
+        if (image.isNull()) {
+            qCDebug(KAIDAN_CORE_LOG) << "Could not generate thumbnail for" << item.url();
+        } else {
+            image.setDevicePixelRatio(devicePixelRatio);
+        }
+        reportFinishedResult(*promise, std::move(image));
     });
 
     job->start();
