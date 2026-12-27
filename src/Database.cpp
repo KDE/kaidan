@@ -1561,7 +1561,7 @@ std::span<const Database::Migration> Database::migrations()
             )")
                            .arg(false) // %1 - Incoming
                            .arg(true) // %2 - Outgoing
-                           .arg(SystemUtils::downloadDirectory()) // %3 - Location
+                           .arg(SystemUtils::legacyDownloadDirectory()) // %3 - Location
                            .arg(Enums::toIntegral(File::TransferState::Pending)) // %4 - Pending
                            .arg(Enums::toIntegral(File::TransferState::Failed)) // %5 - Failed
                            .arg(Enums::toIntegral(File::TransferState::Done)) // %6 - Done

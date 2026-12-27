@@ -205,7 +205,7 @@ void MediaUtils::deleteFile(const QUrl &url)
 
 void MediaUtils::deleteDownloadedFile(const QString &filePath)
 {
-    if (filePath.startsWith(SystemUtils::downloadDirectory())) {
+    if (filePath.startsWith(SystemUtils::downloadDirectory()) || filePath.startsWith(SystemUtils::legacyDownloadDirectory())) {
         QFile::remove(filePath);
     }
 }

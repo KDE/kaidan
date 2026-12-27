@@ -59,6 +59,11 @@ QString videoDirectory()
 
 QString downloadDirectory()
 {
+    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QDir::separator() + QStringLiteral("downloads");
+}
+
+QString legacyDownloadDirectory()
+{
     return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + QDir::separator() + QStringLiteral(APPLICATION_DISPLAY_NAME);
 }
 }

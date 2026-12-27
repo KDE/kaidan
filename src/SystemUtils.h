@@ -28,4 +28,5 @@ QString audioDirectory();
 QString imageDirectory();
 QString videoDirectory();
 QString downloadDirectory();
+QString legacyDownloadDirectory();
 }
