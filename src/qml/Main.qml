@@ -69,13 +69,18 @@ Kirigami.ApplicationWindow {
 			root.x = latestPosition.x
 			root.y = latestPosition.y
 
+			// Limit the size to the available screen space.
+			// The default size or the stored size (e.g., on another screen) might not fit onto the screen.
 			const latestSize = Settings.windowSize
-			if (latestSize.width > 0) {
-				root.width = latestSize.width
-				root.height = latestSize.height
-			} else {
-				root.width = Kirigami.Units.gridUnit * 85
-				root.height = Kirigami.Units.gridUnit * 55
+			const width = latestSize.width > 0 ? latestSize.width : Kirigami.Units.gridUnit * 85
+			const height = latestSize.width > 0 ? latestSize.height : Kirigami.Units.gridUnit * 55
+			root.width = Math.min(width, Screen.desktopAvailableWidth)
+			root.height = Math.min(height, Screen.desktopAvailableHeight)
+
+			// Use the whole screen if the window would not fit onto it.
+			// Its frame is not part of the size and needs space as well.
+			if (width >= Screen.desktopAvailableWidth || height >= Screen.desktopAvailableHeight) {
+				root.visibility = Window.Maximized
 			}
 		}
 	}
