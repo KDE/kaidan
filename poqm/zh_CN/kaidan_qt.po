@@ -152,7 +152,7 @@ msgstr "%1 已暂停输入"
 #: src/ChatHintModel.cpp:163
 msgctxt "ChatHintModel|"
 msgid "The encryption can be repaired once you are connected"
-msgstr ""
+msgstr "连接后即可修复加密"
 
 #: src/ChatHintModel.cpp:315
 msgctxt "ChatHintModel|"
@@ -306,29 +306,29 @@ msgstr "无法加密消息，因为没有受信任的设备 - %1"
 #: src/ChatHintModel.cpp:440
 msgctxt "ChatHintModel|"
 msgid "Messages from your other devices could not be decrypted"
-msgstr ""
+msgstr "无法解密来自您其他设备的消息"
 
 #: src/ChatHintModel.cpp:442
 #, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 and your other devices could not be decrypted"
-msgstr ""
+msgstr "无法解密来自 %1 和您其他设备的消息"
 
 #: src/ChatHintModel.cpp:444
 #, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr ""
+msgstr "无法解密来自 %1 的消息"
 
 #: src/ChatHintModel.cpp:449
 msgctxt "ChatHintModel|"
 msgid "Repair encryption"
-msgstr ""
+msgstr "修复加密"
 
 #: src/ChatHintModel.cpp:451
 msgctxt "ChatHintModel|"
 msgid "Repairing encryption…"
-msgstr ""
+msgstr "正在修复加密…"
 
 #: src/ChatHintModel.cpp:458
 msgctxt "ChatHintModel|"
@@ -363,12 +363,12 @@ msgstr "正在离开群聊"
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "Repairing the encryption"
-msgstr ""
+msgstr "正在修复加密"
 
 #: src/EncryptionController.cpp:134
 msgctxt "EncryptionController|"
 msgid "The encryption is already being repaired, waiting for a response"
-msgstr ""
+msgstr "加密已在修复中，正在等待响应"
 
 #: src/EncryptionKeyModel.cpp:98
 msgctxt "EncryptionKeyModel|"
@@ -2445,7 +2445,7 @@ msgstr "显示隐藏消息部分"
 #: src/qml/elements/ChatMessage.qml:302
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr ""
+msgstr "不支持的内容"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
