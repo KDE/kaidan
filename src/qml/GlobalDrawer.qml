@@ -27,6 +27,8 @@ Kirigami.GlobalDrawer {
 	property Component nextPageToOpen
 	property Item lastFocusedItem
 	property bool lastFocusedItemCached: false
+	// Whether the application is quitting
+	property bool quitting: false
 
 	property var accounts: AccountController.accounts
 
@@ -529,8 +531,18 @@ Kirigami.GlobalDrawer {
 	function restoreFocus() {
 		lastFocusedItemCached = false
 
-		if (lastFocusedItem) {
+		// Views are also destroyed when the application quits.
+		// Changing the focus at that time would run handlers of already destroyed objects.
+		if (lastFocusedItem && !quitting) {
 			lastFocusedItem.forceActiveFocus()
+		}
+	}
+
+	Connections {
+		target: Qt.application
+
+		function onAboutToQuit() {
+			root.quitting = true
 		}
 	}
 
