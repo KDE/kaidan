@@ -10,6 +10,7 @@
 #include <array>
 // Qt
 #include <QDir>
+#include <QFileInfo>
 #include <QImage>
 #include <QNetworkReply>
 #include <QStandardPaths>
@@ -255,7 +256,10 @@ void FileSharingController::downloadFile(const QString &chatJid, const QString &
     const QString fileNameWithExtension = fileName + QLatin1Char('.') + fileExtension;
 
     // Ensure that the file name is locally unique.
-    const auto uniqueFileNameWithExtension = KFileUtils::suggestName(QUrl::fromLocalFile(dirPath), fileNameWithExtension);
+    // KFileUtils::suggestName() always changes the name (e.g., by appending " (1)"), even if there is no file with that name yet.
+    const auto uniqueFileNameWithExtension = QFileInfo::exists(dirPath + QDir::separator() + fileNameWithExtension)
+        ? KFileUtils::suggestName(QUrl::fromLocalFile(dirPath), fileNameWithExtension)
+        : fileNameWithExtension;
     const QString filePath = dirPath + QDir::separator() + uniqueFileNameWithExtension;
 
     // Open the file at the resulting path
