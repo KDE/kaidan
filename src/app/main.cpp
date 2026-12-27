@@ -201,11 +201,6 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     QGuiApplication::setApplicationVersion(QStringLiteral(VERSION_STRING));
     QGuiApplication::setDesktopFileName(QStringLiteral(APPLICATION_ID));
 
-#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
-    // Set the window icon for X11.
-    QGuiApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral(APPLICATION_NAME)));
-#endif
-
     // Set the Qt Quick Controls style explicitly.
     // That is needed since setting the environment variable while using specific platform themes
     // (e.g., QT_QPA_PLATFORMTHEME=xdgdesktopportal) is not sufficient for unclear reasons.
@@ -221,6 +216,10 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
         QQuickStyle::setStyle(QString::fromLatin1(qgetenv(QUICK_CONTROLS_STYLE_VARIABLE)));
     }
 
+    QApplication app(argc, argv);
+
+    // The following calls need the application object.
+    // Breeze accesses it in its constructor and the icon theme lookup needs the platform theme.
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     QApplication::setStyle(QStringLiteral("breeze"));
 #endif
@@ -230,7 +229,10 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
         QIcon::setFallbackThemeName(QStringLiteral("breeze"));
     }
 
-    QApplication app(argc, argv);
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // Set the window icon for X11.
+    QGuiApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral(APPLICATION_NAME)));
+#endif
 
     // Keychain
 
