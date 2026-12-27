@@ -34,6 +34,12 @@
 	<string>NSApplication</string>
 	<key>NSHighResolutionCapable</key>
 	<string>True</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kaidan uses the camera for video calls and to scan QR codes.</string>
+	<key>NSCameraUseContinuityCameraDeviceType</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Kaidan uses the microphone for calls and voice messages.</string>
 </dict>
 </plist>
 
