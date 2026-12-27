@@ -212,11 +212,15 @@ void MediaUtils::deleteDownloadedFile(const QString &filePath)
 
 QString MediaUtils::localFilePath(const QUrl &fileUrl)
 {
-    return fileUrl.toLocalFile();
+    // A file chosen on Android has a "content:" URL, which QFile can open.
+    return fileUrl.isLocalFile() ? fileUrl.toLocalFile() : fileUrl.toString();
 }
 
 QUrl MediaUtils::localFileUrl(const QString &filePath)
 {
+    if (filePath.startsWith(u"content:")) {
+        return QUrl(filePath);
+    }
     return QUrl::fromLocalFile(filePath);
 }
 

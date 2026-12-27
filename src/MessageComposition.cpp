@@ -544,9 +544,7 @@ void FileSelectionModel::selectFile()
 
 void FileSelectionModel::addVoiceMessageFile(const QUrl &localFileUrl)
 {
-    auto localPath = localFileUrl.toLocalFile();
-
-    Q_ASSERT(localFileUrl.isLocalFile());
+    const auto localPath = MediaUtils::localFilePath(localFileUrl);
     const auto limit = m_accountSettings->httpUploadLimit();
     const QFileInfo fileInfo(localPath);
 
@@ -568,7 +566,7 @@ void FileSelectionModel::addVoiceMessageFile(const QUrl &localFileUrl)
 
 void FileSelectionModel::addFile(const QUrl &localFileUrl, bool isNew)
 {
-    auto localPath = localFileUrl.toLocalFile();
+    const auto localPath = MediaUtils::localFilePath(localFileUrl);
 
     bool alreadyAdded = containsIf(m_files, [=](const auto &file) {
         return file.localFilePath == localPath;
@@ -578,7 +576,6 @@ void FileSelectionModel::addFile(const QUrl &localFileUrl, bool isNew)
         return;
     }
 
-    Q_ASSERT(localFileUrl.isLocalFile());
     const auto limit = m_accountSettings->httpUploadLimit();
     const QFileInfo fileInfo(localPath);
     const auto size = fileInfo.size();
