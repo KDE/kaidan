@@ -4,7 +4,6 @@
 
 import QtQuick
 import org.kde.kirigami as Kirigami
-import org.freedesktop.gstreamer.Qt6GLVideoItem
 
 import im.kaidan.kaidan
 
@@ -51,10 +50,12 @@ Kirigami.Page {
 		anchors.centerIn: parent
 	}
 
-	GstGLQt6VideoItem {
+	// The video item is loaded on demand since the GStreamer plugin providing it might be missing.
+	// In that case, only video playback is unavailable.
+	Loader {
 		id: contactCameraArea
-		objectName: "callPageContactCameraArea"
-		visible: MainController.activeCall && MainController.activeCall.videoPlaybackActive
+		source: "elements/CallVideoItem.qml"
+		visible: status === Loader.Ready && MainController.activeCall && MainController.activeCall.videoPlaybackActive
 		anchors.fill: parent
 	}
 
