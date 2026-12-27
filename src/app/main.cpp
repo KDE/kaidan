@@ -51,7 +51,7 @@
 #if __has_include("KWindowSystem")
 #include <KWindowSystem>
 #endif
-#if defined(Q_OS_WINDOWS)
+#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
 #include <KIconTheme>
 #endif
 #ifdef Q_OS_UNIX
@@ -191,7 +191,8 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     Q_INIT_RESOURCE(images);
 #endif
 
-#if defined(Q_OS_WINDOWS)
+#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
+    // Use the bundled Breeze icons since there is no system icon theme.
     KIconTheme::initTheme();
 #endif
 

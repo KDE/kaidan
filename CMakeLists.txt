@@ -58,7 +58,8 @@ if(NOT WIN32 AND NOT APPLE)
 endif()
 
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons KIO Kirigami ItemModels Prison)
-if (WIN32)
+# KIconThemes provides the bundled Breeze icon theme on platforms without a system icon theme.
+if (WIN32 OR (APPLE AND NOT IOS))
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS IconThemes)
 endif()
 if (NOT ANDROID)

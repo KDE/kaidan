@@ -27,7 +27,7 @@ if (NOT WIN32 AND NOT APPLE)
     target_link_libraries(${PROJECT_NAME} Qt::GuiPrivate)
 endif()
 
-if (WIN32)
+if (WIN32 OR (APPLE AND NOT IOS))
     target_link_libraries(${PROJECT_NAME} KF6::IconThemes)
 endif()
 
