@@ -384,7 +384,9 @@ QFuture<QList<MessageDb::DownloadableFile>> MessageDb::fetchAutomaticallyDownloa
         auto query = createQuery();
         execQuery(query,
                   QStringLiteral(R"(
-                                    SELECT m.chatJid, m.id, f.*
+                                    SELECT m.chatJid, m.id, f.id, f.fileGroupId, f.name, f.description, f.mimeType, f.size,
+                                           f.width, f.height, f.lastModified, f.disposition, f.thumbnail, f.localFilePath,
+                                           f.externalId, f.transferOutgoing, f.transferState
                                     FROM files AS f
                                     INNER JOIN chatMessages AS m ON m.fileGroupId = f.fileGroupId
                                     INNER JOIN chats AS c ON c.accountJid = m.accountJid AND c.jid = m.chatJid
@@ -404,6 +406,8 @@ QFuture<QList<MessageDb::DownloadableFile>> MessageDb::fetchAutomaticallyDownloa
             Description,
             MimeType,
             Size,
+            Width,
+            Height,
             LastModified,
             Disposition,
             Thumbnail,
@@ -428,8 +432,10 @@ QFuture<QList<MessageDb::DownloadableFile>> MessageDb::fetchAutomaticallyDownloa
             file.description = variantToOptional<QString>(query.value(Description));
             file.mimeType = MediaUtils::mimeDatabase().mimeTypeForName(query.value(MimeType).toString());
             file.size = variantToOptional<long long>(query.value(Size));
+            file.width = variantToOptional<uint32_t>(query.value(Width));
+            file.height = variantToOptional<uint32_t>(query.value(Height));
             file.lastModified = parseDateTime(query, LastModified);
-            file.disposition = query.value(Disposition).value<QXmppFileShare::Disposition>();
+            file.disposition = variantToOptional<QXmppFileShare::Disposition>(query.value(Disposition));
             file.localFilePath = query.value(LocalFilePath).toString();
             file.externalId = query.value(ExternalId).toString();
             file.transferOutgoing = query.value(TransferOutgoing).toBool();
