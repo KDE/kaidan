@@ -315,7 +315,16 @@ void Call::setUpVideoStream(QXmppCallStream *stream)
     });
 
     stream->setSendPadCallback([pipeline](GstPad *sendPad) {
-        GstElement *input = gst_parse_bin_from_description("v4l2src ! videoconvert", true, nullptr);
+#if defined(Q_OS_MACOS)
+        constexpr auto videoSourceDescription = "avfvideosrc ! videoconvert";
+#else
+        constexpr auto videoSourceDescription = "v4l2src ! videoconvert";
+#endif
+        GstElement *input = gst_parse_bin_from_description(videoSourceDescription, true, nullptr);
+        if (!input) {
+            qCWarning(KAIDAN_CORE_LOG) << "Could not set up video recording: GStreamer elements are not available";
+            return;
+        }
 
         if (!gst_bin_add(GST_BIN(pipeline), input)) {
             qCFatal(KAIDAN_CORE_LOG) << "Could not add video source to pipeline";
