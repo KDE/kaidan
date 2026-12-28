@@ -62,6 +62,10 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons KIO Kirigami I
 if (WIN32 OR (APPLE AND NOT IOS))
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS IconThemes)
 endif()
+# KColorScheme switches between the light and dark Breeze colors.
+if (WIN32)
+    find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS ColorScheme)
+endif()
 if (NOT ANDROID)
    find_package(KF6 ${KF_MIN_VERSION} OPTIONAL_COMPONENTS Crash)
    find_package(KDSingleApplication-qt6 CONFIG REQUIRED)
