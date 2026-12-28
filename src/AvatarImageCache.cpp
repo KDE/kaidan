@@ -101,8 +101,7 @@ AvatarImageCache::AddAvatarResult AvatarImageCache::addAvatar(const QString &jid
 
     // write the avatar to disk:
     // get the writable cache location for writing
-    QFile file(QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QDir::separator() + QStringLiteral("avatars") + QDir::separator()
-               + result.hash);
+    QFile file(QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + u'/' + QStringLiteral("avatars") + u'/' + result.hash);
     if (!file.open(QIODevice::WriteOnly))
         return result;
 
@@ -144,7 +143,7 @@ void AvatarImageCache::cleanUp(QString &oldHash)
         return;
 
     // delete the old avatar locally
-    QString path = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QDir::separator() + QStringLiteral("avatars");
+    QString path = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + u'/' + QStringLiteral("avatars");
     QDir dir(path);
     if (dir.exists(oldHash))
         dir.remove(oldHash);
@@ -152,7 +151,7 @@ void AvatarImageCache::cleanUp(QString &oldHash)
 
 QString AvatarImageCache::getAvatarPath(const QString &hash) const
 {
-    return QStandardPaths::locate(QStandardPaths::CacheLocation, QStringLiteral("avatars") + QDir::separator() + hash, QStandardPaths::LocateFile);
+    return QStandardPaths::locate(QStandardPaths::CacheLocation, QStringLiteral("avatars") + u'/' + hash, QStandardPaths::LocateFile);
 }
 
 QString AvatarImageCache::getHashOfJid(const QString &jid) const
@@ -177,8 +176,8 @@ bool AvatarImageCache::hasAvatarHash(const QString &hash) const
 
 void AvatarImageCache::saveAvatarsFile()
 {
-    QString path = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QDir::separator() + QStringLiteral("avatars") + QDir::separator()
-        + QStringLiteral("avatar_list.sha1");
+    QString path =
+        QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + u'/' + QStringLiteral("avatars") + u'/' + QStringLiteral("avatar_list.sha1");
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return;

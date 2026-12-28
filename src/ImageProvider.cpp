@@ -7,6 +7,7 @@
 // Qt
 #include <QBuffer>
 #include <QClipboard>
+#include <QDir>
 #include <QFuture>
 #include <QGuiApplication>
 #include <QIcon>
@@ -210,7 +211,8 @@ QFuture<std::optional<QXmppFileSharingManager::MetadataThumbnail>> ImageProvider
 
 QUrl ImageProvider::generatedLocalFileImageUrl(const QString &localFilePath)
 {
-    return generatedImageUrl(LOCAL_FILE_PATH_SEGMENT, localFilePath);
+    // Backslashes would be percent-encoded within the URL and not be decoded for loading the image.
+    return generatedImageUrl(LOCAL_FILE_PATH_SEGMENT, QDir::fromNativeSeparators(localFilePath));
 }
 
 QUrl ImageProvider::generatedIconImageUrl(const QString &name)
