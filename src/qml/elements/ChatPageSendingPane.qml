@@ -905,9 +905,9 @@ Controls.Pane {
 
 		if (chatPage.width > dialogWidth) {
 			const cutOffWidth = cursorX + dialogWidth - chatPage.width
-			const globalX = mapToGlobal(cursorX, cursorRectangle.y).x
+			const sceneX = mapToItem(null, cursorX, cursorRectangle.y).x
 
-			return cutOffWidth > 0 ? globalX - cutOffWidth : globalX
+			return cutOffWidth > 0 ? sceneX - cutOffWidth : sceneX
 		}
 
 		return pageStack.wideMode ? chatPage.x : 0
@@ -918,7 +918,7 @@ Controls.Pane {
 		const windowHeight = applicationWindow().height
 		const cursorRectangle = messageArea.cursorRectangle
 
-		return mapToGlobal(cursorRectangle.x, cursorRectangle.y).y - dialogHeight
+		return mapToItem(null, cursorRectangle.x, cursorRectangle.y).y - dialogHeight
 	}
 
 	function clearUi() {
