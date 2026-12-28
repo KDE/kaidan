@@ -134,8 +134,10 @@ QFuture<void> AccountDb::updateAccount(const QString &jid, const std::function<v
                       {u":jid", jid},
                   });
 
+        // The password is not loaded since accessing the keychain is slow and may require user interaction.
+        // It is only loaded if it may have been changed.
         QList<AccountSettings::Data> fetchedAccounts;
-        parseAccountsFromQuery(query, fetchedAccounts);
+        parseAccountsFromQuery(query, fetchedAccounts, false);
 
         // Update the loaded account settings.
         if (!fetchedAccounts.isEmpty()) {
@@ -150,7 +152,7 @@ QFuture<void> AccountDb::updateAccount(const QString &jid, const std::function<v
                     updateAccountByRecord(jid, record);
                 }
 
-                if (oldAccount.password != newAccount.password) {
+                if (!newAccount.password.isNull() && readPassword(jid) != newAccount.password) {
                     QKeychainFuture::waitForFinished(
                         QKeychainFuture::writeKey(newAccount.jid, newAccount.password).onFailed([newAccount](const QKeychainFuture::Error &error) {
                             qCWarning(KAIDAN_CORE_LOG, "Could not update password of account %ls: %s", qUtf16Printable(newAccount.jid), error.what());
@@ -282,7 +284,27 @@ QFuture<void> AccountDb::removeAccount(const QString &jid)
     });
 }
 
-void AccountDb::parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::Data> &accounts)
+QString AccountDb::readPassword(const QString &jid)
+{
+    auto future = QKeychainFuture::readKey(jid)
+                      .onFailed([jid](const QKeychainFuture::Error &error) {
+                          qCWarning(KAIDAN_CORE_LOG, "Could not retrieve password for account %ls: %s", qUtf16Printable(jid), error.what());
+                          return QString();
+                      })
+                      .then([](const QKeychainFuture::ReadResult &result) {
+                          const auto *value = std::get_if<QString>(&result);
+                          return value ? *value : QString();
+                      });
+
+    if (QKeychainFuture::waitForFinished(future, KEYCHAIN_TIMEOUT)) {
+        return future.result();
+    }
+
+    qCWarning(KAIDAN_CORE_LOG) << "Could not retrieve password for account" << jid << "within" << KEYCHAIN_TIMEOUT;
+    return {};
+}
+
+void AccountDb::parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::Data> &accounts, bool withPassword)
 {
     QSqlRecord rec = query.record();
 
@@ -339,20 +361,8 @@ void AccountDb::parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::
         SET_IF(idxEncryptionRule, encryptionRule, AccountSettings::EncryptionRule);
         SET_IF(idxAutomaticMediaDownloadsRule, automaticMediaDownloadsRule, AccountSettings::AutomaticMediaDownloadsRule);
 
-        auto future = QKeychainFuture::readKey(account.jid)
-                          .onFailed([jid = account.jid](const QKeychainFuture::Error &error) {
-                              qCWarning(KAIDAN_CORE_LOG, "Could not retrieve password for account %ls: %s", qUtf16Printable(jid), error.what());
-                              return QString();
-                          })
-                          .then([](const QKeychainFuture::ReadResult &result) {
-                              const auto *value = std::get_if<QString>(&result);
-                              return value ? *value : QString();
-                          });
-
-        if (QKeychainFuture::waitForFinished(future, KEYCHAIN_TIMEOUT)) {
-            account.password = future.result();
-        } else {
-            qCWarning(KAIDAN_CORE_LOG) << "Could not retrieve password for account" << account.jid << "within" << KEYCHAIN_TIMEOUT;
+        if (withPassword) {
+            account.password = readPassword(account.jid);
         }
 
 #undef SET_IF

@@ -51,7 +51,8 @@ public:
     Q_SIGNAL void accountRemoved(const QString &jid);
 
 private:
-    static void parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::Data> &accounts);
+    static QString readPassword(const QString &jid);
+    static void parseAccountsFromQuery(QSqlQuery &query, QList<AccountSettings::Data> &accounts, bool withPassword = true);
     static QSqlRecord createUpdateRecord(const AccountSettings::Data &oldAccount, const AccountSettings::Data &newAccount);
     void updateAccountByRecord(const QString &jid, const QSqlRecord &record);
 
