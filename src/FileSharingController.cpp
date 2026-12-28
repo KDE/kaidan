@@ -239,7 +239,8 @@ void FileSharingController::downloadFile(const QString &chatJid, const QString &
         if (maybeFileName) {
             return maybeFileName->first;
         }
-        return QDateTime::currentDateTime().toString();
+        // Colons are not allowed in file names on Windows.
+        return QDateTime::currentDateTime().toString(u"yyyyMMdd_hhmmss");
     }();
 
     const auto fileExtension = [&]() {
