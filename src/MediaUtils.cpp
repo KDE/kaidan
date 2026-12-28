@@ -16,6 +16,7 @@
 #include <QIcon>
 #include <QImage>
 #include <QImageReader>
+#include <QMimeData>
 #include <QMimeType>
 #include <QPixmap>
 #include <QRegularExpression>
@@ -45,6 +46,14 @@ QUrl newFileUrl(const QString &directoryPath, const QString &fileExtension)
 {
     QDir().mkpath(directoryPath);
     return MediaUtils::localFileUrl(FILE_PATH.arg(directoryPath, fileNameTimestamp(QDateTime::currentDateTimeUtc()), fileExtension));
+}
+
+// Returns whether a string is a URL and not a file path.
+// The drive letter of a Windows path (e.g., "C:/image.jpg") would be parsed as a URL scheme.
+static bool isUrl(const QString &urlOrFilePath)
+{
+    const QUrl url(urlOrFilePath);
+    return url.isValid() && url.scheme().size() > 1;
 }
 
 static QList<QMimeType> mimeTypes(const QList<QMimeType> &mimeTypes, const QString &parent);
@@ -185,13 +194,20 @@ bool MediaUtils::localFileAvailable(const QString &filePath)
 
 QUrl MediaUtils::urlFromClipboard()
 {
+    // Files copied in a file manager are not available as text on all platforms (e.g., Windows).
+    if (const auto *mimeData = QGuiApplication::clipboard()->mimeData(); mimeData && mimeData->hasUrls()) {
+        if (const auto url = mimeData->urls().constFirst(); url.isLocalFile()) {
+            return url;
+        }
+    }
+
     const auto clipboardContent = QGuiApplication::clipboard()->text();
 
     if (clipboardContent.startsWith(QStringLiteral("file:///"))) {
         return QUrl{clipboardContent};
     }
 
-    if (clipboardContent.startsWith(QStringLiteral("/"))) {
+    if (QDir::isAbsolutePath(clipboardContent)) {
         return QUrl::fromLocalFile(clipboardContent);
     }
 
@@ -236,8 +252,7 @@ QMimeType MediaUtils::mimeType(const QString &filePath)
         return {};
     }
 
-    const QUrl url(filePath);
-    return url.isValid() && !url.scheme().isEmpty() ? mimeType(url) : s_mimeDB.mimeTypeForFile(filePath);
+    return isUrl(filePath) ? mimeType(QUrl(filePath)) : s_mimeDB.mimeTypeForFile(filePath);
 }
 
 QMimeType MediaUtils::mimeType(const QUrl &url)
@@ -268,8 +283,7 @@ QString MediaUtils::iconName(const QString &filePath)
         return {};
     }
 
-    const QUrl url(filePath);
-    return url.isValid() && !url.scheme().isEmpty() ? iconName(url) : ::iconName({mimeType(filePath)});
+    return isUrl(filePath) ? iconName(QUrl(filePath)) : ::iconName({mimeType(filePath)});
 }
 
 QString MediaUtils::iconName(const QUrl &url)
@@ -488,8 +502,7 @@ Enums::MessageType MediaUtils::messageType(const QString &filePath)
         return Enums::MessageType::MessageUnknown;
     }
 
-    const QUrl url(filePath);
-    return url.isValid() && !url.scheme().isEmpty() ? messageType(url) : messageType(s_mimeDB.mimeTypeForFile(filePath));
+    return isUrl(filePath) ? messageType(QUrl(filePath)) : messageType(s_mimeDB.mimeTypeForFile(filePath));
 }
 
 Enums::MessageType MediaUtils::messageType(const QUrl &url)
