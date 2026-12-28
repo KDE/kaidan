@@ -258,10 +258,10 @@ void FileSharingController::downloadFile(const QString &chatJid, const QString &
 
     // Ensure that the file name is locally unique.
     // KFileUtils::suggestName() always changes the name (e.g., by appending " (1)"), even if there is no file with that name yet.
-    const auto uniqueFileNameWithExtension = QFileInfo::exists(dirPath + QDir::separator() + fileNameWithExtension)
+    const auto uniqueFileNameWithExtension = QFileInfo::exists(dirPath + u'/' + fileNameWithExtension)
         ? KFileUtils::suggestName(QUrl::fromLocalFile(dirPath), fileNameWithExtension)
         : fileNameWithExtension;
-    const QString filePath = dirPath + QDir::separator() + uniqueFileNameWithExtension;
+    const QString filePath = dirPath + u'/' + uniqueFileNameWithExtension;
 
     // Open the file at the resulting path
     auto output = std::make_unique<QFile>(filePath);
