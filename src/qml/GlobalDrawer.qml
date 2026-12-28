@@ -25,6 +25,7 @@ Kirigami.GlobalDrawer {
 	property Account selectedAccount
 	property Component nextOverlayToOpen
 	property Component nextPageToOpen
+	property var nextViewProperties: ({})
 	property Item lastFocusedItem
 	property bool lastFocusedItemCached: false
 	// Whether the application is quitting
@@ -278,15 +279,16 @@ Kirigami.GlobalDrawer {
 		}
 
 		if (nextOverlayToOpen) {
-			openOverlay(nextOverlayToOpen)
+			openOverlay(nextOverlayToOpen, nextViewProperties)
 		} else if (nextPageToOpen) {
-			openPage(nextPageToOpen)
+			openPage(nextPageToOpen, nextViewProperties)
 		}
 	}
 	onOpened: {
 		selectedAccount = null
 		nextOverlayToOpen = null
 		nextPageToOpen = null
+		nextViewProperties = {}
 
 		for (let i in accounts) {
 			let account = accounts[i]
@@ -460,7 +462,11 @@ Kirigami.GlobalDrawer {
 		}
 
 		function onUserJidReceived(userJid) {
-			root.openContactAdditionView().jid = userJid
+			// The global drawer is not necessarily opened before.
+			// Thus, the selected account needs to be reset here to open the view for each received JID.
+			root.selectedAccount = null
+			root.nextViewProperties = { jid: userJid }
+			root.openContactAdditionView()
 		}
 	}
 
