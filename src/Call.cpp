@@ -317,6 +317,8 @@ void Call::setUpVideoStream(QXmppCallStream *stream)
     stream->setSendPadCallback([pipeline](GstPad *sendPad) {
 #if defined(Q_OS_MACOS)
         constexpr auto videoSourceDescription = "avfvideosrc ! videoconvert";
+#elif defined(Q_OS_WIN)
+        constexpr auto videoSourceDescription = "mfvideosrc ! videoconvert";
 #else
         constexpr auto videoSourceDescription = "v4l2src ! videoconvert";
 #endif
