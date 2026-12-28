@@ -64,9 +64,9 @@ public:
     Q_INVOKABLE static QString systemCountryCode();
 
     /**
-     * Restores a minimized window to its previous state (e.g., maximized).
+     * Restores a window if it is minimized, brings it to the front and activates it.
      */
-    Q_INVOKABLE static void restoreMinimizedWindow(QWindow *window);
+    Q_INVOKABLE static void bringWindowToFront(QWindow *window);
 
     /**
      * Returns a URL to a given resource file name
