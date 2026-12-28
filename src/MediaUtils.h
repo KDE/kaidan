@@ -113,7 +113,6 @@ public:
         return mimeType(url).name();
     }
 
-    static QFuture<std::shared_ptr<QXmppFileSharingManager::MetadataGeneratorResult>> generateMetadata(std::unique_ptr<QIODevice> file);
     static QSize dimensions(const QString &filePath);
 
     static const QMimeDatabase &mimeDatabase()

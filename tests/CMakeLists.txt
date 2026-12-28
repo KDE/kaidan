@@ -46,6 +46,12 @@ ecm_add_test(
 )
 
 ecm_add_test(
+    FileMetadataGeneratorTest.cpp
+    TEST_NAME FileMetadataGeneratorTest
+    LINK_LIBRARIES Kaidan::Tests
+)
+
+ecm_add_test(
     FutureUtilsTest.cpp
     TEST_NAME FutureUtilsTest
     LINK_LIBRARIES Kaidan::Tests

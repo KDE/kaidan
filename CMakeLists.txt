@@ -102,6 +102,13 @@ kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
 # QML modules
 ecm_find_qmlmodule(org.kde.kquickimageeditor 1.0)
 
+# Optional thumbnails of sent PDF documents
+find_package(Qt6Pdf ${QT_MIN_VERSION} CONFIG)
+set_package_properties(Qt6Pdf PROPERTIES
+    TYPE OPTIONAL
+    PURPOSE "Thumbnails of sent PDF documents"
+)
+
 if(USE_KNOTIFICATIONS)
     find_package(KF6Notifications ${KF_MIN_VERSION} REQUIRED)
     set(__KF6Notifications_LIBRARIES KF6::Notifications)

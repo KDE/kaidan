@@ -7,8 +7,6 @@
 // Qt
 #include <QQuickAsyncImageProvider>
 #include <QtQml/qqmlregistration.h>
-// QXmpp
-#include <QXmppFileSharingManager.h>
 
 class QJSEngine;
 class QQmlEngine;
@@ -56,8 +54,6 @@ public:
     Q_INVOKABLE static QUrl generatedQrCodeImageUrl(const QString &text);
     static QUrl generatedBitsOfBinaryImageUrl(const QUrl &cidUrl);
 
-    static QFuture<std::optional<QXmppFileSharingManager::MetadataThumbnail>> generateMetaDataThumbnail(const QUrl &localFileUrl);
-
 private:
     static QUrl generatedLocalFileImageUrl(const QString &localFilePath);
     static QUrl generatedIconImageUrl(const QString &name);
@@ -75,9 +71,6 @@ private:
     static QFuture<QImage> generateQrCodeImage(const QString &text, int edgePixelCount, qreal devicePixelRatio);
     static QFuture<QImage> generateBase64Image(const QByteArray &data);
     static QFuture<QImage> generateBitsOfBinaryImage(const QXmppBitsOfBinaryData &data, int edgePixelCount);
-
-    static QByteArray encodeImageThumbnail(QPixmap &&pixmap);
-    static QByteArray encodeImageThumbnail(QImage &&image);
 
     static bool isImageOrVideo(const QString &filePath);
 

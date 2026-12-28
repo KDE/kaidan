@@ -118,10 +118,6 @@ constexpr int MAX_MESSAGE_MODIFICATION_COUNT = 10;
 // than n days ago.
 constexpr int MAX_MESSAGE_MODIFICATION_DAYS = 2;
 
-// Format of generated file thumbnails.
-const auto THUMBNAIL_FORMAT = "PNG";
-// Quality of generated file thumbnails.
-constexpr auto THUMBNAIL_QUALITY = 85;
 // Width and height of generated file thumbnails.
 constexpr auto THUMBNAIL_EDGE_PIXEL_COUNT = 30;
 // Width and height of generated video thumbnails.

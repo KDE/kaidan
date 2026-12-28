@@ -47,9 +47,9 @@
 #include <QXmppVersionManager.h>
 // Kaidan
 #include "Account.h"
+#include "FileMetadataGenerator.h"
 #include "Globals.h"
 #include "KaidanCoreLog.h"
-#include "MediaUtils.h"
 #include "MessageController.h"
 #include "OmemoDb.h"
 #include "PresenceCache.h"
@@ -79,7 +79,7 @@ ClientController::ClientController(AccountSettings *accountSettings, QObject *pa
     , m_discoveryManager(m_client->addNewExtension<QXmppDiscoveryManager>())
     , m_fileSharingManager([this]() {
         auto *fileSharingManager = m_client->addNewExtension<QXmppFileSharingManager>();
-        fileSharingManager->setMetadataGenerator(MediaUtils::generateMetadata);
+        FileMetadataGenerator::add(m_client);
         return fileSharingManager;
     }())
     , m_jmiManager(m_client->addNewExtension<QXmppJingleMessageInitiationManager>())

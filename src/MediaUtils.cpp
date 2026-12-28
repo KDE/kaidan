@@ -547,37 +547,6 @@ Enums::MessageType MediaUtils::messageType(const QMimeType &type)
     return Enums::MessageType::MessageFile;
 }
 
-QFuture<std::shared_ptr<QXmppFileSharingManager::MetadataGeneratorResult>> MediaUtils::generateMetadata(std::unique_ptr<QIODevice> file)
-{
-    using Result = QXmppFileSharingManager::MetadataGeneratorResult;
-    using Thumnbnail = QXmppFileSharingManager::MetadataThumbnail;
-    auto result = std::make_shared<Result>();
-    auto *filePtr = dynamic_cast<QFile *>(file.get());
-
-    if (!filePtr) {
-        // other io devices can't be handled
-        return QtFuture::makeReadyValueFuture<std::shared_ptr<Result>>(std::move(result));
-    }
-
-    const auto localPath = filePtr->fileName();
-
-    auto future = ImageProvider::generateMetaDataThumbnail(QUrl::fromLocalFile(localPath));
-
-    return future.then([result, localPath, file = std::move(file)](std::optional<Thumnbnail> &&thumbnail) mutable {
-        if (const auto dimensions = MediaUtils::dimensions(localPath); dimensions.isValid()) {
-            result->dimensions = dimensions;
-        }
-
-        if (thumbnail) {
-            result->thumbnails.push_back(*thumbnail);
-        }
-
-        result->dataDevice = std::move(file);
-
-        return result;
-    });
-}
-
 QSize MediaUtils::dimensions(const QString &filePath)
 {
     if (auto image = QImageReader(filePath); image.canRead()) {

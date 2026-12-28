@@ -87,6 +87,8 @@ target_sources(libkaidancore PRIVATE
     EncryptionWatcher.cpp
     EncryptionWatcher.h
     Enums.h
+    FileMetadataGenerator.cpp
+    FileMetadataGenerator.h
     FileModel.cpp
     FileModel.h
     FileProxyModel.cpp
@@ -307,6 +309,11 @@ target_link_libraries(libkaidancore PUBLIC
     QXmpp::QXmpp QXmpp::Omemo
     ${__KF6Notifications_LIBRARIES}
 )
+
+if (TARGET Qt::Pdf)
+    target_link_libraries(libkaidancore PUBLIC Qt::Pdf)
+    target_compile_definitions(libkaidancore PUBLIC HAVE_QTPDF)
+endif()
 
 if (TARGET KF6::Crash)
     target_link_libraries(libkaidancore PUBLIC KF6::Crash)
