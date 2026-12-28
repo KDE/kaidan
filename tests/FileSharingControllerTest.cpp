@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Linus Jahn <lnj@kaidan.im>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// std
+#include <numeric>
+// Qt
+#include <QTest>
+// Kaidan
+#include "FileSharingController.h"
+#include "Message.h"
+#include "Test.h"
+
+constexpr qint64 MIB = 1024 * 1024;
+
+static QList<File> createFiles(const QList<std::optional<qint64>> &sizes)
+{
+    QList<File> files;
+    for (const auto &size : sizes) {
+        File file;
+        file.id = files.size() + 1;
+        file.updateMetadata([&](QXmppFileMetadata &metadata) {
+            metadata.setSize(size);
+        });
+        file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Inline);
+        files.append(file);
+    }
+    return files;
+}
+
+class FileSharingControllerTest : public Test
+{
+    Q_OBJECT
+
+private:
+    Q_SLOT void automaticDownloads_data();
+    Q_SLOT void automaticDownloads();
+    Q_SLOT void automaticDownloadsOfAttachments();
+};
+
+void FileSharingControllerTest::automaticDownloads_data()
+{
+    QTest::addColumn<QList<File>>("files");
+    QTest::addColumn<QList<qint64>>("expected");
+
+    QList<qint64> firstIds(20);
+    std::iota(firstIds.begin(), firstIds.end(), 1);
+
+    QTest::newRow("none") << QList<File>() << QList<qint64>();
+    QTest::newRow("maximum-file-size") << createFiles({10 * MIB, 10 * MIB + 1, 1}) << QList<qint64>{1, 3};
+    QTest::newRow("negative-size") << createFiles({-1, 1}) << QList<qint64>{2};
+    QTest::newRow("maximum-count") << createFiles(QList<std::optional<qint64>>(21, 1)) << firstIds;
+    // smaller files following a skipped one still fit
+    QTest::newRow("maximum-message-size") << createFiles({10 * MIB, 10 * MIB, 10 * MIB, 10 * MIB, 9 * MIB, 2 * MIB, MIB, 1}) << QList<qint64>{1, 2, 3, 4, 5, 7};
+    // files of unknown size count as files of the maximum size
+    QTest::newRow("unknown-size") << createFiles(QList<std::optional<qint64>>(6, std::nullopt)) << QList<qint64>{1, 2, 3, 4, 5};
+}
+
+void FileSharingControllerTest::automaticDownloads()
+{
+    QFETCH(QList<File>, files);
+    QFETCH(QList<qint64>, expected);
+
+    QCOMPARE(FileSharingController::automaticallyDownloadedFileIds(files), expected);
+}
+
+void FileSharingControllerTest::automaticDownloadsOfAttachments()
+{
+    auto files = createFiles({1, 1});
+    files.first().stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
+    QCOMPARE(FileSharingController::automaticallyDownloadedFileIds(files), QList<qint64>{2});
+}
+
+QTEST_GUILESS_MAIN(FileSharingControllerTest)
+#include "FileSharingControllerTest.moc"

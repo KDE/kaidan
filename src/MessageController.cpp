@@ -18,6 +18,7 @@
 #include <QXmppEncryptedFileSource.h>
 #include <QXmppFallback.h>
 #include <QXmppFileMetadata.h>
+#include <QXmppFileSharingManager.h>
 #include <QXmppHash.h>
 #include <QXmppHttpFileSource.h>
 #include <QXmppMamManager.h>
@@ -48,7 +49,6 @@
 // Number of messages fetched at once when loading MAM backlog
 constexpr int MAM_BACKLOG_FETCH_COUNT = 40;
 
-using namespace std::placeholders;
 using QXmpp::Namespace;
 using QXmpp::namespaceUri;
 using QXmpp::Messages::DecryptionState;
@@ -74,7 +74,7 @@ MessageController::MessageController(AccountSettings *accountSettings,
 {
     connect(m_rosterController, &RosterController::latestStateReceived, this, &MessageController::retrieveMessages);
 
-    connect(m_fileSharingController, &FileSharingController::filesUploadedForPendingMessage, this, &MessageController::sendPendingMessageWithUploadedFiles);
+    connect(m_fileSharingController, &FileSharingController::allFilesCanceled, this, &MessageController::handleAllFilesCanceled);
 
     // Pending messages use the encryption currently set.
     connect(m_accountSettings, &AccountSettings::encryptionRuleChanged, this, [this]() {
@@ -107,21 +107,19 @@ MessageController::MessageController(AccountSettings *accountSettings,
     });
 }
 
-// Ensures that a message containing files but without a body is stored/archived via MAM by the
-// server.
-static void addStoreHint(QXmppMessage &message)
-{
-    if (!message.sharedFiles().isEmpty() && message.body().isEmpty()) {
-        message.addHint(QXmppMessage::Store);
-    }
-}
-
 QFuture<QXmpp::SendResult> MessageController::send(QXmppMessage &&message)
 {
-    addStoreHint(message);
-
     auto promise = std::make_shared<QPromise<QXmpp::SendResult>>();
     promise->start();
+
+    // Stanzas referring to messages of a chat, e.g., reactions, corrections or retractions, are
+    // sent after a message with files that has not been sent yet, since they may refer to it.
+    const auto recipientJid = QXmpp::Jid::fromString(message.to());
+    const auto chatJid = recipientJid ? recipientJid->bare().toString() : QString();
+    if (m_heldMessages.contains(chatJid)) {
+        m_heldStanzas[chatJid].append({std::move(message), promise});
+        return promise->future();
+    }
 
     m_client->send(std::move(message)).then(this, [promise](QXmpp::SendResult &&result) mutable {
         reportFinishedResult(*promise, result);
@@ -247,76 +245,154 @@ void MessageController::updateMessageReactionsAfterSending(const QString &chatJi
     });
 }
 
+// Whether sending the files of a message has been canceled or failed, so it is only sent again on
+// request (MessageController::resendFiles()).
+static bool isUploadStopped(const Message &message)
+{
+    return std::ranges::any_of(message.files, [](const File &file) {
+        return file.transferState == File::TransferState::CanceledByUser || file.transferState == File::TransferState::Failed;
+    });
+}
+
 void MessageController::sendPendingMessage(Message message)
 {
+    // A message with files is sent once their metadata has been generated. Later messages of the
+    // chat wait for it, so the order of the messages is kept.
+    if (const auto held = m_heldMessages.find(message.chatJid); held != m_heldMessages.end()) {
+        if (!std::ranges::contains(held->second, message.id, &Message::id)) {
+            held->second.append(std::move(message));
+        }
+        return;
+    }
+
     if (m_connection->state() == Enums::ConnectionState::StateConnected) {
         // The encryption selected when sending is used, also for messages composed while the
         // encryption was different, e.g., while being offline.
         message.encryption = currentEncryption(message);
+        message.receiptRequested = !message.isGroupChatMessage();
 
-        if (!std::ranges::all_of(message.files, [](const File &file) {
-                return file.transferState == File::TransferState::Done;
-            })) {
-            m_fileSharingController->sendPendingFiles(message.chatJid, message.id, message.files, message.isEncrypted());
-            return;
+        auto handleResult =
+            [this, accountJid = m_accountSettings->jid(), chatJid = message.chatJid, messageId = message.id, attemptedEncryption = message.encryption](
+                QXmpp::Result<QXmpp::Messages::Sent> &&result) {
+                handleSendResult(accountJid, chatJid, messageId, attemptedEncryption, std::move(result));
+            };
+
+        if (message.files.isEmpty()) {
+            m_client->sendMessage(message.createStanza()).then(this, std::move(handleResult));
+        } else {
+            const auto chatJid = message.chatJid;
+            m_heldMessages.try_emplace(chatJid);
+
+            // Failed uploads are handled by the file sharing controller.
+            m_fileSharingController->sendMessageWithFiles(message, message.createStanza(), std::move(handleResult)).then(this, [this, chatJid]() {
+                sendHeldMessages(chatJid);
+            });
         }
-
-        sendPendingMessageWithUploadedFiles(message);
     }
 }
 
-void MessageController::sendPendingMessageWithUploadedFiles(Message message)
+void MessageController::sendHeldMessages(const QString &chatJid)
 {
-    message.receiptRequested = !message.isGroupChatMessage();
-    message.encryption = currentEncryption(message);
+    const auto held = m_heldMessages.find(chatJid);
+    if (held == m_heldMessages.end()) {
+        return;
+    }
 
-    auto xmppMessage = message.toQXmpp();
-    addStoreHint(xmppMessage);
+    // Messages held from now on wait until the held ones have been fetched.
+    const auto messages = std::exchange(held->second, {});
 
-    m_client->sendMessage(std::move(xmppMessage))
-        .then(this,
-              [this,
-               accountJid = m_accountSettings->jid(),
-               chatJid = message.chatJid,
-               messageId = message.id,
-               attemptedEncryption = message.encryption,
-               fileFallbackMessages = message.fileFallbackMessages()](QXmpp::Result<QXmpp::Messages::Sent> &&result) mutable {
-                  if (const auto error = std::get_if<QXmppError>(&result)) {
-                      qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
+    // The held messages may have been corrected or canceled in the meantime.
+    MessageDb::instance()->fetchPendingMessages(m_accountSettings->jid()).then(this, [this, chatJid, messages](QList<Message> &&pendingMessages) {
+        auto held = m_heldMessages.extract(chatJid);
+        const auto laterMessages = held.empty() ? QList<Message>{} : std::move(held.mapped());
 
-                      // The message is not sent unencrypted without asking the user, since the
-                      // server could hide the devices.
-                      const auto errorText = error->value<QXmpp::SendError>() == QXmpp::SendError::NoEncryptionRecipients
-                          ? tr("Message could not be encrypted because there are no trusted devices.")
-                          : tr("Message could not be sent.");
+        for (const auto &message : messages) {
+            const auto pendingMessage = std::ranges::find(pendingMessages, message.id, &Message::id);
+            if (pendingMessage != pendingMessages.end() && !isUploadStopped(*pendingMessage)) {
+                sendPendingMessage(*pendingMessage);
+            }
+        }
 
-                      Q_EMIT MainController::instance()->passiveNotificationRequested(errorText);
+        for (const auto &message : laterMessages) {
+            sendPendingMessage(message);
+        }
 
-                      // The stored encryption is updated for indicating that resending the message
-                      // after disabling the encryption sends it unencrypted.
-                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [errorText, attemptedEncryption](Message &msg) {
-                          msg.deliveryState = Enums::DeliveryState::Error;
-                          msg.errorText = errorText;
-                          msg.encryption = attemptedEncryption;
-                      });
-                  } else {
-                      // QXmpp reports the OMEMO version used for at least one device.
-                      const auto encryption = QXmpp::E2ee::toMethod(std::get<QXmpp::Messages::Sent>(result).encryption());
+        // They are held again if one of the messages above has files.
+        auto heldStanzas = m_heldStanzas.extract(chatJid);
+        if (!heldStanzas.empty()) {
+            for (auto &stanza : heldStanzas.mapped()) {
+                send(std::move(stanza.message)).then(this, [promise = stanza.promise](QXmpp::SendResult &&result) {
+                    reportFinishedResult(*promise, result);
+                });
+            }
+        }
+    });
+}
 
-                      MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [encryption](Message &msg) {
-                          msg.deliveryState = Enums::DeliveryState::Sent;
-                          msg.errorText.clear();
-                          msg.encryption = encryption;
-                      });
+void MessageController::handleSendResult(const QString &accountJid,
+                                         const QString &chatJid,
+                                         const QString &messageId,
+                                         QXmpp::EncryptionMethod attemptedEncryption,
+                                         QXmpp::Result<QXmpp::Messages::Sent> &&result)
+{
+    if (const auto error = std::get_if<QXmppError>(&result)) {
+        qCWarning(KAIDAN_CORE_LOG) << "Could not send message:" << error->description;
 
-                      for (auto &fileFallbackMessage : fileFallbackMessages) {
-                          // TODO: Track sending of fallback messages individually
-                          // Needed for the case when the success differs between the main message
-                          // and the fallback messages.
-                          send(std::move(fileFallbackMessage));
-                      }
-                  }
-              });
+        // The message is not sent unencrypted without asking the user, since the
+        // server could hide the devices.
+        const auto errorText = error->value<QXmpp::SendError>() == QXmpp::SendError::NoEncryptionRecipients
+            ? tr("Message could not be encrypted because there are no trusted devices.")
+            : tr("Message could not be sent.");
+
+        Q_EMIT MainController::instance()->passiveNotificationRequested(errorText);
+
+        // The stored encryption is updated for indicating that resending the message
+        // after disabling the encryption sends it unencrypted.
+        MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [errorText, attemptedEncryption](Message &msg) {
+            msg.deliveryState = Enums::DeliveryState::Error;
+            msg.errorText = errorText;
+            msg.encryption = attemptedEncryption;
+        });
+    } else {
+        // QXmpp reports the OMEMO version used for at least one device.
+        const auto encryption = QXmpp::E2ee::toMethod(std::get<QXmpp::Messages::Sent>(result).encryption());
+
+        MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [encryption](Message &msg) {
+            msg.deliveryState = Enums::DeliveryState::Sent;
+            msg.errorText.clear();
+            msg.encryption = encryption;
+        });
+    }
+}
+
+void MessageController::resendFiles(const QString &chatJid, const QString &messageId)
+{
+    MessageDb::instance()->fetchMessage(m_accountSettings->jid(), chatJid, messageId).then(this, [this](std::optional<Message> &&message) {
+        if (!message) {
+            return;
+        }
+
+        if (message->isSent()) {
+            m_fileSharingController->attachSources(*message);
+        } else {
+            sendPendingMessage(std::move(*message));
+        }
+    });
+}
+
+void MessageController::handleAllFilesCanceled(const Message &message)
+{
+    if (!message.isOwn) {
+        return;
+    }
+
+    // The whole message is removed, as its text is only meaningful with its files and the
+    // recipients would wait for files that are never sent otherwise.
+    if (message.isSent()) {
+        retractMessage(message);
+    } else {
+        MessageDb::instance()->removeMessage(message);
+    }
 }
 
 void MessageController::retractMessage(const Message &message)
@@ -597,7 +673,8 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
     updateLatestMessage(chatJid, stanzaId, timestamp, receivedFromGroupChat);
 
     if (handleReadMarker(msg, senderJid, recipientJid, isOwn) || handleReaction(msg, chatJid, senderId)
-        || handleRetraction(context, accountJid, chatJid, isOwn, groupChatSenderId) || handleFileSourcesAttachments(msg, chatJid)) {
+        || handleRetraction(context, accountJid, chatJid, isOwn, groupChatSenderId)
+        || handleFileSourcesAttachments(context, chatJid, isOwn, groupChatSenderId)) {
         return;
     }
 
@@ -879,22 +956,75 @@ bool MessageController::handleReaction(const QXmppMessage &message, const QStrin
     return false;
 }
 
-bool MessageController::handleFileSourcesAttachments(const QXmppMessage &message, const QString &chatJid)
+bool MessageController::handleFileSourcesAttachments(const QXmpp::Messages::Context &context,
+                                                     const QString &chatJid,
+                                                     bool isOwn,
+                                                     const QString &groupChatSenderId)
 {
+    const auto &message = context.message();
+
     if (message.attachId().isEmpty()) {
         return false;
     }
 
-    const auto attachments = message.fileSourcesAttachments();
-    for (const auto &attachment : attachments) {
-        // set DB file ID of 0, attachFileSources will replace this with the correct ID
-        auto httpSources = transform(attachment.httpSources(), [](const auto &s) {
-            return HttpSource{0, s.url()};
-        });
-        auto encryptedSources = transformFilter(attachment.encryptedSources(), std::bind(&MessageController::parseEncryptedSource, 0, _1));
-        MessageDb::instance()->attachFileSources(m_accountSettings->jid(), chatJid, message.attachId(), attachment.id(), httpSources, encryptedSources);
+    std::optional<QXmpp::E2ee::ContentEncryption> encryption;
+    if (const auto &e2eeMetadata = context.e2eeMetadata(); e2eeMetadata && context.decryptionState() == DecryptionState::Decrypted) {
+        encryption = e2eeMetadata->contentEncryption();
     }
-    return !attachments.empty();
+
+    // Messages that could not be decrypted have no sources, since those in the clear next to the
+    // encrypted content may have been added by a server.
+    const auto attachments = QXmpp::FileSharing::receivedFiles(context).attachedSources;
+    const auto senderId = !groupChatSenderId.isEmpty() ? groupChatSenderId : (isOwn ? m_accountSettings->jid() : chatJid);
+    for (const auto &attachment : attachments) {
+        auto acceptSources = [attachment, isOwn, groupChatSenderId, encryption](const Message &message, const File &file) {
+            const bool sameSender = message.isOwn == isOwn && message.groupChatSenderId == groupChatSenderId;
+            return QXmpp::FileSharing::acceptedSources(attachment, encryption, {file.metadata().hashes(), sameSender, message.isEncrypted()});
+        };
+
+        MessageDb::instance()->attachFileSources(m_accountSettings->jid(),
+                                                 chatJid,
+                                                 message.attachId(),
+                                                 message.type() == QXmppMessage::GroupChat,
+                                                 attachment.id(),
+                                                 senderId,
+                                                 acceptSources);
+    }
+    return !message.fileSourcesAttachments().empty();
+}
+
+// A correction contains all files of the message, so files can be removed, added or replaced by it.
+// Files kept by it keep their local state, e.g., a downloaded file or sources attached in the
+// meantime. A correction without files, e.g., by a client correcting only the text, keeps them.
+static void applyCorrectedFiles(Message &storedMessage, const Message &correction)
+{
+    if (correction.files.isEmpty()) {
+        return;
+    }
+
+    if (!storedMessage.fileGroupId) {
+        storedMessage.fileGroupId = correction.fileGroupId;
+    }
+
+    storedMessage.files = transform(correction.files, [&](File file) {
+        const auto stored = std::ranges::find_if(storedMessage.files, [&](const File &storedFile) {
+            return !file.externalId().isEmpty() && storedFile.externalId() == file.externalId();
+        });
+
+        if (stored == storedMessage.files.cend()) {
+            file.fileGroupId = *storedMessage.fileGroupId;
+            return file;
+        }
+
+        auto keptFile = *stored;
+
+        QXmpp::FileSharing::AcceptedSources sources;
+        sources.sources.setHttpSources(file.fileShare().httpSources());
+        sources.sources.setEncryptedSources(file.fileShare().encryptedSources());
+        keptFile.stored.addSources(sources, {});
+
+        return keptFile;
+    });
 }
 
 bool MessageController::handleCorrection(const Message &message,
@@ -951,6 +1081,7 @@ bool MessageController::handleCorrection(const Message &message,
         storedMessage.spoilerHint = message.spoilerHint;
         storedMessage.isFallback = message.isFallback;
         storedMessage.groupChatInvitation = message.groupChatInvitation;
+        applyCorrectedFiles(storedMessage, message);
     });
 
     return true;
@@ -1056,26 +1187,6 @@ bool MessageController::isUnsupportedFallbackOnly(const QXmppMessage &message)
     return unsupportedFallbackFound && message.readFallbackRemovedText(QXmppFallback::Body, fallbackNamespaces).trimmed().isEmpty();
 }
 
-std::optional<EncryptedSource> MessageController::parseEncryptedSource(qint64 fileId, const QXmppEncryptedFileSource &source)
-{
-    if (source.httpSources().empty()) {
-        return {};
-    }
-    std::optional<qint64> encryptedDataId;
-    if (!source.hashes().empty()) {
-        encryptedDataId = MessageDb::instance()->newFileId();
-    }
-    return EncryptedSource{fileId,
-                           source.httpSources().front().url(),
-                           source.cipher(),
-                           source.key(),
-                           source.iv(),
-                           encryptedDataId,
-                           transform(source.hashes(), [&](const QXmppHash &h) {
-                               return FileHash{*encryptedDataId, h.algorithm(), h.hash()};
-                           })};
-}
-
 void MessageController::parseSharedFiles(const QList<QXmppFileShare> &sharedFiles, const QXmppBitsOfBinaryDataList &dataBlobs, Message &messageToEdit)
 {
     if (!sharedFiles.empty()) {
@@ -1087,22 +1198,14 @@ void MessageController::parseSharedFiles(const QList<QXmppFileShare> &sharedFile
 
             file.id = fileId;
             file.fileGroupId = fgid.value();
-            file.name = fileShare.metadata().filename();
-            file.description = fileShare.metadata().description().value_or(QString());
-            file.mimeType = fileShare.metadata().mediaType().value_or(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("application/octet-stream")));
-            file.size = fileShare.metadata().size();
-            file.lastModified = fileShare.metadata().lastModified().value_or(QDateTime());
-            file.disposition = fileShare.dispositionOpt();
-            file.externalId = fileShare.id();
-            file.hashes = transform(fileShare.metadata().hashes(), [&](const QXmppHash &hash) {
-                return FileHash{.dataId = fileId, .hashType = hash.algorithm(), .hashValue = hash.hash()};
-            });
-            // also thumbnails of OMEMO Media Sharing, which are contained in a data URI
-            file.thumbnail = fileShare.thumbnailData(dataBlobs).value_or(QByteArray());
-            file.httpSources = transform(fileShare.httpSources(), [&](const auto &source) {
-                return HttpSource{fileId, source.url()};
-            });
-            file.encryptedSources = transformFilter(fileShare.encryptedSources(), std::bind(MessageController::parseEncryptedSource, fileId, _1));
+            file.stored.uploaded.fileShare = fileShare;
+            if (!fileShare.metadata().mediaType()) {
+                file.updateMetadata([](QXmppFileMetadata &metadata) {
+                    metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("application/octet-stream")));
+                });
+            }
+            // only the data of this file
+            file.setThumbnail(fileShare.thumbnailData(dataBlobs).value_or(QByteArray()));
 
             return file;
         });
@@ -1113,9 +1216,12 @@ void MessageController::sendPendingMessages()
 {
     MessageDb::instance()->fetchPendingMessages(m_accountSettings->jid()).then(this, [this](QList<Message> &&messages) {
         for (Message message : messages) {
-            sendPendingMessage(std::move(message));
+            if (!isUploadStopped(message)) {
+                sendPendingMessage(std::move(message));
+            }
         }
     });
+    m_fileSharingController->attachPendingFiles();
 }
 
 void MessageController::sendPendingMessageReactions()

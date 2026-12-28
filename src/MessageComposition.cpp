@@ -194,7 +194,11 @@ void MessageComposition::send(const QString &customBody)
         for (auto &file : message.files) {
             file.fileGroupId = *message.fileGroupId;
             file.id = MessageDb::instance()->newFileId();
-            file.name = QUrl::fromLocalFile(file.localFilePath).fileName();
+            // needed for attaching the sources after a restart
+            file.stored.uploaded.fileShare.setId(QXmppUtils::generateStanzaUuid());
+            file.updateMetadata([&](QXmppFileMetadata &metadata) {
+                metadata.setFilename(QUrl::fromLocalFile(file.localFilePath).fileName());
+            });
         }
     }
 
@@ -244,7 +248,9 @@ void MessageComposition::correct()
 
                 QMetaObject::invokeMethod(this, [this, message]() mutable {
                     if (m_connection->state() == Enums::ConnectionState::StateConnected) {
-                        m_messageController->send(message.toQXmpp())
+                        auto stanza = message.createStanza();
+                        message.addFiles(stanza);
+                        m_messageController->send(std::move(stanza))
                             .then([accountJid = message.accountJid, chatJid = message.chatJid, messageId = message.id](QXmpp::SendResult &&result) {
                                 if (std::holds_alternative<QXmppError>(result)) {
                                     // TODO store in the database only error codes, assign text messages right in the
@@ -508,12 +514,9 @@ QVariant FileSelectionModel::data(const QModelIndex &index, int role) const
     case Name:
         return QUrl::fromLocalFile(file.localFilePath).fileName();
     case Description:
-        if (file.description) {
-            return *file.description;
-        }
-        return QString();
+        return file._description();
     case Size:
-        if (file.size) {
+        if (file.metadata().size()) {
             return file.formattedSize();
         }
         return tr("Unknown size");
@@ -556,9 +559,11 @@ void FileSelectionModel::addVoiceMessageFile(const QUrl &localFileUrl)
 
     File file;
     file.localFilePath = localPath;
-    file.mimeType = MediaUtils::mimeDatabase().mimeTypeForFile(localPath);
-    file.size = fileInfo.size();
-    file.disposition = QXmppFileShare::Disposition::Inline;
+    file.updateMetadata([&](QXmppFileMetadata &metadata) {
+        metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForFile(localPath));
+        metadata.setSize(fileInfo.size());
+    });
+    file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Disposition::Inline);
     file.transferOutgoing = true;
 
     insertFile(file);
@@ -589,15 +594,16 @@ void FileSelectionModel::addFile(const QUrl &localFileUrl, bool isNew)
 
     File file;
     file.localFilePath = localPath;
-    file.mimeType = MediaUtils::mimeDatabase().mimeTypeForFile(localPath);
-    file.size = size;
+    file.updateMetadata([&](QXmppFileMetadata &metadata) {
+        metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForFile(localPath));
+        metadata.setSize(size);
 
-    if (const auto dimensions = MediaUtils::dimensions(localPath); dimensions.isValid()) {
-        file.width = dimensions.width();
-        file.height = dimensions.height();
-    }
-
-    file.disposition = QXmppFileShare::Disposition::Attachment;
+        if (const auto dimensions = MediaUtils::dimensions(localPath); dimensions.isValid()) {
+            metadata.setWidth(dimensions.width());
+            metadata.setHeight(dimensions.height());
+        }
+    });
+    file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Disposition::Attachment);
     file.isNew = isNew;
     file.transferOutgoing = true;
 
@@ -631,7 +637,9 @@ bool FileSelectionModel::setData(const QModelIndex &index, const QVariant &value
 
     switch (role) {
     case Description:
-        file.description = value.toString();
+        file.updateMetadata([&](QXmppFileMetadata &metadata) {
+            metadata.setDescription(value.toString());
+        });
         break;
     default:
         return false;

@@ -5,13 +5,19 @@
 
 #pragma once
 
+// std
+#include <functional>
+#include <map>
+#include <memory>
+#include <unordered_map>
 // Qt
+#include <QFuture>
 #include <QObject>
 #include <QProperty>
 // QXmpp
 #include <QXmppFileSharingManager.h>
 #include <QXmppHttpUploadManager.h>
-#include <QXmppTask.h>
+#include <QXmppMessages.h>
 // Kaidan
 #include <Message.h>
 
@@ -19,7 +25,6 @@ class AccountSettings;
 class ClientController;
 class Connection;
 struct File;
-struct FileProgress;
 class QXmppClient;
 class Message;
 
@@ -27,34 +32,73 @@ class FileSharingController : public QObject
 {
     Q_OBJECT
 public:
-    using SendFileResult = std::variant<File, QXmppError>;
-    using SendFilesResult = std::unordered_map<qint64, SendFileResult>;
-    using UploadResult = std::tuple<qint64, QXmppFileUpload::Result>;
+    using MessageResultHandler = std::function<void(QXmpp::Result<QXmpp::Messages::Sent> &&)>;
 
     FileSharingController(AccountSettings *accountSettings, Connection *connection, ClientController *clientController, QObject *parent = nullptr);
 
-    void sendPendingFiles(const QString &chatJid, const QString &messageId, const QList<File> &files, bool encrypt);
-    Q_SIGNAL void filesUploadedForPendingMessage(const Message &message);
+    // Sends xmppMessage with the files of message. Their sources are attached once the files that
+    // are not uploaded yet are uploaded. handleMessageResult is not called if uploading fails before
+    // the message is sent. The returned future is finished once the message has been sent or
+    // sending it failed.
+    QFuture<void> sendMessageWithFiles(Message message, QXmppMessage xmppMessage, MessageResultHandler handleMessageResult);
+    // Continues uploading the files of sent messages, e.g. after a restart.
+    QFuture<void> attachPendingFiles();
+    // Uploads the files of a sent message that have not been sent yet.
+    void attachSources(const Message &message);
+    // Emitted after the user canceled sending all files of a message.
+    Q_SIGNAL void allFilesCanceled(const Message &message);
 
-    Q_INVOKABLE void sendFile(const QString &chatJid, const QString &messageId, const File &file, bool encrypt);
-    Q_INVOKABLE void downloadFile(const QString &chatJid, const QString &messageId, const File &file);
+    // Returns the IDs of the files of a message that are downloaded without a request by the user.
+    static QList<qint64> automaticallyDownloadedFileIds(const QList<File> &files);
+    // Requests to devices within the local network could trigger actions on them. If the file is stored
+    // on such a device, the user is asked via MainController::localDownloadConfirmationRequested()
+    // unless localNetworkAllowed is set or the server of the account is within the local network, too.
+    Q_INVOKABLE void downloadFile(const QString &chatJid, const QString &messageId, const File &file, bool localNetworkAllowed = false);
     Q_INVOKABLE void cancelTransfer(const QString &chatJid, const QString &messageId, const File &file);
 
 private:
-    QFuture<bool> sendFileTask(const QString &chatJid, const QString &messageId, const File &file, bool encrypt);
-    void maybeSendPendingMessage(const QString &chatJid, const QString &messageId);
-    static void resetError(Message &message);
-    static bool checkAllTransfersCompleted(const Message &message);
+    static QList<QXmpp::FileSharing::FileToSend> filesToSend(const QList<File> &files);
+    // Coroutines take their parameters by value, since references would dangle after co_await.
+    QFuture<void> trackSending(Message message, QXmpp::FileSharing::Sending sending, MessageResultHandler handleMessageResult);
+    QFuture<void> retryLater(Message original, MessageResultHandler handleMessageResult);
+    QFuture<void> handleCanceledFiles(QString chatJid, QString messageId);
+    // An automatic download is not started by the user, so its size is limited.
+    void startDownload(const QString &chatJid, const QString &messageId, const File &file, bool automatic, bool localNetworkAllowed = false);
+    QFuture<void> download(QString chatJid, QString messageId, File file, bool automatic, bool localNetworkAllowed);
+    // Stores the metadata generated for the files of a sent message.
+    void storeSentMetadata(const QString &chatJid, const QString &messageId, const QList<qint64> &fileIds, const QXmppMessage &sentMessage);
+    // Updates the files of a message and its error, which is cleared if no file failed.
+    void
+    updateFiles(const QString &chatJid, const QString &messageId, const QList<qint64> &fileIds, std::function<void(File &)> update, const QString &error = {});
+    void
+    updateTransferStates(const QString &chatJid, const QString &messageId, const QList<qint64> &fileIds, File::TransferState state, const QString &error = {});
+    void stopTransfers();
 
-    void downloadPendingFiles();
+    QFuture<void> downloadPendingFiles();
 
     void handleMessageAdded(const Message &message, MessageOrigin origin);
-    QFuture<void> handleTransferError(const QString &chatJid,
-                                      const QString &messageId,
-                                      qint64 fileId,
-                                      const FileProgress &progress,
-                                      const QXmppError &error,
-                                      std::function<void()> &&handleFailure);
+    void handleFileSourcesAttached(const Message &message, qint64 fileId);
+    // Downloads those of the received files that are downloaded automatically.
+    void downloadReceivedFiles(const Message &message, const QList<File> &files);
+
+    // Transfer of a message's files or of a downloaded file.
+    template<typename Handle>
+    struct Transfer {
+        Handle handle;
+        bool canceledByUser = false;
+
+        void cancel()
+        {
+            canceledByUser = true;
+            // The handle is copied, since the transfer may be removed while it is canceled.
+            auto copiedHandle = handle;
+            if (!copiedHandle.cancel()) {
+                // Nothing has been canceled and the transfer is not removed, e.g., because the
+                // message is already being sent.
+                canceledByUser = false;
+            }
+        }
+    };
 
     AccountSettings *const m_accountSettings;
     Connection *const m_connection;
@@ -63,4 +107,10 @@ private:
 
     QXmpp::Disco::ServicesWatch<QXmppHttpUploadService> m_uploadServicesWatch;
     QPropertyNotifier m_uploadServicesNotifier;
+    // by chat JID and message ID
+    std::map<std::pair<QString, QString>, Transfer<QXmpp::FileSharing::Sending>> m_sendings;
+    // number of the last attempt to send the files of a message again
+    std::map<std::pair<QString, QString>, int> m_retryAttempts;
+    // by file ID
+    std::unordered_map<qint64, Transfer<QXmpp::FileSharing::Download>> m_downloads;
 };

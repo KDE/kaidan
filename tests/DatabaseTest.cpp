@@ -11,10 +11,14 @@
 #include <QSqlQuery>
 #include <QSqlRecord>
 #include <QTest>
+// QXmpp
+#include <QXmppEncryptedFileSource.h>
+#include <QXmppHttpFileSource.h>
 // Kaidan
 #include "Account.h"
 #include "Algorithms.h"
 #include "Database.h"
+#include "Message.h"
 #include "RosterItem.h"
 #include "Settings.h"
 #include "SqlUtils.h"
@@ -52,6 +56,7 @@ private:
     Q_SLOT void conversion();
     Q_SLOT void omemoMigration();
     Q_SLOT void encryptionRuleMigration();
+    Q_SLOT void fileDataMigration();
 };
 
 void DatabaseTest::conversion()
@@ -246,6 +251,83 @@ void DatabaseTest::encryptionRuleMigration()
                    ChatRule::Omemo2AndOmemo0,
                    ChatRule::Account,
                    ChatRule::NoEncryption));
+}
+
+// The metadata, hashes and sources of files are moved from several columns and tables to one column.
+void DatabaseTest::fileDataMigration()
+{
+    Database db;
+    auto sqlDb = db.currentDatabase();
+    QSqlQuery query(sqlDb);
+
+    // tables before version 68
+    execQuery(query, QStringLiteral("DROP TABLE IF EXISTS files"));
+    execQuery(query,
+              QStringLiteral("CREATE TABLE files (id INTEGER NOT NULL, fileGroupId INTEGER NOT NULL, name TEXT, description TEXT, mimeType TEXT NOT NULL, "
+                             "size INTEGER, width INTEGER, height INTEGER, lastModified INTEGER NOT NULL, disposition INTEGER, thumbnail BLOB, "
+                             "localFilePath TEXT, externalId TEXT, transferOutgoing BOOL NOT NULL, transferState INTEGER NOT NULL, PRIMARY KEY(id))"));
+    execQuery(query, QStringLiteral("CREATE TABLE fileHashes (dataId INTEGER NOT NULL, hashType INTEGER NOT NULL, hashValue BLOB NOT NULL)"));
+    execQuery(query, QStringLiteral("CREATE TABLE fileHttpSources (fileId INTEGER NOT NULL, url BLOB NOT NULL, PRIMARY KEY(fileId))"));
+    execQuery(query,
+              QStringLiteral("CREATE TABLE fileEncryptedSources (fileId INTEGER NOT NULL, url BLOB NOT NULL, cipher INTEGER NOT NULL, "
+                             "key BLOB NOT NULL, iv BLOB NOT NULL, encryptedDataId INTEGER, PRIMARY KEY(fileId))"));
+
+    const auto sha256 = QString::number(int(QXmpp::HashAlgorithm::Sha256));
+    execQuery(query,
+              QStringLiteral("INSERT INTO files VALUES (1, 10, 'a & b.png', 'text', 'image/png', 1000, 20, 30, 1700000000123, 1, 'thumbnail', "
+                             "'/tmp/a.png', 'file-1', 1, 2), (2, 11, NULL, NULL, '', NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, 0, 0)"));
+    execQuery(query, QStringLiteral("INSERT INTO fileHashes VALUES (1, %1, 'hash'), (3, %1, 'encrypted')").arg(sha256));
+    execQuery(query, QStringLiteral("INSERT INTO fileHttpSources VALUES (1, 'https://example.org/a%20b')"));
+    execQuery(query,
+              QStringLiteral("INSERT INTO fileEncryptedSources VALUES (1, 'https://example.org/c', %1, 'key', 'iv', 3)").arg(int(QXmpp::Aes256CbcPkcs7)));
+
+    const auto migration = std::ranges::find(Database::migrations(), 68, &Database::Migration::version);
+    QVERIFY(migration != Database::migrations().end());
+    migration->apply(query);
+
+    for (const auto &table : {QStringLiteral("fileHashes"), QStringLiteral("fileHttpSources"), QStringLiteral("fileEncryptedSources")}) {
+        QVERIFY(!sqlDb.tables().contains(table));
+    }
+
+    execQuery(query, QStringLiteral("SELECT id, fileGroupId, localFilePath, transferOutgoing, transferState, data FROM files ORDER BY id"));
+    QVERIFY(query.next());
+    QCOMPARE(query.value(0).toInt(), 1);
+    QCOMPARE(query.value(1).toInt(), 10);
+    QCOMPARE(query.value(2).toString(), QStringLiteral("/tmp/a.png"));
+    QCOMPARE(query.value(3).toBool(), true);
+    QCOMPARE(query.value(4).toInt(), 2);
+
+    File file;
+    file.parse(query.value(5).toByteArray());
+    QCOMPARE(file.metadata().filename(), QStringLiteral("a & b.png"));
+    QCOMPARE(file.metadata().description(), QStringLiteral("text"));
+    QCOMPARE(file.mimeType().name(), QStringLiteral("image/png"));
+    QCOMPARE(file.metadata().size(), 1000);
+    QCOMPARE(file.metadata().width(), 20u);
+    QCOMPARE(file.metadata().height(), 30u);
+    QCOMPARE(file.metadata().lastModified()->toMSecsSinceEpoch(), 1700000000123);
+    QCOMPARE(file.fileShare().dispositionOpt(), QXmppFileShare::Attachment);
+    QCOMPARE(file.thumbnail(), QByteArrayLiteral("thumbnail"));
+    QCOMPARE(file.externalId(), QStringLiteral("file-1"));
+    QCOMPARE(file.metadata().hashes().size(), 1);
+    QCOMPARE(file.metadata().hashes().first().algorithm(), QXmpp::HashAlgorithm::Sha256);
+    QCOMPARE(file.metadata().hashes().first().hash(), QByteArrayLiteral("hash"));
+    QCOMPARE(file.fileShare().httpSources(), QList<QXmppHttpFileSource>{QUrl(QStringLiteral("https://example.org/a%20b"))});
+    QCOMPARE(file.fileShare().encryptedSources().size(), 1);
+    const auto &source = file.fileShare().encryptedSources().first();
+    QCOMPARE(source.httpSources(), QList<QXmppHttpFileSource>{QUrl(QStringLiteral("https://example.org/c"))});
+    QCOMPARE(source.cipher(), QXmpp::Aes256CbcPkcs7);
+    QCOMPARE(source.key(), QByteArrayLiteral("key"));
+    QCOMPARE(source.iv(), QByteArrayLiteral("iv"));
+    QCOMPARE(source.hashes().size(), 1);
+    QCOMPARE(source.hashes().first().hash(), QByteArrayLiteral("encrypted"));
+
+    QVERIFY(query.next());
+    QVERIFY(query.value(2).isNull());
+    File emptyFile;
+    emptyFile.parse(query.value(5).toByteArray());
+    QCOMPARE(emptyFile, File());
+    QVERIFY(!query.next());
 }
 
 QTEST_GUILESS_MAIN(DatabaseTest)

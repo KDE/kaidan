@@ -140,6 +140,16 @@ std::optional<QDateTime> parseOptDateTime(QSqlQuery &query, int index);
 /// Parse QDateTime from 'INTEGER NOT NULL'
 QDateTime parseDateTime(QSqlQuery &query, int index);
 
+// Returns no value for NULL.
+template<typename T>
+std::optional<T> variantToOptional(const QVariant &value)
+{
+    if (!value.isNull() && value.canConvert<T>()) {
+        return value.value<T>();
+    }
+    return {};
+}
+
 /// Try to reserve space for a query in a container.
 template<typename Container>
 void reserve(Container &container, const QSqlQuery &query)

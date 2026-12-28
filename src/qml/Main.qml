@@ -104,6 +104,12 @@ Kirigami.ApplicationWindow {
 	}
 
 	Component {
+		id: localDownloadDialog
+
+		LocalDownloadDialog {}
+	}
+
+	Component {
 		id: callPage
 
 		CallPage {}
@@ -122,6 +128,13 @@ Kirigami.ApplicationWindow {
 
 	Connections {
 		target: MainController
+
+		function onLocalDownloadConfirmationRequested(fileSharingController, chatJid, messageId, file, host) {
+			openOverlay(localDownloadDialog, {
+				host: host,
+				download: () => fileSharingController.downloadFile(chatJid, messageId, file, true)
+			})
+		}
 
 		function onRaiseWindowRequested() {
 			if (!root.active) {

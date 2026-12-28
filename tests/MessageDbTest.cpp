@@ -7,6 +7,13 @@
 #include <QFile>
 #include <QSignalSpy>
 #include <QTest>
+#include <QXmlStreamWriter>
+// QXmpp
+#include <QXmppEncryptedFileSource.h>
+#include <QXmppFileMetadata.h>
+#include <QXmppHash.h>
+#include <QXmppHttpFileSource.h>
+#include <QXmppThumbnail.h>
 // Kaidan
 #include "Database.h"
 #include "Globals.h"
@@ -80,6 +87,14 @@ private:
     Q_SLOT void testFetchPendingMessageRetractionsOfOtherAccount();
     Q_SLOT void testUpdateAndRemoveExactMessage();
     Q_SLOT void testTrustLevelAfterChangingEncryption();
+    Q_SLOT void testAttachFileSources();
+    Q_SLOT void testAttachFileSourcesOfOtherSenders();
+    Q_SLOT void testAttachFileSourcesIds();
+    Q_SLOT void testAttachFileSourcesBeforeMessage();
+    Q_SLOT void testFetchPendingUploads();
+    Q_SLOT void testStoredUpload();
+    Q_SLOT void testStoredSentMetadata();
+    Q_SLOT void testFileName();
 
     void addMessage(const Message &message);
     bool messageExists(const QString &chatJid, const QString &messageId);
@@ -204,7 +219,9 @@ void MessageDbTest::testRemoveMessageFiles()
     File file;
     file.id = 4242;
     file.fileGroupId = 4242;
-    file.mimeType = MediaUtils::mimeDatabase().mimeTypeForFile(localFilePath);
+    file.updateMetadata([&](QXmppFileMetadata &metadata) {
+        metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForFile(localFilePath));
+    });
     file.localFilePath = localFilePath;
 
     auto message = createMessage(s_chatJid, QStringLiteral("remove-files"));
@@ -538,6 +555,306 @@ void MessageDbTest::testTrustLevelAfterChangingEncryption()
     const auto encryptedMessage = setEncryption(QXmpp::Omemo2);
     QVERIFY(encryptedMessage.isEncrypted());
     QCOMPARE(encryptedMessage.trustLevel(), Message::TrustLevel::Authenticated);
+}
+
+static Message createFileMessage(const QString &id, bool isOwn, File::TransferState transferState)
+{
+    auto message = createMessage(s_chatJid, id);
+    message.isOwn = isOwn;
+    message.deliveryState = Enums::DeliveryState::Sent;
+    message.fileGroupId = MessageDb::instance()->newFileGroupId();
+
+    File file;
+    file.id = MessageDb::instance()->newFileId();
+    file.fileGroupId = *message.fileGroupId;
+    file.stored.uploaded.fileShare.setId(QStringLiteral("file-1"));
+    file.updateMetadata([&](QXmppFileMetadata &metadata) {
+        metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("text/plain")));
+    });
+    file.transferOutgoing = isOwn;
+    file.transferState = transferState;
+    message.files = {file};
+
+    return message;
+}
+
+static std::optional<QXmpp::FileSharing::AcceptedSources> acceptAll(const Message &, const File &)
+{
+    QXmpp::FileSharing::AcceptedSources accepted;
+    accepted.sources.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("https://upload.example.org/file")))});
+    return accepted;
+}
+
+// Only accepted sources are attached.
+void MessageDbTest::testAttachFileSources()
+{
+    const auto message = createFileMessage(QStringLiteral("attach-sources"), false, File::TransferState::Pending);
+    addMessage(message);
+
+    QSignalSpy spy(messageDb, &MessageDb::fileSourcesAttached);
+
+    auto attach = [&](bool accepted) {
+        wait(messageDb->attachFileSources(s_accountJid,
+                                          s_chatJid,
+                                          message.id,
+                                          false,
+                                          QStringLiteral("file-1"),
+                                          s_chatJid,
+                                          [&](const Message &message, const File &file) {
+                                              return accepted ? acceptAll(message, file) : std::nullopt;
+                                          }));
+        return wait(messageDb->fetchMessage(s_accountJid, s_chatJid, message.id))->files.constFirst();
+    };
+
+    QVERIFY(message.files.constFirst().awaitingSources());
+
+    auto file = attach(false);
+    QVERIFY(file.fileShare().httpSources().isEmpty());
+    QVERIFY(file.awaitingSources());
+    QCOMPARE(spy.size(), 0);
+
+    file = attach(true);
+    QCOMPARE(file.fileShare().httpSources().size(), 1);
+    QVERIFY(!file.awaitingSources());
+    QCOMPARE(spy.size(), 1);
+
+    // known sources are not added again
+    QCOMPARE(attach(true).fileShare().httpSources().size(), 1);
+}
+
+// The sources of the sender and those of others are stored separately. A source of someone else is
+// replaced if the sender attaches it as well.
+void MessageDbTest::testAttachFileSourcesOfOtherSenders()
+{
+    const auto message = createFileMessage(QStringLiteral("attach-other-sources"), false, File::TransferState::Pending);
+    addMessage(message);
+
+    auto attach = [&](const QString &url, const QByteArray &key, const QString &senderId) {
+        const QXmppHttpFileSource httpSource(QUrl{url});
+        QXmppEncryptedFileSource encryptedSource;
+        encryptedSource.setCipher(QXmpp::Aes256CbcPkcs7);
+        encryptedSource.setKey(key);
+        encryptedSource.setIv(QByteArrayLiteral("iv"));
+        encryptedSource.setHttpSources({httpSource});
+        QXmpp::FileSharing::AcceptedSources sources;
+        sources.sources.setHttpSources({httpSource});
+        sources.sources.setEncryptedSources({encryptedSource});
+        sources.fromThirdParty = senderId != s_chatJid;
+
+        wait(messageDb->attachFileSources(s_accountJid, s_chatJid, message.id, false, QStringLiteral("file-1"), senderId, [&](const Message &, const File &) {
+            return std::optional(sources);
+        }));
+        return wait(messageDb->fetchMessage(s_accountJid, s_chatJid, message.id))->files.constFirst();
+    };
+
+    const auto url = QStringLiteral("https://upload.example.org/file");
+    const auto otherUrl = QStringLiteral("https://upload.example.com/file");
+
+    auto file = attach(otherUrl, QByteArrayLiteral("other"), QStringLiteral("other"));
+    QVERIFY(!file.hasSenderSources());
+    QVERIFY(file.hasThirdPartySources());
+    QVERIFY(!file.awaitingSources());
+    const auto thirdPartySources = file.stored.thirdPartySources;
+    QCOMPARE(thirdPartySources.size(), 1);
+    QCOMPARE(thirdPartySources.constFirst().senderId, QStringLiteral("other"));
+    QCOMPARE(thirdPartySources.constFirst().sources.encryptedSources().constFirst().key(), QByteArrayLiteral("other"));
+    // They are not sent as own ones.
+    QVERIFY(file.fileShare().httpSources().isEmpty());
+
+    file = attach(url, QByteArrayLiteral("sender"), s_chatJid);
+    QCOMPARE(file.fileShare().httpSources(), QList<QXmppHttpFileSource>{QUrl(url)});
+    QCOMPARE(file.fileShare().encryptedSources().size(), 1);
+    QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), QByteArrayLiteral("sender"));
+    QVERIFY(file.hasThirdPartySources());
+
+    // The sender replaces the source of someone else.
+    file = attach(otherUrl, QByteArrayLiteral("sender"), s_chatJid);
+    QCOMPARE(file.fileShare().httpSources().size(), 2);
+    QCOMPARE(file.fileShare().encryptedSources().constLast().key(), QByteArrayLiteral("sender"));
+    QVERIFY(!file.hasThirdPartySources());
+
+    // Others can not replace a source of the sender.
+    file = attach(url, QByteArrayLiteral("other"), QStringLiteral("other"));
+    QCOMPARE(file.fileShare().encryptedSources().size(), 2);
+    QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), QByteArrayLiteral("sender"));
+    QVERIFY(!file.hasThirdPartySources());
+}
+
+// Sources are attached to the stanza ID assigned by a group chat, otherwise to the origin ID or ID
+// of the message, also after a correction (XEP-0367).
+void MessageDbTest::testAttachFileSourcesIds()
+{
+    auto message = createFileMessage(QStringLiteral("correction-id"), false, File::TransferState::Pending);
+    message.originId = message.id;
+    message.replaceId = QStringLiteral("original-id");
+    message.stanzaId = QStringLiteral("archive-id");
+    addMessage(message);
+
+    QSignalSpy spy(messageDb, &MessageDb::fileSourcesAttached);
+    // the stanza ID of the own server is not known to the sender
+    wait(messageDb->attachFileSources(s_accountJid, s_chatJid, QStringLiteral("archive-id"), false, QStringLiteral("file-1"), s_chatJid, acceptAll));
+    QCOMPARE(spy.size(), 0);
+    wait(messageDb->attachFileSources(s_accountJid, s_chatJid, QStringLiteral("original-id"), false, QStringLiteral("file-1"), s_chatJid, acceptAll));
+    QCOMPARE(spy.size(), 1);
+
+    auto groupChatMessage = createFileMessage(QStringLiteral("group-chat-id"), false, File::TransferState::Pending);
+    groupChatMessage.stanzaId = QStringLiteral("group-chat-stanza-id");
+    addMessage(groupChatMessage);
+    wait(messageDb->attachFileSources(s_accountJid, s_chatJid, QStringLiteral("group-chat-id"), true, QStringLiteral("file-1"), s_chatJid, acceptAll));
+    QCOMPARE(spy.size(), 1);
+    wait(messageDb->attachFileSources(s_accountJid, s_chatJid, QStringLiteral("group-chat-stanza-id"), true, QStringLiteral("file-1"), s_chatJid, acceptAll));
+    QCOMPARE(spy.size(), 2);
+    QCOMPARE(spy.at(1).at(0).value<Message>().id, QStringLiteral("group-chat-id"));
+}
+
+// Sources received before their message, e.g., from a newer page of the archive, are attached once
+// the message is added.
+void MessageDbTest::testAttachFileSourcesBeforeMessage()
+{
+    QSignalSpy spy(messageDb, &MessageDb::fileSourcesAttached);
+    wait(messageDb->attachFileSources(s_accountJid, s_chatJid, QStringLiteral("later"), false, QStringLiteral("file-1"), s_chatJid, acceptAll));
+    QCOMPARE(spy.size(), 0);
+
+    addMessage(createFileMessage(QStringLiteral("other"), false, File::TransferState::Pending));
+    QCOMPARE(spy.size(), 0);
+
+    addMessage(createFileMessage(QStringLiteral("later"), false, File::TransferState::Pending));
+    QTRY_COMPARE(spy.size(), 1);
+    QCOMPARE(wait(messageDb->fetchMessage(s_accountJid, s_chatJid, QStringLiteral("later")))->files.constFirst().fileShare().httpSources().size(), 1);
+}
+
+// Files of sent messages are uploaded after a restart.
+void MessageDbTest::testFetchPendingUploads()
+{
+    addMessage(createFileMessage(QStringLiteral("upload-pending"), true, File::TransferState::Pending));
+    addMessage(createFileMessage(QStringLiteral("upload-transferring"), true, File::TransferState::Transferring));
+    addMessage(createFileMessage(QStringLiteral("upload-done"), true, File::TransferState::Done));
+    addMessage(createFileMessage(QStringLiteral("upload-canceled"), true, File::TransferState::CanceledByUser));
+    addMessage(createFileMessage(QStringLiteral("download-pending"), false, File::TransferState::Pending));
+
+    auto messageWithoutFileId = createFileMessage(QStringLiteral("upload-without-id"), true, File::TransferState::Pending);
+    messageWithoutFileId.files.first().stored.uploaded.fileShare.setId({});
+    addMessage(messageWithoutFileId);
+
+    auto pendingMessage = createFileMessage(QStringLiteral("message-pending"), true, File::TransferState::Pending);
+    pendingMessage.deliveryState = Enums::DeliveryState::Pending;
+    addMessage(pendingMessage);
+
+    const auto messages = wait(messageDb->fetchMessagesWithPendingUploads(s_accountJid));
+    QCOMPARE(messages.size(), 2);
+    QCOMPARE(messages.at(0).id, QStringLiteral("upload-pending"));
+    QCOMPARE(messages.at(0).files.size(), 1);
+    QCOMPARE(messages.at(1).id, QStringLiteral("upload-transferring"));
+
+    // messages that are not sent yet are sent with their files
+    const auto pendingMessages = wait(messageDb->fetchPendingMessages(s_accountJid));
+    const auto itr = std::ranges::find(pendingMessages, pendingMessage.id, &Message::id);
+    QVERIFY(itr != pendingMessages.end());
+    QCOMPARE(itr->files.size(), 1);
+}
+
+// The upload of a file is stored with all its data, so it can be sent again after a restart.
+void MessageDbTest::testStoredUpload()
+{
+    QXmppFileMetadata metadata;
+    metadata.setFilename(QStringLiteral("video.mp4"));
+    metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("video/mp4")));
+    metadata.setSize(1000);
+    metadata.setWidth(1920);
+    metadata.setHeight(1080);
+    metadata.setLength(42000);
+    QXmppFileShare fileShare;
+    fileShare.setId(QStringLiteral("file-1"));
+    fileShare.setMetadata(metadata);
+    fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("https://upload.example.org/video.mp4")))});
+    QXmpp::FileSharing::Uploaded uploaded{fileShare, {}};
+    uploaded.addThumbnail(QByteArrayLiteral("thumbnail"), MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("image/webp")), QSize(64, 36));
+
+    auto message = createFileMessage(QStringLiteral("stored-upload"), true, File::TransferState::Transferring);
+    message.files.first().setUploadedFile(uploaded);
+    addMessage(message);
+
+    const auto messages = wait(messageDb->fetchMessagesWithPendingUploads(s_accountJid));
+    const auto itr = std::ranges::find(messages, message.id, &Message::id);
+    QVERIFY(itr != messages.end());
+    QCOMPARE(itr->files.size(), 1);
+
+    const auto [storedFileShare, storedDataBlobs] = itr->files.first().stored.uploaded;
+    QCOMPARE(storedFileShare.metadata().length(), 42000u);
+    QCOMPARE(storedFileShare.metadata().width(), 1920u);
+    QCOMPARE(storedFileShare.httpSources().size(), 1);
+    QCOMPARE(storedFileShare.metadata().thumbnails().size(), 1);
+    const auto &thumbnail = storedFileShare.metadata().thumbnails().first();
+    QCOMPARE(thumbnail.mediaType().name(), QStringLiteral("image/webp"));
+    QCOMPARE(thumbnail.width(), 64u);
+    QCOMPARE(thumbnail.height(), 36u);
+    QCOMPARE(storedFileShare.thumbnailData(storedDataBlobs), QByteArrayLiteral("thumbnail"));
+}
+
+// The hashes of a sent file are needed for checking it if its upload is continued after a restart.
+void MessageDbTest::testStoredSentMetadata()
+{
+    QXmppHash hash;
+    hash.setAlgorithm(QXmpp::HashAlgorithm::Sha256);
+    hash.setHash(QByteArray(32, 'h'));
+    QXmppFileMetadata metadata;
+    metadata.setHashes({hash});
+    metadata.setWidth(1920);
+    metadata.setHeight(1080);
+    QXmppFileShare fileShare;
+    fileShare.setMetadata(metadata);
+    QXmpp::FileSharing::Uploaded sent{fileShare, {}};
+    sent.addThumbnail(QByteArrayLiteral("thumbnail"), MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("image/jpeg")), QSize(64, 36));
+
+    const auto message = createFileMessage(QStringLiteral("stored-sent-metadata"), true, File::TransferState::Transferring);
+    addMessage(message);
+    wait(messageDb->updateMessage(s_accountJid, message.chatJid, message.id, [sent](Message &message) {
+        message.files.first().setGeneratedMetadata(sent.fileShare, sent.dataBlobs);
+    }));
+
+    const auto stored = wait(messageDb->fetchMessage(s_accountJid, message.chatJid, message.id));
+    QVERIFY(stored);
+    const auto [storedFileShare, storedDataBlobs] = stored->files.first().stored.uploaded;
+    QCOMPARE(storedFileShare.metadata().hashes().size(), 1);
+    QCOMPARE(storedFileShare.metadata().hashes().first().hash(), hash.hash());
+    QCOMPARE(storedFileShare.metadata().width(), 1920u);
+    QCOMPARE(storedFileShare.metadata().height(), 1080u);
+    QCOMPARE(storedFileShare.thumbnailData(storedDataBlobs), QByteArrayLiteral("thumbnail"));
+
+    // sources that can not be downloaded are ignored
+    File file;
+    file.stored.uploaded.fileShare.setEncryptedSources({QXmppEncryptedFileSource()});
+    QVERIFY(!file.hasSenderSources());
+    QXmppEncryptedFileSource source;
+    source.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("https://upload.example.org/a")))});
+    file.stored.uploaded.fileShare.setEncryptedSources({QXmppEncryptedFileSource(), source});
+    QVERIFY(file.hasSenderSources());
+}
+
+// The shown name of a received file must not hide its type.
+void MessageDbTest::testFileName()
+{
+    File file;
+    QCOMPARE(file._name(), QString());
+
+    file.updateMetadata([](QXmppFileMetadata &metadata) {
+        metadata.setFilename(QStringLiteral("photo\u202Egpj.exe"));
+    });
+    QCOMPARE(file._name(), QStringLiteral("photogpj.exe"));
+
+    file.updateMetadata([](QXmppFileMetadata &metadata) {
+        metadata.setFilename(QStringLiteral("photo.txt"));
+    });
+    file.updateMetadata([&](QXmppFileMetadata &metadata) {
+        metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("image/png")));
+    });
+    QCOMPARE(file._name(), QStringLiteral("photo.txt.png"));
+
+    file.localFilePath = QStringLiteral("/tmp/photo.txt (1).png");
+    QCOMPARE(file._name(), QStringLiteral("photo.txt (1).png"));
+
+    file.transferOutgoing = true;
+    QCOMPARE(file._name(), QStringLiteral("photo.txt"));
 }
 
 QTEST_GUILESS_MAIN(MessageDbTest)

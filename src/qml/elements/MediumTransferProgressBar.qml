@@ -14,8 +14,7 @@ CircleProgressBar {
 	id: root
 
 	property var file
-	property int deliveryState
-	readonly property bool fileUploadNeeded: deliveryState === Enums.DeliveryState.Pending && file.transferState !== File.TransferState.Done
+	readonly property bool fileUploadNeeded: file.transferOutgoing && file.transferState !== File.TransferState.Done
 	property bool shown: file.transferState === File.TransferState.Transferring || !file.locallyAvailable || fileUploadNeeded
 
 	value: transferWatcher.progress
@@ -28,7 +27,7 @@ CircleProgressBar {
 
 	Kirigami.Icon {
 		source: {
-			if (root.file.transferState === File.TransferState.Pending || root.file.transferState === File.TransferState.Transferring) {
+			if (root.file.awaitingSources || root.file.transferState === File.TransferState.Pending || root.file.transferState === File.TransferState.Transferring) {
 				return "content-loading-symbolic"
 			}
 

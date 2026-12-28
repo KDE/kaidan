@@ -141,6 +141,7 @@ set(KAIDAN_QML_FILES
     elements/ListViewSectionDelegate.qml
     elements/LoadingArea.qml
     elements/LoadingStackArea.qml
+    elements/LocalDownloadDialog.qml
     elements/LoginArea.qml
     elements/LoginQrCode.qml
     elements/MediaPlayerControl.qml

@@ -169,11 +169,12 @@ QUrl ImageProvider::generatedFileImageUrl(const File &file)
         return generatedLocalFileImageUrl(file.localFilePath);
     }
 
-    if (file.thumbnail.isEmpty()) {
+    const auto thumbnail = file.thumbnail();
+    if (thumbnail.isEmpty()) {
         return generatedIconImageUrl(file.mimeTypeIcon());
     }
 
-    return generatedBase64ImageUrl(file.thumbnail);
+    return generatedBase64ImageUrl(thumbnail);
 }
 
 QUrl ImageProvider::generatedQrCodeImageUrl(const QString &text)

@@ -28,12 +28,16 @@ MediumPreview {
 		acceptedButtons: Qt.LeftButton | Qt.RightButton
 		onClicked: (event) => {
 			if (event.button === Qt.LeftButton) {
+				if (root.file.awaitingSources) {
+					return
+				}
+
 				if (root.file.transferState === File.TransferState.Pending || root.file.transferState === File.TransferState.Transferring) {
 					root.message.chatController.account.fileSharingController.cancelTransfer(root.message.chatController.jid, root.message.msgId, root.file)
 				} else if (!root.file.locallyAvailable) {
 					root.message.chatController.account.fileSharingController.downloadFile(root.message.chatController.jid, root.message.msgId, root.file)
 				} else if (transferProgressBar.fileUploadNeeded) {
-					root.message.chatController.account.fileSharingController.sendFile(root.message.chatController.jid, root.message.msgId, root.file, message.isEncrypted)
+					root.message.chatController.account.messageController.resendFiles(root.message.chatController.jid, root.message.msgId)
 				} else {
 					root.openMediaViewerRequested()
 				}
@@ -56,7 +60,6 @@ MediumPreview {
 	previewImageArea.data: MediumTransferProgressBar {
 		id: transferProgressBar
 		file: root.file
-		deliveryState: root.message.deliveryState
 		opacity: shown ? (opacityChangingMouseArea.containsMouse || opacityChangingMouseArea.selected ? 0.8 : 0.5) : 0
 		anchors.fill: parent
 		anchors.margins: Kirigami.Units.smallSpacing

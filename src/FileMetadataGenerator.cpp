@@ -24,6 +24,7 @@
 // Kaidan
 #include "FutureUtils.h"
 #include "Globals.h"
+#include "MediaUtils.h"
 
 using namespace std::chrono_literals;
 using QXmpp::FileSharing::MetadataRequest;
@@ -198,7 +199,7 @@ QFuture<MediaInfo> loadMedia(const QString &filePath, QObject *context)
         finish({});
     });
 
-    player->setSource(QUrl::fromLocalFile(filePath));
+    player->setSource(MediaUtils::localFileUrl(filePath));
     return future;
 }
 

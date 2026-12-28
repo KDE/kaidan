@@ -144,7 +144,7 @@ QVariant FileTreeModel::data(const QModelIndex &index, int role) const
         switch (role) {
         case Qt::DisplayRole: {
             if (file) {
-                return file->httpSources.isEmpty() ? QString() : file->httpSources.constBegin()->url.toDisplayString();
+                return file->downloadUrl().toDisplayString();
             }
 
             return msg.body();

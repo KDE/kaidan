@@ -52,6 +52,12 @@ ecm_add_test(
 )
 
 ecm_add_test(
+    FileSharingControllerTest.cpp
+    TEST_NAME FileSharingControllerTest
+    LINK_LIBRARIES Kaidan::Tests
+)
+
+ecm_add_test(
     FutureUtilsTest.cpp
     TEST_NAME FutureUtilsTest
     LINK_LIBRARIES Kaidan::Tests

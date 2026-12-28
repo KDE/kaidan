@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <functional>
 #include <ranges>
+#include <unordered_map>
 // Qt
 #include <QDir>
 #include <QMutex>
@@ -33,6 +34,8 @@
 #include <QtConcurrent/QtConcurrentRun>
 // QXmpp
 #include <QXmppConfiguration.h>
+#include <QXmppEncryptedFileSource.h>
+#include <QXmppHttpFileSource.h>
 // Kaidan
 #include "Account.h"
 #include "AccountDb.h"
@@ -41,6 +44,7 @@
 #include "KaidanCoreLog.h"
 #include "Keychain.h"
 #include "MainController.h"
+#include "MediaUtils.h"
 #include "Message.h"
 #include "RosterItem.h"
 #include "Settings.h"
@@ -504,24 +508,9 @@ void Database::createNewDatabase()
     // file sharing
     execQuery(query,
               SQL_CREATE_TABLE(DB_TABLE_FILES,
-                               SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(name, SQL_TEXT)
-                                   SQL_ATTRIBUTE(description, SQL_TEXT) SQL_ATTRIBUTE(mimeType, SQL_TEXT_NOT_NULL) SQL_ATTRIBUTE(size, SQL_INTEGER)
-                                       SQL_ATTRIBUTE(width, SQL_INTEGER) SQL_ATTRIBUTE(height, SQL_INTEGER) SQL_ATTRIBUTE(lastModified, SQL_INTEGER_NOT_NULL)
-                                           SQL_ATTRIBUTE(disposition, SQL_INTEGER) SQL_ATTRIBUTE(thumbnail, SQL_BLOB) SQL_ATTRIBUTE(localFilePath, SQL_TEXT)
-                                               SQL_ATTRIBUTE(externalId, SQL_TEXT) SQL_ATTRIBUTE(transferOutgoing, SQL_BOOL_NOT_NULL)
-                                                   SQL_ATTRIBUTE(transferState, SQL_INTEGER_NOT_NULL) "PRIMARY KEY(id)"));
-    execQuery(query,
-              SQL_CREATE_TABLE(DB_TABLE_FILE_HASHES,
-                               SQL_ATTRIBUTE(dataId, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(hashType, SQL_INTEGER_NOT_NULL)
-                                   SQL_ATTRIBUTE(hashValue, SQL_BLOB_NOT_NULL) "PRIMARY KEY(dataId, hashType)"));
-    execQuery(
-        query,
-        SQL_CREATE_TABLE(DB_TABLE_FILE_HTTP_SOURCES, SQL_ATTRIBUTE(fileId, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(url, SQL_BLOB_NOT_NULL) "PRIMARY KEY(fileId)"));
-    execQuery(query,
-              SQL_CREATE_TABLE(DB_TABLE_FILE_ENCRYPTED_SOURCES,
-                               SQL_ATTRIBUTE(fileId, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(url, SQL_BLOB_NOT_NULL) SQL_ATTRIBUTE(cipher, SQL_INTEGER_NOT_NULL)
-                                   SQL_ATTRIBUTE(key, SQL_BLOB_NOT_NULL) SQL_ATTRIBUTE(iv, SQL_BLOB_NOT_NULL)
-                                       SQL_ATTRIBUTE(encryptedDataId, SQL_INTEGER) "PRIMARY KEY(fileId)"));
+                               SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(localFilePath, SQL_TEXT)
+                                   SQL_ATTRIBUTE(transferOutgoing, SQL_BOOL_NOT_NULL) SQL_ATTRIBUTE(transferState, SQL_INTEGER_NOT_NULL)
+                                       SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL) "PRIMARY KEY(id)"));
 
     // trust management
     execQuery(query,
@@ -1948,6 +1937,95 @@ std::span<const Database::Migration> Database::migrations()
 
              execQuery(query, QStringLiteral("DROP TABLE messages"));
              execQuery(query, QStringLiteral("ALTER TABLE messages_tmp RENAME TO messages"));
+         }},
+        {68,
+         [](QSqlQuery &query) {
+             // Store the metadata and sources of files as XML in the column "data".
+             std::unordered_map<qint64, QList<QXmppHash>> hashes;
+             execQuery(query, QStringLiteral("SELECT dataId, hashType, hashValue FROM fileHashes"));
+             while (query.next()) {
+                 QXmppHash hash;
+                 hash.setAlgorithm(query.value(1).value<QXmpp::HashAlgorithm>());
+                 hash.setHash(query.value(2).toByteArray());
+                 hashes[query.value(0).toLongLong()].append(hash);
+             }
+
+             std::unordered_map<qint64, QList<QXmppHttpFileSource>> httpSources;
+             execQuery(query, QStringLiteral("SELECT fileId, url FROM fileHttpSources"));
+             while (query.next()) {
+                 httpSources[query.value(0).toLongLong()].append(QXmppHttpFileSource(QUrl::fromEncoded(query.value(1).toByteArray())));
+             }
+
+             std::unordered_map<qint64, QList<QXmppEncryptedFileSource>> encryptedSources;
+             execQuery(query, QStringLiteral("SELECT fileId, url, cipher, key, iv, encryptedDataId FROM fileEncryptedSources"));
+             while (query.next()) {
+                 QXmppEncryptedFileSource source;
+                 source.setHttpSources({QXmppHttpFileSource(QUrl::fromEncoded(query.value(1).toByteArray()))});
+                 source.setCipher(query.value(2).value<QXmpp::Cipher>());
+                 source.setKey(query.value(3).toByteArray());
+                 source.setIv(query.value(4).toByteArray());
+                 if (const auto encryptedDataId = query.value(5); !encryptedDataId.isNull()) {
+                     source.setHashes(hashes[encryptedDataId.toLongLong()]);
+                 }
+                 encryptedSources[query.value(0).toLongLong()].append(source);
+             }
+
+             QList<qint64> fileIds;
+             execQuery(query, QStringLiteral("SELECT id FROM files"));
+             while (query.next()) {
+                 fileIds.append(query.value(0).toLongLong());
+             }
+
+             execQuery(query,
+                       SQL_CREATE_TABLE("files_tmp",
+                                        SQL_ATTRIBUTE(id, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(fileGroupId, SQL_INTEGER_NOT_NULL)
+                                            SQL_ATTRIBUTE(localFilePath, SQL_TEXT) SQL_ATTRIBUTE(transferOutgoing, SQL_BOOL_NOT_NULL)
+                                                SQL_ATTRIBUTE(transferState, SQL_INTEGER_NOT_NULL) SQL_ATTRIBUTE(data, SQL_BLOB_NOT_NULL) "PRIMARY KEY(id)"));
+
+             for (const auto id : std::as_const(fileIds)) {
+                 execQuery(query,
+                           QStringLiteral("SELECT name, description, mimeType, size, width, height, lastModified, disposition, thumbnail, externalId "
+                                          "FROM files WHERE id = :id"),
+                           {{u":id", id}});
+                 if (!query.next()) {
+                     continue;
+                 }
+
+                 File file;
+                 file.updateMetadata([&](QXmppFileMetadata &metadata) {
+                     metadata.setFilename(variantToOptional<QString>(query.value(0)));
+                     metadata.setDescription(variantToOptional<QString>(query.value(1)));
+                     if (const auto mimeType = MediaUtils::mimeDatabase().mimeTypeForName(query.value(2).toString()); mimeType.isValid()) {
+                         metadata.setMediaType(mimeType);
+                     }
+                     metadata.setSize(variantToOptional<quint64>(query.value(3)));
+                     metadata.setWidth(variantToOptional<uint32_t>(query.value(4)));
+                     metadata.setHeight(variantToOptional<uint32_t>(query.value(5)));
+                     if (const auto lastModified = parseDateTime(query, 6); lastModified.isValid()) {
+                         metadata.setLastModified(lastModified);
+                     }
+                     metadata.setHashes(hashes[id]);
+                 });
+                 file.setThumbnail(query.value(8).toByteArray());
+                 auto &fileShare = file.stored.uploaded.fileShare;
+                 if (const auto disposition = variantToOptional<QXmppFileShare::Disposition>(query.value(7))) {
+                     fileShare.setDisposition(*disposition);
+                 }
+                 fileShare.setId(query.value(9).toString());
+                 fileShare.setHttpSources(httpSources[id]);
+                 fileShare.setEncryptedSources(encryptedSources[id]);
+
+                 execQuery(query,
+                           QStringLiteral("INSERT INTO files_tmp SELECT id, fileGroupId, localFilePath, transferOutgoing, transferState, :data "
+                                          "FROM files WHERE id = :id"),
+                           {{u":data", file.serialize()}, {u":id", id}});
+             }
+
+             execQuery(query, QStringLiteral("DROP TABLE files"));
+             execQuery(query, QStringLiteral("ALTER TABLE files_tmp RENAME TO files"));
+             execQuery(query, QStringLiteral("DROP TABLE fileHashes"));
+             execQuery(query, QStringLiteral("DROP TABLE fileHttpSources"));
+             execQuery(query, QStringLiteral("DROP TABLE fileEncryptedSources"));
          }},
     };
 

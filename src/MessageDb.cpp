@@ -39,16 +39,6 @@ QVariant optionalToVariant(std::optional<T> value)
     return {};
 }
 
-template<typename T>
-std::optional<T> variantToOptional(QVariant value)
-{
-    // ## Qt6 ## Does isNull() also work with Qt 6?
-    if (!value.isNull() && value.canConvert<T>()) {
-        return value.value<T>();
-    }
-    return {};
-}
-
 MessageDb *MessageDb::s_instance = nullptr;
 
 MessageDb::MessageDb(QObject *parent)
@@ -378,15 +368,57 @@ QFuture<QList<Message>> MessageDb::fetchFiles(const QString &accountJid, const Q
     });
 }
 
+QFuture<QList<Message>> MessageDb::fetchMessagesWithPendingUploads(const QString &accountJid)
+{
+    return run([this, accountJid]() {
+        auto query = createQuery();
+        execQuery(query,
+                  QStringLiteral(R"(
+                                    SELECT *
+                                    FROM chatMessages
+                                    WHERE
+                                        accountJid = :accountJid AND deliveryState IN (:sent, :delivered) AND
+                                        fileGroupId IN (
+                                            SELECT fileGroupId
+                                            FROM files
+                                            WHERE
+                                                transferOutgoing = 1 AND transferState IN (:pending, :transferring)
+                                        )
+                                    ORDER BY timestamp ASC
+                                )"),
+                  {
+                      {u":accountJid", accountJid},
+                      {u":sent", int(Enums::DeliveryState::Sent)},
+                      {u":delivered", int(Enums::DeliveryState::Delivered)},
+                      {u":pending", Enums::toIntegral(File::TransferState::Pending)},
+                      {u":transferring", Enums::toIntegral(File::TransferState::Transferring)},
+                  });
+
+        auto messages = _fetchMessagesFromQuery(query);
+        _fetchAdditionalData(messages);
+
+        // Transfers that were canceled or failed are not started again automatically. Sources can
+        // only be attached to files with an ID.
+        for (auto &message : messages) {
+            message.files.removeIf([](const File &file) {
+                return file.externalId().isEmpty()
+                    || (file.transferState != File::TransferState::Pending && file.transferState != File::TransferState::Transferring);
+            });
+        }
+        messages.removeIf([](const Message &message) {
+            return message.files.isEmpty();
+        });
+        return messages;
+    });
+}
+
 QFuture<QList<MessageDb::DownloadableFile>> MessageDb::fetchAutomaticallyDownloadableFiles(const QString &accountJid)
 {
     return run([this, accountJid]() {
         auto query = createQuery();
         execQuery(query,
                   QStringLiteral(R"(
-                                    SELECT m.chatJid, m.id, f.id, f.fileGroupId, f.name, f.description, f.mimeType, f.size,
-                                           f.width, f.height, f.lastModified, f.disposition, f.thumbnail, f.localFilePath,
-                                           f.externalId, f.transferOutgoing, f.transferState
+                                    SELECT m.chatJid, m.id, f.id, f.fileGroupId, f.localFilePath, f.transferOutgoing, f.transferState, f.data
                                     FROM files AS f
                                     INNER JOIN chatMessages AS m ON m.fileGroupId = f.fileGroupId
                                     INNER JOIN chats AS c ON c.accountJid = m.accountJid AND c.jid = m.chatJid
@@ -402,19 +434,10 @@ QFuture<QList<MessageDb::DownloadableFile>> MessageDb::fetchAutomaticallyDownloa
             MessageId,
             Id,
             FileGroupId,
-            Name,
-            Description,
-            MimeType,
-            Size,
-            Width,
-            Height,
-            LastModified,
-            Disposition,
-            Thumbnail,
             LocalFilePath,
-            ExternalId,
             TransferOutgoing,
             TransferState,
+            Data,
         };
 
         QList<DownloadableFile> files;
@@ -423,27 +446,14 @@ QFuture<QList<MessageDb::DownloadableFile>> MessageDb::fetchAutomaticallyDownloa
         while (query.next()) {
             const auto chatJid = query.value(ChatJid).toString();
             const auto messageId = query.value(MessageId).toString();
-            const auto id = query.value(Id).toLongLong();
 
             File file;
-            file.id = id;
+            file.id = query.value(Id).toLongLong();
             file.fileGroupId = query.value(FileGroupId).toLongLong();
-            file.name = variantToOptional<QString>(query.value(Name));
-            file.description = variantToOptional<QString>(query.value(Description));
-            file.mimeType = MediaUtils::mimeDatabase().mimeTypeForName(query.value(MimeType).toString());
-            file.size = variantToOptional<long long>(query.value(Size));
-            file.width = variantToOptional<uint32_t>(query.value(Width));
-            file.height = variantToOptional<uint32_t>(query.value(Height));
-            file.lastModified = parseDateTime(query, LastModified);
-            file.disposition = variantToOptional<QXmppFileShare::Disposition>(query.value(Disposition));
             file.localFilePath = query.value(LocalFilePath).toString();
-            file.externalId = query.value(ExternalId).toString();
             file.transferOutgoing = query.value(TransferOutgoing).toBool();
             file.transferState = query.value(TransferState).value<File::TransferState>();
-            file.hashes = _fetchFileHashes(id);
-            file.thumbnail = query.value(Thumbnail).toByteArray();
-            file.httpSources = _fetchHttpSource(id);
-            file.encryptedSources = _fetchEncryptedSource(id);
+            file.parse(query.value(Data).toByteArray());
 
             files.append({chatJid, messageId, file});
         }
@@ -801,6 +811,7 @@ void MessageDb::_addMessage(Message message, MessageOrigin origin)
 
     _addMessage(message);
     _setFiles(message.files);
+    _attachWaitingFileSources(message);
 }
 
 QFuture<void> MessageDb::addOrUpdateMessage(const Message &message, MessageOrigin origin, const std::function<void(Message &)> &update)
@@ -1002,63 +1013,109 @@ void MessageDb::_removeMessage(const Message &message)
     Q_EMIT messageRemoved(message, _initializeLastMessage(accountJid, chatJid));
 }
 
+// how long sources wait for their message, e.g., while the archive is fetched
+constexpr auto WaitingFileSourcesLifetime = std::chrono::hours(1);
+// sources waiting for their messages at most, the oldest ones are dropped
+constexpr std::size_t MaxWaitingFileSources = 1000;
+
 QFuture<void> MessageDb::attachFileSources(const QString &accountJid,
                                            const QString &chatJid,
                                            const QString &messageId,
+                                           bool groupChat,
                                            const QString &externalFileId,
-                                           const QList<HttpSource> &httpSources,
-                                           const QList<EncryptedSource> &encryptedSources)
+                                           const QString &senderId,
+                                           const AcceptSources &acceptSources)
 {
     return run([=, this] {
-        // fetch message
-        auto query = createQuery();
-        execQuery(query,
-                  QStringLiteral("SELECT * FROM chatMessages WHERE accountJid = :accountJid AND chatJid = :chatJid AND id = :id"),
-                  {{u":accountJid", accountJid}, {u":chatJid", chatJid}, {u":id", messageId}});
-        auto msgs = _fetchMessagesFromQuery(query);
-        if (msgs.empty()) {
-            qCDebug(KAIDAN_CORE_LOG) << "Could not find message with ID" << messageId << "to attach file sources.";
+        FileSourcesAttachment attachment{accountJid, chatJid, messageId, groupChat, externalFileId, senderId, acceptSources, QDateTime::currentDateTimeUtc()};
+        if (_attachFileSources(attachment)) {
             return;
         }
-        _fetchAdditionalData(msgs);
 
-        auto message = msgs.takeFirst();
-
-        // find file with external ID
-        auto fileItr = std::ranges::find(message.files, externalFileId, &File::externalId);
-        if (fileItr == message.files.end()) {
-            qCDebug(KAIDAN_CORE_LOG) << "Could not attach sources to message with ID" << messageId << ": No file with external ID of" << externalFileId
-                                     << "found.";
-            return;
+        // The message may be received later, e.g., if it is on an older page of the archive.
+        qCDebug(KAIDAN_CORE_LOG) << "Could not find message with ID" << messageId << "to attach file sources, waiting for it.";
+        const auto expired = QDateTime::currentDateTimeUtc().addSecs(-std::chrono::duration_cast<std::chrono::seconds>(WaitingFileSourcesLifetime).count());
+        std::erase_if(m_waitingFileSources, [&](const FileSourcesAttachment &waiting) {
+            return waiting.received < expired;
+        });
+        if (m_waitingFileSources.size() >= MaxWaitingFileSources) {
+            m_waitingFileSources.erase(m_waitingFileSources.begin());
         }
-        auto &file = *fileItr;
-
-        // Append new sources and set correct database file ID. Known sources are skipped, as they
-        // may be attached to a message that contains them already for clients without stateless
-        // file sharing.
-        for (auto source : httpSources) {
-            if (!std::ranges::contains(file.httpSources, source.url, &HttpSource::url)) {
-                source.fileId = file.id;
-                file.httpSources.append(std::move(source));
-            }
-        }
-        for (auto source : encryptedSources) {
-            if (!std::ranges::contains(file.encryptedSources, source.url, &EncryptedSource::url)) {
-                source.fileId = file.id;
-                file.encryptedSources.append(std::move(source));
-            }
-        }
-
-        Q_EMIT messageUpdated(message);
-
-        // add sources to DB
-        if (!httpSources.empty()) {
-            _setHttpSources(file.httpSources);
-        }
-        if (!encryptedSources.empty()) {
-            _setEncryptedSources(file.encryptedSources);
-        }
+        m_waitingFileSources.push_back(std::move(attachment));
     });
+}
+
+bool MessageDb::_attachFileSources(const FileSourcesAttachment &attachment)
+{
+    const auto &messageId = attachment.messageId;
+
+    // Within a group chat, only the stanza ID assigned by it is matched (XEP-0367). Otherwise, the
+    // ID may be the origin ID or the ID of the message. A correction replaces them, so the ID of the
+    // original message is the replace ID then.
+    auto query = createQuery();
+    execQuery(query,
+              attachment.groupChat ? QStringLiteral("SELECT * FROM chatMessages WHERE accountJid = :accountJid AND chatJid = :chatJid AND stanzaId = :id")
+                                   : QStringLiteral("SELECT * FROM chatMessages WHERE accountJid = :accountJid AND chatJid = :chatJid AND "
+                                                    "(replaceId = :id OR originId = :id OR id = :id) LIMIT 1"),
+              {{u":accountJid", attachment.accountJid}, {u":chatJid", attachment.chatJid}, {u":id", messageId}});
+    auto msgs = _fetchMessagesFromQuery(query);
+    if (msgs.empty()) {
+        return false;
+    }
+    _fetchAdditionalData(msgs);
+
+    auto message = msgs.takeFirst();
+
+    // find file with external ID
+    auto fileItr = std::ranges::find(message.files, attachment.fileId, &File::externalId);
+    if (fileItr == message.files.end()) {
+        qCDebug(KAIDAN_CORE_LOG) << "Could not attach sources to message with ID" << messageId << ": No file with external ID of" << attachment.fileId
+                                 << "found.";
+        return true;
+    }
+    auto &file = *fileItr;
+
+    const auto sources = attachment.acceptSources(message, file);
+    if (!sources) {
+        qCDebug(KAIDAN_CORE_LOG) << "Ignoring file sources for message with ID" << messageId << "that may not be used";
+        return true;
+    }
+    file.stored.addSources(*sources, attachment.senderId);
+
+    Q_EMIT messageUpdated(message);
+
+    _setFiles({file});
+
+    Q_EMIT fileSourcesAttached(message, file.id);
+    return true;
+}
+
+void MessageDb::_attachWaitingFileSources(const Message &message)
+{
+    if (m_waitingFileSources.empty() || message.files.isEmpty()) {
+        return;
+    }
+
+    auto isForMessage = [&](const FileSourcesAttachment &attachment) {
+        if (attachment.accountJid != message.accountJid || attachment.chatJid != message.chatJid) {
+            return false;
+        }
+        const auto &id = attachment.messageId;
+        return attachment.groupChat ? message.stanzaId == id : (message.replaceId == id || message.originId == id || message.id == id);
+    };
+
+    // Attaching may add new waiting sources, so the matching ones are taken first.
+    std::vector<FileSourcesAttachment> attachments;
+    std::erase_if(m_waitingFileSources, [&](FileSourcesAttachment &attachment) {
+        if (isForMessage(attachment)) {
+            attachments.push_back(std::move(attachment));
+            return true;
+        }
+        return false;
+    });
+    for (const auto &attachment : attachments) {
+        _attachFileSources(attachment);
+    }
 }
 
 QFuture<std::optional<Message>> MessageDb::fetchDraftMessage(const QString &accountJid, const QString &chatJid)
@@ -1379,36 +1436,18 @@ void MessageDb::_setFiles(const QList<File> &files)
                                               INSERT OR REPLACE INTO files (
                                                   id,
                                                   fileGroupId,
-                                                  name,
-                                                  description,
-                                                  mimeType,
-                                                  size,
-                                                  width,
-                                                  height,
-                                                  lastModified,
-                                                  disposition,
-                                                  thumbnail,
                                                   localFilePath,
-                                                  externalId,
                                                   transferOutgoing,
-                                                  transferState
+                                                  transferState,
+                                                  data
                                               )
                                               VALUES (
                                                   :id,
                                                   :fileGroupId,
-                                                  :name,
-                                                  :description,
-                                                  :mimeType,
-                                                  :size,
-                                                  :width,
-                                                  :height,
-                                                  :lastModified,
-                                                  :disposition,
-                                                  :thumbnail,
                                                   :localFilePath,
-                                                  :externalId,
                                                   :transferOutgoing,
-                                                  :transferState
+                                                  :transferState,
+                                                  :data
                                               )
                                           )"));
         return query;
@@ -1419,123 +1458,12 @@ void MessageDb::_setFiles(const QList<File> &files)
                    {
                        {u":id", file.id},
                        {u":fileGroupId", file.fileGroupId},
-                       {u":name", optionalToVariant(file.name)},
-                       {u":description", optionalToVariant(file.description)},
-                       {u":mimeType", file.mimeType.name()},
-                       {u":size", optionalToVariant(file.size)},
-                       {u":width", optionalToVariant(file.width)},
-                       {u":height", optionalToVariant(file.height)},
-                       {u":lastModified", serialize(file.lastModified)},
-                       {u":disposition", optionalToVariant(file.disposition)},
-                       {u":thumbnail", file.thumbnail},
                        {u":localFilePath", file.localFilePath},
-                       {u":externalId", file.externalId},
                        {u":transferOutgoing", file.transferOutgoing},
                        {u":transferState", Enums::toIntegral(file.transferState)},
+                       {u":data", file.serialize()},
                    });
         execQuery(query);
-
-        _setFileHashes(file.hashes);
-        _setHttpSources(file.httpSources);
-        _setEncryptedSources(file.encryptedSources);
-    }
-}
-
-void MessageDb::_setFileHashes(const QList<FileHash> &fileHashes)
-{
-    thread_local static auto query = [this]() {
-        auto query = createQuery();
-        prepareQuery(query, QStringLiteral(R"(
-                                              INSERT OR REPLACE INTO fileHashes (
-                                                  dataId,
-                                                  hashType,
-                                                  hashValue
-                                              )
-                                              VALUES (
-                                                  :dataId,
-                                                  :hashType,
-                                                  :hashValue
-                                              )
-                                          )"));
-        return query;
-    }();
-
-    for (const auto &hash : fileHashes) {
-        bindValues(query,
-                   {
-                       {u":dataId", hash.dataId},
-                       {u":hashType", int(hash.hashType)},
-                       {u":hashValue", hash.hashValue},
-                   });
-        execQuery(query);
-    }
-}
-
-void MessageDb::_setHttpSources(const QList<HttpSource> &sources)
-{
-    thread_local static auto query = [this]() {
-        auto query = createQuery();
-        prepareQuery(query, QStringLiteral(R"(
-                                              INSERT OR REPLACE INTO fileHttpSources (
-                                                  fileId,
-                                                  url
-                                              )
-                                              VALUES (
-                                                  :fileId,
-                                                  :url
-                                              )
-                                          )"));
-        return query;
-    }();
-
-    for (const auto &source : sources) {
-        bindValues(query,
-                   {
-                       {u":fileId", source.fileId},
-                       {u":url", source.url.toEncoded()},
-                   });
-        execQuery(query);
-    }
-}
-
-void MessageDb::_setEncryptedSources(const QList<EncryptedSource> &sources)
-{
-    thread_local static auto query = [this]() {
-        auto query = createQuery();
-        prepareQuery(query, QStringLiteral(R"(
-                                              INSERT OR REPLACE INTO fileEncryptedSources (
-                                                  fileId,
-                                                  url,
-                                                  cipher,
-                                                  key,
-                                                  iv,
-                                                  encryptedDataId
-                                              )
-                                              VALUES (
-                                                  :fileId,
-                                                  :url,
-                                                  :cipher,
-                                                  :key,
-                                                  :iv,
-                                                  :encryptedDataId
-                                              )
-                                          )"));
-        return query;
-    }();
-
-    for (const auto &source : sources) {
-        bindValues(query,
-                   {
-                       {u":fileId", source.fileId},
-                       {u":url", source.url.toEncoded()},
-                       {u":cipher", int(source.cipher)},
-                       {u":key", source.key},
-                       {u":iv", source.iv},
-                       {u":encryptedDataId", optionalToVariant(source.encryptedDataId)},
-                   });
-        execQuery(query);
-
-        _setFileHashes(source.encryptedHashes);
     }
 }
 
@@ -1566,10 +1494,6 @@ void MessageDb::_removeFiles(const QString &accountJid, const QString &chatJid)
 
 void MessageDb::_removeFiles(const QList<qint64> &fileIds)
 {
-    _removeFileHashes(fileIds);
-    _removeHttpSources(fileIds);
-    _removeEncryptedSources(fileIds);
-
     auto query = createQuery();
     prepareQuery(query, QStringLiteral("DELETE FROM files WHERE id = :fileId"));
     for (auto fileId : fileIds) {
@@ -1610,61 +1534,19 @@ void MessageDb::_removeFiles(const QString &statement, const QueryBindValues &bi
     }
 }
 
-void MessageDb::_removeFileHashes(const QList<qint64> &fileIds)
-{
-    auto query = createQuery();
-    prepareQuery(query, QStringLiteral("DELETE FROM fileHashes WHERE dataId = :fileId"));
-    for (auto fileId : fileIds) {
-        bindValues(query, {{u":fileId", fileId}});
-        execQuery(query);
-    }
-}
-
-void MessageDb::_removeHttpSources(const QList<qint64> &fileIds)
-{
-    auto query = createQuery();
-    prepareQuery(query, QStringLiteral("DELETE FROM fileHttpSources WHERE fileId = :fileId"));
-    for (auto fileId : fileIds) {
-        bindValues(query, {{u":fileId", fileId}});
-        execQuery(query);
-    }
-}
-
-void MessageDb::_removeEncryptedSources(const QList<qint64> &fileIds)
-{
-    auto query = createQuery();
-    prepareQuery(query, QStringLiteral("DELETE FROM fileEncryptedSources WHERE fileId = :fileId"));
-    for (auto fileId : fileIds) {
-        bindValues(query, {{u":fileId", fileId}});
-        execQuery(query);
-    }
-}
-
 QList<File> MessageDb::_fetchFiles(qint64 fileGroupId)
 {
     enum {
         Id,
-        Name,
-        Description,
-        MimeType,
-        Size,
-        Width,
-        Height,
-        LastModified,
-        Disposition,
-        Thumbnail,
         LocalFilePath,
-        ExternalId,
         TransferOutgoing,
         TransferState,
+        Data,
     };
 
     thread_local static auto query = [this]() {
         auto q = createQuery();
-        prepareQuery(q,
-                     QStringLiteral("SELECT id, name, description, mimeType, size, width, height, lastModified, disposition, "
-                                    "thumbnail, localFilePath, externalId, transferOutgoing, transferState FROM files "
-                                    "WHERE fileGroupId = :fileGroupId"));
+        prepareQuery(q, QStringLiteral("SELECT id, localFilePath, transferOutgoing, transferState, data FROM files WHERE fileGroupId = :fileGroupId"));
         return q;
     }();
 
@@ -1674,123 +1556,17 @@ QList<File> MessageDb::_fetchFiles(qint64 fileGroupId)
     QList<File> files;
     reserve(files, query);
     while (query.next()) {
-        const auto id = query.value(Id).toLongLong();
-
         File file;
-        file.id = id;
+        file.id = query.value(Id).toLongLong();
         file.fileGroupId = fileGroupId;
-        file.name = variantToOptional<QString>(query.value(Name));
-        file.description = variantToOptional<QString>(query.value(Description));
-        file.mimeType = MediaUtils::mimeDatabase().mimeTypeForName(query.value(MimeType).toString());
-        file.size = variantToOptional<long long>(query.value(Size));
-        file.width = variantToOptional<uint32_t>(query.value(Width));
-        file.height = variantToOptional<uint32_t>(query.value(Height));
-        file.lastModified = parseDateTime(query, LastModified);
-        file.disposition = variantToOptional<QXmppFileShare::Disposition>(query.value(Disposition));
         file.localFilePath = query.value(LocalFilePath).toString();
-        file.externalId = query.value(ExternalId).toString();
         file.transferOutgoing = query.value(TransferOutgoing).toBool();
         file.transferState = query.value(TransferState).value<File::TransferState>();
-        file.hashes = _fetchFileHashes(id);
-        file.thumbnail = query.value(Thumbnail).toByteArray();
-        file.httpSources = _fetchHttpSource(id);
-        file.encryptedSources = _fetchEncryptedSource(id);
+        file.parse(query.value(Data).toByteArray());
 
         files.append(file);
     }
     return files;
-}
-
-QList<FileHash> MessageDb::_fetchFileHashes(qint64 fileId)
-{
-    enum {
-        HashType,
-        HashValue,
-    };
-
-    thread_local static auto query = [this]() {
-        auto q = createQuery();
-        prepareQuery(q, QStringLiteral("SELECT hashType, hashValue FROM fileHashes WHERE dataId = :fileId"));
-        return q;
-    }();
-
-    bindValues(query, {{u":fileId", fileId}});
-    execQuery(query);
-
-    QList<FileHash> hashes;
-    reserve(hashes, query);
-    while (query.next()) {
-        hashes << FileHash{fileId, query.value(HashType).value<QXmpp::HashAlgorithm>(), query.value(HashValue).toByteArray()};
-    }
-    return hashes;
-}
-
-QList<HttpSource> MessageDb::_fetchHttpSource(qint64 fileId)
-{
-    enum {
-        Url,
-    };
-
-    thread_local static auto query = [this]() {
-        auto q = createQuery();
-        prepareQuery(q, QStringLiteral("SELECT url FROM fileHttpSources WHERE fileId = :fileId"));
-        return q;
-    }();
-
-    bindValues(query, {{u":fileId", fileId}});
-    execQuery(query);
-
-    QList<HttpSource> sources;
-    reserve(sources, query);
-    while (query.next()) {
-        sources << HttpSource{fileId, QUrl::fromEncoded(query.value(Url).toByteArray())};
-    }
-    return sources;
-}
-
-QList<EncryptedSource> MessageDb::_fetchEncryptedSource(qint64 fileId)
-{
-    enum {
-        Url,
-        Cipher,
-        Key,
-        Iv,
-        EncryptedDataId,
-    };
-
-    thread_local static auto query = [this]() {
-        auto q = createQuery();
-        prepareQuery(q,
-                     QStringLiteral("SELECT url, cipher, key, iv, encryptedDataId FROM fileEncryptedSources "
-                                    "WHERE fileId = :fileId"));
-        return q;
-    }();
-
-    bindValues(query, {{u":fileId", fileId}});
-    execQuery(query);
-
-    auto parseHashes = [this](QSqlQuery &query) -> QList<FileHash> {
-        auto dataId = query.value(EncryptedDataId);
-        if (dataId.isNull()) {
-            return {};
-        }
-        return _fetchFileHashes(dataId.toLongLong());
-    };
-
-    QList<EncryptedSource> sources;
-    reserve(sources, query);
-    while (query.next()) {
-        sources << EncryptedSource{
-            fileId,
-            QUrl::fromEncoded(query.value(Url).toByteArray()),
-            query.value(Cipher).value<QXmpp::Cipher>(),
-            query.value(Key).toByteArray(),
-            query.value(Iv).toByteArray(),
-            variantToOptional<qint64>(query.value(EncryptedDataId)),
-            parseHashes(query),
-        };
-    }
-    return sources;
 }
 
 void MessageDb::_fetchAdditionalData(QList<Message> &messages)
@@ -2100,7 +1876,10 @@ QFuture<QList<Message>> MessageDb::fetchPendingMessages(const QString &accountJi
                       {u":deliveryState", int(Enums::DeliveryState::Pending)},
                   });
 
-        return _fetchMessagesFromQuery(query);
+        auto messages = _fetchMessagesFromQuery(query);
+        _fetchAdditionalData(messages);
+
+        return messages;
     });
 }
 

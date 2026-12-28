@@ -371,7 +371,6 @@ Controls.Control {
 
 					MediumTransferProgressBar {
 						file: model.file
-						deliveryState: model.message.deliveryState
 						opacity: {
 							if ((root.hovered || Kirigami.Settings.isMobile) && shown) {
 								let itemOpacity
@@ -403,12 +402,16 @@ Controls.Control {
 								const message = model.message
 								const messageId = message.referenceId
 
+								if (file.awaitingSources) {
+									return
+								}
+
 								if (file.transferState === File.TransferState.Pending || file.transferState === File.TransferState.Transferring) {
 									root.chatController.account.fileSharingController.cancelTransfer(chatJid, messageId, file)
 								} else if (!file.locallyAvailable) {
 									root.chatController.account.fileSharingController.downloadFile(chatJid, messageId, file)
 								} else {
-									root.chatController.account.fileSharingController.sendFile(chatJid, messageId, file, message.isEncrypted)
+									root.chatController.account.messageController.resendFiles(chatJid, messageId)
 								}
 							}
 						}

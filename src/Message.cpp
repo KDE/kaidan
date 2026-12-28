@@ -8,12 +8,14 @@
 
 #include "Message.h"
 
+// std
+#include <utility>
 // Qt
+#include <QDomDocument>
 #include <QFileInfo>
 #include <QStringBuilder>
+#include <QXmlStreamWriter>
 // QXmpp
-#include <QXmppBitsOfBinaryContentId.h>
-#include <QXmppBitsOfBinaryData.h>
 #include <QXmppBitsOfBinaryDataList.h>
 #include <QXmppE2eeMetadata.h>
 #include <QXmppEncryptedFileSource.h>
@@ -22,90 +24,130 @@
 #include <QXmppHttpFileSource.h>
 #include <QXmppMixInvitation.h>
 #include <QXmppNamespaces.h>
-#include <QXmppOutOfBandUrl.h>
 #include <QXmppThumbnail.h>
 // Kaidan
 #include "Algorithms.h"
 #include "Globals.h"
+#include "KaidanCoreLog.h"
 #include "MediaUtils.h"
+#include "MessageDb.h"
 #include "QmlUtils.h"
 #include "RosterModel.h"
+
+using namespace Qt::StringLiterals;
 
 using QXmpp::Namespace;
 using QXmpp::namespaceUri;
 
-QXmppHash FileHash::toQXmpp() const
+QByteArray File::serialize() const
 {
-    QXmppHash hash;
-    hash.setAlgorithm(hashType);
-    hash.setHash(hashValue);
-    return hash;
+    QByteArray data;
+    QXmlStreamWriter writer(&data);
+    stored.toXml(&writer);
+    return data;
 }
 
-QXmppHttpFileSource HttpSource::toQXmpp() const
+void File::parse(const QByteArray &data)
 {
-    QXmppHttpFileSource source;
-    source.setUrl(url);
-    return source;
+    QDomDocument document;
+    if (document.setContent(data, QDomDocument::ParseOption::UseNamespaceProcessing)) {
+        if (auto parsed = QXmpp::FileSharing::StoredFile::fromDom(document.documentElement())) {
+            stored = std::move(*parsed);
+            return;
+        }
+    }
+    qCWarning(KAIDAN_CORE_LOG) << "Could not parse the stored data of file" << id;
 }
 
-QXmppEncryptedFileSource EncryptedSource::toQXmpp() const
+const QXmppFileMetadata &File::metadata() const
 {
-    QXmppHttpFileSource encryptedHttpSource;
-    encryptedHttpSource.setUrl(url);
-
-    QXmppEncryptedFileSource source;
-    source.setHttpSources({encryptedHttpSource});
-    source.setCipher(cipher);
-    source.setIv(iv);
-    source.setKey(key);
-    source.setHashes(transform(encryptedHashes, [](const auto &fileHash) {
-        return fileHash.toQXmpp();
-    }));
-    return source;
+    return fileShare().metadata();
 }
 
-QXmppFileShare File::toQXmpp() const
+void File::updateMetadata(const std::function<void(QXmppFileMetadata &)> &update)
 {
-    QXmppFileMetadata metadata;
-    metadata.setFilename(name);
-    metadata.setDescription(description);
-    metadata.setMediaType(mimeType);
-    metadata.setHashes(transform(hashes, [](const FileHash &fileHash) {
-        return fileHash.toQXmpp();
-    }));
-    metadata.setLastModified(lastModified);
-    metadata.setMediaType(mimeType);
-    metadata.setSize(size);
-    metadata.setWidth(width);
-    metadata.setHeight(height);
+    auto metadata = fileShare().metadata();
+    update(metadata);
+    stored.uploaded.fileShare.setMetadata(metadata);
+}
 
-    const auto thumbnailImage = QImage::fromData(thumbnail);
+void File::setThumbnail(const QByteArray &data)
+{
+    updateMetadata([](QXmppFileMetadata &metadata) {
+        metadata.setThumbnails({});
+    });
+    stored.uploaded.dataBlobs.clear();
 
-    QXmppThumbnail thumb;
-    thumb.setMediaType(MediaUtils::mimeDatabase().mimeTypeForData(thumbnail));
-    thumb.setUri(QXmppBitsOfBinaryData::fromByteArray(thumbnail).cid().toCidUrl());
-    thumb.setWidth(thumbnailImage.width());
-    thumb.setHeight(thumbnailImage.height());
-    metadata.setThumbnails({thumb});
+    if (!data.isEmpty()) {
+        stored.uploaded.addThumbnail(data, MediaUtils::mimeDatabase().mimeTypeForData(data), QImage::fromData(data).size());
+    }
+}
 
-    QXmppFileShare fs;
-    fs.setDisposition(disposition);
-    fs.setMetadata(metadata);
-    fs.setId(externalId);
-    fs.setHttpSources(transform(httpSources, [](const HttpSource &fileSource) {
-        return fileSource.toQXmpp();
-    }));
-    fs.setEncryptedSourecs(transform(encryptedSources, [](const EncryptedSource &fileSource) {
-        return fileSource.toQXmpp();
-    }));
-    return fs;
+void File::setUploadedFile(const QXmpp::FileSharing::Uploaded &uploaded)
+{
+    const auto previousMetadata = metadata();
+    stored.uploaded = uploaded;
+
+    // chosen by the user
+    updateMetadata([&](QXmppFileMetadata &metadata) {
+        if (previousMetadata.filename()) {
+            metadata.setFilename(previousMetadata.filename());
+        }
+        if (previousMetadata.description()) {
+            metadata.setDescription(previousMetadata.description());
+        }
+    });
+}
+
+void File::setGeneratedMetadata(const QXmppFileShare &fileShare, const QXmppBitsOfBinaryDataList &dataBlobs)
+{
+    const auto &generated = fileShare.metadata();
+    updateMetadata([&](QXmppFileMetadata &metadata) {
+        metadata.setHashes(generated.hashes());
+        if (generated.width() && generated.height()) {
+            metadata.setWidth(generated.width());
+            metadata.setHeight(generated.height());
+        }
+    });
+    // also thumbnails of OMEMO Media Sharing, which are contained in a data URI
+    if (const auto data = fileShare.thumbnailData(dataBlobs)) {
+        setThumbnail(*data);
+    }
+}
+
+bool File::hasSenderSources() const
+{
+    return !fileShare().httpSources().isEmpty() || std::ranges::any_of(fileShare().encryptedSources(), [](const QXmppEncryptedFileSource &source) {
+        return !source.httpSources().isEmpty();
+    });
+}
+
+QString File::_name() const
+{
+    const auto name = metadata().filename();
+    if (transferOutgoing || !name) {
+        return name.value_or(QString());
+    }
+    if (!localFilePath.isEmpty()) {
+        return QFileInfo(localFilePath).fileName();
+    }
+    return QXmpp::FileSharing::safeFilename(metadata());
+}
+
+QString File::_description() const
+{
+    return metadata().description().value_or(QString());
+}
+
+QMimeType File::mimeType() const
+{
+    return metadata().mediaType().value_or(QMimeType());
 }
 
 QUrl File::downloadUrl() const
 {
-    if (!httpSources.isEmpty()) {
-        return httpSources.front().url;
+    if (const auto &httpSources = fileShare().httpSources(); !httpSources.isEmpty()) {
+        return httpSources.constFirst().url();
     }
     // don't use encrypted source urls (can't be opened externally)
     return {};
@@ -125,14 +167,24 @@ QUrl File::localFileUrl() const
     return QUrl();
 }
 
+bool File::awaitingSources() const
+{
+    return !transferOutgoing && !hasSenderSources() && !hasThirdPartySources() && !locallyAvailable();
+}
+
+QByteArray File::thumbnail() const
+{
+    return fileShare().thumbnailData(stored.uploaded.dataBlobs).value_or(QByteArray());
+}
+
 bool File::hasThumbnail() const
 {
-    return !thumbnail.isEmpty();
+    return !thumbnail().isEmpty();
 }
 
 MessageType File::type() const
 {
-    return MediaUtils::messageType(mimeType);
+    return MediaUtils::messageType(mimeType());
 }
 
 QString File::details() const
@@ -157,7 +209,7 @@ QString File::details() const
 
 QString File::formattedSize() const
 {
-    if (size) {
+    if (const auto size = metadata().size()) {
         return QmlUtils::formattedDataSize(*size);
     }
 
@@ -170,8 +222,8 @@ QString File::formattedSize() const
 
 QString File::formattedDateTime() const
 {
-    if (lastModified.isValid()) {
-        return QLocale::system().toString(lastModified.toLocalTime(), QLocale::ShortFormat);
+    if (const auto lastModified = metadata().lastModified(); lastModified && lastModified->isValid()) {
+        return QLocale::system().toString(lastModified->toLocalTime(), QLocale::ShortFormat);
     }
 
     return {};
@@ -189,11 +241,18 @@ QXmppMixInvitation GroupChatInvitation::toQXmpp() const
     return mixInvitation;
 }
 
-QXmppMessage Message::toQXmpp() const
+QXmppMessage Message::createStanza() const
 {
-    QXmppMessage message;
-    toQXmppBase(message);
+    Q_ASSERT(isOwn);
 
+    QXmppMessage message;
+    if (isGroupChatMessage()) {
+        message.setType(QXmppMessage::GroupChat);
+    }
+    message.setTo(chatJid);
+    message.setStamp(timestamp);
+    message.setIsSpoiler(isSpoiler);
+    message.setSpoilerHint(spoilerHint);
     message.setId(id);
     message.setOriginId(originId);
     message.setReplaceId(replaceId);
@@ -239,21 +298,6 @@ QXmppMessage Message::toQXmpp() const
     message.setMarkerId(markerId);
     message.setReceiptRequested(!isGroupChatMessage());
 
-    // attached files
-    message.setSharedFiles(transform(files, [](const File &file) {
-        return file.toQXmpp();
-    }));
-
-    // attach data for thumbnails
-    message.setBitsOfBinaryData(transform(files, [](const File &file) {
-        return QXmppBitsOfBinaryData::fromByteArray(file.thumbnail);
-    }));
-
-    // compat for clients without Stateless File Sharing
-    if (fileFallbackIncludedInMainMessage()) {
-        addFileFallbackMessageBase(message, files.first());
-    }
-
     if (groupChatInvitation) {
         message.setMixInvitation(groupChatInvitation->toQXmpp());
     }
@@ -261,30 +305,17 @@ QXmppMessage Message::toQXmpp() const
     return message;
 }
 
-QList<QXmppMessage> Message::fileFallbackMessages() const
+void Message::addFiles(QXmppMessage &stanza) const
 {
-    if (files.isEmpty() || fileFallbackIncludedInMainMessage()) {
-        return {};
+    QList<QXmppFileShare> sharedFiles;
+    QXmppBitsOfBinaryDataList thumbnails;
+    for (const auto &file : files) {
+        auto [fileShare, dataBlobs] = file.stored.uploaded;
+        sharedFiles.append(fileShare);
+        thumbnails.append(dataBlobs);
     }
-
-    int i = 0;
-    return transformFilter(files, [this, &i](const File &file) -> std::optional<QXmppMessage> {
-        QXmppMessage message;
-
-        if (addFileFallbackMessageBase(message, file)) {
-            toQXmppBase(message);
-
-            const QString extendedId = id + u'_' + QString::number(++i);
-
-            message.setId(extendedId);
-            message.setOriginId(extendedId);
-            message.setAttachId(id);
-
-            return message;
-        }
-
-        return {};
-    });
+    stanza.setSharedFiles(sharedFiles);
+    stanza.setBitsOfBinaryData(thumbnails);
 }
 
 QString Message::referenceId() const
@@ -330,6 +361,11 @@ QString Message::senderJid() const
 bool Message::isEncrypted() const
 {
     return encryption != QXmpp::NoEncryption;
+}
+
+bool Message::isSent() const
+{
+    return deliveryState == Enums::DeliveryState::Sent || deliveryState == Enums::DeliveryState::Delivered;
 }
 
 bool Message::isGroupChatMessage() const
@@ -396,7 +432,7 @@ QString Message::previewText() const
     }
 
     // Use first file for detection (could be improved with more complex logic)
-    auto mediaType = MediaUtils::messageType(files.front().mimeType);
+    auto mediaType = MediaUtils::messageType(files.front().mimeType());
     auto mediaPreviewText = MediaUtils::mediaTypeName(mediaType);
 
     if (!m_body.isEmpty()) {
@@ -431,56 +467,6 @@ Message::TrustLevel Message::trustLevel() const
     }
 
     return Message::TrustLevel::Untrusted;
-}
-
-void Message::toQXmppBase(QXmppMessage &message) const
-{
-    if (isGroupChatMessage()) {
-        message.setType(QXmppMessage::GroupChat);
-    }
-
-    Q_ASSERT(isOwn);
-
-    message.setTo(chatJid);
-    message.setStamp(timestamp);
-    message.setIsSpoiler(isSpoiler);
-    message.setSpoilerHint(spoilerHint);
-}
-
-bool Message::fileFallbackIncludedInMainMessage() const
-{
-    return files.size() == 1 && m_body.isEmpty();
-}
-
-bool Message::addFileFallbackMessageBase(QXmppMessage &message, const File &file)
-{
-    const auto httpSources = file.httpSources;
-    const auto encryptedSources = file.encryptedSources;
-
-    if (httpSources.isEmpty() && encryptedSources.isEmpty()) {
-        return false;
-    }
-
-    QString url;
-
-    if (encryptedSources.isEmpty()) {
-        url = httpSources.first().url.toString();
-    } else {
-        url = encryptedSources.first().url.toString();
-    }
-
-    QXmppOutOfBandUrl oobUrl;
-    oobUrl.setUrl(url);
-    oobUrl.setDescription(file.description);
-
-    message.setBody(url);
-    message.setOutOfBandUrls({oobUrl});
-    message.setFallbackMarkers({QXmppFallback{
-        namespaceUri(Namespace::StatelessFileSharing0),
-        {QXmppFallback::Reference{QXmppFallback::Body, {}}},
-    }});
-
-    return true;
 }
 
 QString Message::groupChatInvitationText() const

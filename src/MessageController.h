@@ -9,6 +9,8 @@
 
 #pragma once
 
+// std
+#include <map>
 // QXmpp
 #include <QXmppMessageReceiptManager.h>
 #include <QXmppMessages.h>
@@ -76,13 +78,19 @@ public:
     void updateMessageReactionsAfterSending(const QString &chatJid, const QString &messageId, const QString &senderJid);
 
     void sendPendingMessage(Message message);
-    void sendPendingMessageWithUploadedFiles(Message message);
+
+    /**
+     * Sends the files of a message again, e.g., after uploading them failed.
+     */
+    Q_INVOKABLE void resendFiles(const QString &chatJid, const QString &messageId);
 
     void retractMessage(const Message &message);
 
     QFuture<bool> retrieveBacklogMessages(const QString &jid, bool isGroupChat, const QString &oldestMessageStanzaId = QLatin1String(""));
 
 private:
+    void handleAllFilesCanceled(const Message &message);
+
     void retrieveMessages();
     void retrieveInitialMessages();
 
@@ -114,7 +122,7 @@ private:
     bool handleReadMarker(const QXmppMessage &message, const QString &senderJid, const QString &recipientJid, bool isOwnMessage);
 
     bool handleReaction(const QXmppMessage &message, const QString &chatJid, const QString &senderJid);
-    bool handleFileSourcesAttachments(const QXmppMessage &message, const QString &chatJid);
+    bool handleFileSourcesAttachments(const QXmpp::Messages::Context &context, const QString &chatJid, bool isOwn, const QString &groupChatSenderId);
 
     bool handleCorrection(const Message &message, const QString &accountJid, const QString &chatJid, const QString &replaceId, MessageOrigin origin);
 
@@ -141,10 +149,15 @@ private:
      */
     static bool isUnsupportedFallbackOnly(const QXmppMessage &message);
 
-    static std::optional<EncryptedSource> parseEncryptedSource(qint64 fileId, const QXmppEncryptedFileSource &source);
     static void parseSharedFiles(const QList<QXmppFileShare> &sharedFiles, const QXmppBitsOfBinaryDataList &dataBlobs, Message &messageToEdit);
 
     void sendPendingMessages();
+    void sendHeldMessages(const QString &chatJid);
+    void handleSendResult(const QString &accountJid,
+                          const QString &chatJid,
+                          const QString &messageId,
+                          QXmpp::EncryptionMethod attemptedEncryption,
+                          QXmpp::Result<QXmpp::Messages::Sent> &&result);
     void updateEncryptionOfPendingMessages(const QString &chatJid = {});
     void sendPendingMessageReactions();
     void sendPendingMessageRetractions();
@@ -170,4 +183,13 @@ private:
     QXmppClient *const m_client;
     QXmppMamManager *const m_mamManager;
     QXmppMessageReceiptManager *const m_messageReceiptManager;
+
+    // Messages of a chat waiting for a message with files to be sent, by chat JID
+    std::map<QString, QList<Message>> m_heldMessages;
+    // Other stanzas of a chat waiting for it, e.g., reactions, corrections or retractions
+    struct HeldStanza {
+        QXmppMessage message;
+        std::shared_ptr<QPromise<QXmpp::SendResult>> promise;
+    };
+    std::map<QString, QList<HeldStanza>> m_heldStanzas;
 };

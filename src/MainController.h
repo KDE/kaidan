@@ -22,6 +22,8 @@
 
 // Kaidan
 #include "Call.h"
+#include "FileSharingController.h"
+#include "Message.h"
 
 class QJSEngine;
 class QQmlEngine;
@@ -93,6 +95,18 @@ public:
      * Shows a passive notification.
      */
     Q_SIGNAL void passiveNotificationRequested(QString text, const QString duration = {});
+
+    /**
+     * Asks the user whether to download a file from a device within the local network.
+     *
+     * @param fileSharingController controller for downloading the file
+     * @param host host name or address of the device
+     */
+    Q_SIGNAL void localDownloadConfirmationRequested(FileSharingController *fileSharingController,
+                                                     const QString &chatJid,
+                                                     const QString &messageId,
+                                                     const File &file,
+                                                     const QString &host);
 
     Call *activeCall() const;
     void setActiveCall(Call *newActiveCall);

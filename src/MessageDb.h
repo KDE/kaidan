@@ -110,6 +110,11 @@ public:
     QFuture<QList<DownloadableFile>> fetchAutomaticallyDownloadableFiles(const QString &accountJid);
 
     /**
+     * Fetches sent messages with files that are not uploaded yet, containing only those files.
+     */
+    QFuture<QList<Message>> fetchMessagesWithPendingUploads(const QString &accountJid);
+
+    /**
      * Fetches messages until the first message of a specific chat.
      *
      * Entries are fetched until a message from chatJid is found.
@@ -287,18 +292,32 @@ public:
     QFuture<void>
     applyMessageRetraction(const QString &accountJid, const QString &chatJid, const QString &messageId, const std::function<bool(const Message &)> &check);
 
+    using AcceptSources = std::function<std::optional<QXmpp::FileSharing::AcceptedSources>(const Message &, const File &)>;
+
     /**
      * Adds additional file sources to a file.
      *
-     * The DB file IDs in the sources are overridden and may e.g. be set to 0 if unknown.
+     * messageId is the ID the sources are attached to (XEP-0367): the stanza ID assigned by the
+     * group chat if groupChat is set, otherwise the origin ID or the ID of the message, also of a
+     * corrected one.
+     *
+     * senderId identifies who attached the sources, it is stored for sources of others than the
+     * sender of the file.
+     *
+     * acceptSources returns the sources to add for the stored message and file, if any.
      * The whole message is fetched and messageUpdated() is emitted.
+     *
+     * If the message is not stored yet, e.g., because it is on an older page of the archive, the
+     * sources are attached once it is added. They are kept in memory for a limited time.
      */
     QFuture<void> attachFileSources(const QString &accountJid,
                                     const QString &chatJid,
                                     const QString &messageId,
+                                    bool groupChat,
                                     const QString &fileId,
-                                    const QList<HttpSource> &httpSources,
-                                    const QList<EncryptedSource> &encryptedSources);
+                                    const QString &senderId,
+                                    const AcceptSources &acceptSources);
+    Q_SIGNAL void fileSourcesAttached(const Message &message, qint64 fileId);
 
     /**
      * Fetches a draft message from the database.
@@ -334,21 +353,12 @@ private:
     void _fetchLatestFileId();
     void _fetchLatestFileGroupId();
     void _setFiles(const QList<File> &files);
-    void _setFileHashes(const QList<FileHash> &fileHashes);
-    void _setHttpSources(const QList<HttpSource> &sources);
-    void _setEncryptedSources(const QList<EncryptedSource> &sources);
     void _removeFiles(const QString &accountJid);
     void _removeFiles(const QString &accountJid, const QString &chatJid);
     void _removeFiles(const QList<qint64> &fileIds);
     void _removeFiles(const QString &statement, const QueryBindValues &bindValues);
-    void _removeFileHashes(const QList<qint64> &fileIds);
-    void _removeHttpSources(const QList<qint64> &fileIds);
-    void _removeEncryptedSources(const QList<qint64> &fileIds);
     QList<Message> _fetchMessagesFromQuery(QSqlQuery &query);
     QList<File> _fetchFiles(qint64 fileGroupId);
-    QList<FileHash> _fetchFileHashes(qint64 dataId);
-    QList<HttpSource> _fetchHttpSource(qint64 fileId);
-    QList<EncryptedSource> _fetchEncryptedSource(qint64 fileId);
 
     void _fetchAdditionalData(QList<Message> &messages);
 
@@ -384,8 +394,27 @@ private:
 
     Message _initializeLastMessage(const QString &accountJid, const QString &chatJid);
 
+    // Sources attached to a file of a message.
+    struct FileSourcesAttachment {
+        QString accountJid;
+        QString chatJid;
+        QString messageId;
+        bool groupChat = false;
+        QString fileId;
+        QString senderId;
+        AcceptSources acceptSources;
+        QDateTime received;
+    };
+
+    // Returns whether the message has been found.
+    bool _attachFileSources(const FileSourcesAttachment &attachment);
+    // Attaches the waiting sources of files of the added message.
+    void _attachWaitingFileSources(const Message &message);
+
     qint64 m_latestFileId = -1;
     qint64 m_latestFileGroupId = -1;
+    // Sources whose message is not stored yet, only accessed by the database thread.
+    std::vector<FileSourcesAttachment> m_waitingFileSources;
 
     static MessageDb *s_instance;
 };

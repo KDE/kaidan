@@ -243,8 +243,8 @@ bool FileProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &sourcePa
 
 bool FileProxyModel::isAudio(const File &file) const
 {
-    if (file.mimeType.isValid()) {
-        return file.mimeType.name().startsWith(QStringLiteral("audio/"));
+    if (file.mimeType().isValid()) {
+        return file.mimeType().name().startsWith(QStringLiteral("audio/"));
     }
 
     return false;
@@ -252,8 +252,8 @@ bool FileProxyModel::isAudio(const File &file) const
 
 bool FileProxyModel::filterAcceptsImage(const File &file) const
 {
-    if (file.mimeType.isValid()) {
-        return file.mimeType.name().startsWith(QStringLiteral("image/"));
+    if (file.mimeType().isValid()) {
+        return file.mimeType().name().startsWith(QStringLiteral("image/"));
     }
 
     return false;
@@ -261,8 +261,8 @@ bool FileProxyModel::filterAcceptsImage(const File &file) const
 
 bool FileProxyModel::filterAcceptsVideo(const File &file) const
 {
-    if (file.mimeType.isValid()) {
-        return file.mimeType.name().startsWith(QStringLiteral("video/"));
+    if (file.mimeType().isValid()) {
+        return file.mimeType().name().startsWith(QStringLiteral("video/"));
     }
 
     return false;

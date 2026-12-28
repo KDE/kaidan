@@ -10,6 +10,8 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+// QXmpp
+#include <QXmppHttpFileSource.h>
 // Kaidan
 #include "FileModel.h"
 #include "FileProxyModel.h"
@@ -234,12 +236,14 @@ private:
 
         file.id = qChecksum(QByteArrayView(fileInfo.fileName().toUtf8().constData(), fileInfo.fileName().length()));
         file.fileGroupId = file.id - 10;
-        file.name = fileInfo.baseName();
-        file.mimeType = m_db.mimeTypeForFile(fileInfo);
-        file.size = fileInfo.size();
-        file.lastModified = fileInfo.lastModified();
+        file.updateMetadata([&](QXmppFileMetadata &metadata) {
+            metadata.setFilename(fileInfo.baseName());
+            metadata.setMediaType(m_db.mimeTypeForFile(fileInfo));
+            metadata.setSize(fileInfo.size());
+            metadata.setLastModified(fileInfo.lastModified());
+        });
         file.localFilePath = local ? fileInfo.filePath() : QString();
-        file.httpSources.append({file.id, QUrl(QStringLiteral("http://kaidan.im/colors/%1").arg(fileInfo.fileName()))});
+        file.stored.uploaded.fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("http://kaidan.im/colors/%1").arg(fileInfo.fileName())))});
 
         return file;
     }
@@ -255,12 +259,14 @@ private:
 
         file.id = qChecksum(QByteArrayView(fileInfo.fileName().toUtf8().constData(), fileInfo.fileName().length()));
         file.fileGroupId = file.id - 10;
-        file.name = fileInfo.baseName();
-        file.mimeType = m_db.mimeTypeForFile(fileInfo);
-        file.size = fileInfo.size();
-        file.lastModified = fileInfo.lastModified();
+        file.updateMetadata([&](QXmppFileMetadata &metadata) {
+            metadata.setFilename(fileInfo.baseName());
+            metadata.setMediaType(m_db.mimeTypeForFile(fileInfo));
+            metadata.setSize(fileInfo.size());
+            metadata.setLastModified(fileInfo.lastModified());
+        });
         file.localFilePath = local ? fileInfo.filePath() : QString();
-        file.httpSources.append({file.id, QUrl(QStringLiteral("http://kaidan.im/texts/%1").arg(fileInfo.fileName()))});
+        file.stored.uploaded.fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("http://kaidan.im/texts/%1").arg(fileInfo.fileName())))});
 
         return file;
     }

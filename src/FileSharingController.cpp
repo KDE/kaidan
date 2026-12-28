@@ -7,149 +7,40 @@
 #include "FileSharingController.h"
 
 // std
-#include <array>
+#include <any>
 // Qt
-#include <QDir>
-#include <QImage>
-#include <QNetworkReply>
-#include <QStandardPaths>
-#include <QStringBuilder>
-// KDE
-#include <KFileUtils>
+#include <QLocale>
 // QXmpp
-#include <QXmppBitsOfBinaryDataList.h>
-#include <QXmppEncryptedFileSharingProvider.h>
 #include <QXmppError.h>
 #include <QXmppFileMetadata.h>
 #include <QXmppHash.h>
-#include <QXmppHttpFileSharingProvider.h>
-#include <QXmppHttpFileSource.h>
 #include <QXmppHttpUploadManager.h>
 #include <QXmppMessage.h>
-#include <QXmppOutOfBandUrl.h>
-#include <QXmppPromise.h>
-#include <QXmppUtils.h>
+#include <QXmppSendResult.h>
 // Kaidan
 #include "Account.h"
 #include "Algorithms.h"
 #include "FileProgressCache.h"
+#include "FutureUtils.h"
 #include "KaidanCoreLog.h"
 #include "MainController.h"
-#include "MediaUtils.h"
 #include "MessageDb.h"
 #include "RosterModel.h"
 #include "SystemUtils.h"
 
+using namespace std::chrono_literals;
+
+// Maximum size of a downloaded file whose size is unknown, i.e., neither in its metadata nor in the
+// HTTP response (Content-Length), so a server sending endless data does not fill the storage
+constexpr quint64 MAX_DOWNLOAD_SIZE_WITHOUT_KNOWN_SIZE = 10 * 1024 * 1024;
+// Larger files and attachments (e.g., documents) are only downloaded on request. QXmpp limits the
+// number of parallel downloads.
+constexpr qint64 MAX_AUTOMATIC_DOWNLOAD_SIZE = 10 * 1024 * 1024;
+// Further files of a message are only downloaded on request.
+constexpr qsizetype MAX_AUTOMATIC_DOWNLOADS_PER_MESSAGE = 20;
+constexpr qint64 MAX_AUTOMATIC_DOWNLOAD_SIZE_PER_MESSAGE = 50 * 1024 * 1024;
+
 using std::ranges::all_of;
-using std::ranges::find_if;
-
-// ported from https://github.com/SergioBenitez/Rocket/blob/2cee4b459492136d616e5863c54754b135e41572/core/lib/src/fs/file_name.rs#L112
-///
-/// Removes problematic (as in reserved characters, filenames with special meaning etc.)
-/// parts from a given file name, and returns only the meaningful name (without the file extension)
-///
-/// A file extension can be added again by inferring it from the mime type if one is needed.
-///
-static std::optional<std::pair<QString, QString>> sanitizeFilename(QStringView fileName)
-{
-    constexpr std::array bad_chars = {
-#ifdef Q_OS_UNIX
-        // These have special meaning in a file name.
-        QLatin1Char('.'),
-        QLatin1Char('/'),
-        QLatin1Char('\\'),
-
-        // These are treated specially by shells.
-        QLatin1Char('<'),
-        QLatin1Char('>'),
-        QLatin1Char('|'),
-        QLatin1Char(':'),
-        QLatin1Char('('),
-        QLatin1Char(')'),
-        QLatin1Char('&'),
-        QLatin1Char(';'),
-        QLatin1Char('#'),
-        QLatin1Char('?'),
-        QLatin1Char('*'),
-#else
-        // Microsoft says these are invalid.
-        QLatin1Char('.'),
-        QLatin1Char('<'),
-        QLatin1Char('>'),
-        QLatin1Char(':'),
-        QLatin1Char('"'),
-        QLatin1Char('/'),
-        QLatin1Char('\\'),
-        QLatin1Char('|'),
-        QLatin1Char('?'),
-        QLatin1Char('*'),
-
-        // `cmd.exe` treats these specially.
-        QLatin1Char(','),
-        QLatin1Char(';'),
-        QLatin1Char('='),
-
-        // These are treated specially by unix-like shells.
-        QLatin1Char('('),
-        QLatin1Char(')'),
-        QLatin1Char('&'),
-        QLatin1Char('#'),
-#endif
-    };
-
-    std::initializer_list<QStringView> bad_names = {
-#ifndef Q_OS_UNIX
-        u"CON",  u"PRN",  u"AUX",  u"NUL",  u"COM1", u"COM2", u"COM3", u"COM4", u"COM5", u"COM6", u"COM7",
-        u"COM8", u"COM9", u"LPT1", u"LPT2", u"LPT3", u"LPT4", u"LPT5", u"LPT6", u"LPT7", u"LPT8", u"LPT9",
-#endif
-    };
-
-    const auto isBadChar = [bad_chars](QChar c) {
-        return std::ranges::contains(bad_chars, c) || c.category() == QChar::Other_Control;
-    };
-    const auto isBadName = [bad_names](QStringView name) {
-        return std::ranges::contains(bad_names, name);
-    };
-
-    // Tokenize file name by splitting on bad chars
-    QStringList filenameParts;
-    QString substr;
-    for (auto c : fileName) {
-        if (isBadChar(c)) {
-            filenameParts.push_back(substr);
-            substr.clear();
-        } else {
-            substr.push_back(c);
-        }
-    }
-    if (!substr.isEmpty()) {
-        filenameParts.push_back(substr);
-    }
-
-    auto relevantPart = find_if(filenameParts, [](const auto &part) {
-        return !part.isEmpty();
-    });
-
-    // No substring we can use, filename only contains bad chars
-    if (relevantPart == filenameParts.end()) {
-        return {};
-    }
-
-    QString fileExtension;
-    for (auto itr = --filenameParts.end(); itr != relevantPart; itr--) {
-        if (!itr->isEmpty()) {
-            fileExtension = *itr;
-            break;
-        }
-    }
-
-    auto filename = *relevantPart;
-
-    if (isBadName(filename)) {
-        return {};
-    }
-    return std::pair{filename, fileExtension};
-}
 
 FileSharingController::FileSharingController(AccountSettings *accountSettings, Connection *connection, ClientController *clientController, QObject *parent)
     : QObject(parent)
@@ -166,470 +57,557 @@ FileSharingController::FileSharingController(AccountSettings *accountSettings, C
         }
     }))
 {
+    // HTTP transfers do not need the connection to the server and continue while disconnected.
     connect(m_connection, &Connection::stateChanged, this, [this]() {
         if (m_connection->state() == Enums::ConnectionState::StateConnected) {
             downloadPendingFiles();
-        } else if (m_connection->state() == Enums::ConnectionState::StateDisconnected) {
-            FileProgressCache::instance().cancelTransfers(m_accountSettings->jid());
+        }
+    });
+    connect(m_accountSettings, &AccountSettings::enabledChanged, this, [this]() {
+        if (!m_accountSettings->enabled()) {
+            stopTransfers();
         }
     });
     connect(MessageDb::instance(), &MessageDb::messageAdded, this, &FileSharingController::handleMessageAdded);
+    connect(MessageDb::instance(), &MessageDb::fileSourcesAttached, this, &FileSharingController::handleFileSourcesAttached);
 }
 
-void FileSharingController::sendPendingFiles(const QString &chatJid, const QString &messageId, const QList<File> &files, bool encrypt)
+QFuture<void> FileSharingController::sendMessageWithFiles(Message message, QXmppMessage xmppMessage, MessageResultHandler handleMessageResult)
 {
-    join(transform(files, [this, chatJid, messageId, encrypt](const auto &file) {
-        if (file.transferState == File::TransferState::Pending) {
-            return sendFileTask(chatJid, messageId, file, encrypt);
+    // The files are already being uploaded, e.g., after reconnecting. Later messages still wait for
+    // the message to be sent.
+    if (const auto itr = m_sendings.find({message.chatJid, message.id}); itr != m_sendings.end()) {
+        auto sentMessage = itr->second.handle.sentMessage();
+        co_await sentMessage.withContext(this);
+        co_return;
+    }
+
+    // The message is sent before the files are uploaded, so it does not wait for the uploads.
+    auto sending = m_manager->sendFiles(std::move(xmppMessage), filesToSend(message.files), {.mode = QXmpp::FileSharing::SendMode::AttachSources});
+    trackSending(message, sending, std::move(handleMessageResult));
+    co_await sending.sentMessage().withContext(this);
+}
+
+void FileSharingController::attachSources(const Message &message)
+{
+    if (m_sendings.contains({message.chatJid, message.id})) {
+        return;
+    }
+
+    auto unsentMessage = message;
+    unsentMessage.files.removeIf([](const File &file) {
+        // The recipients know only the files whose IDs have been sent.
+        return file.transferState == File::TransferState::Done || file.externalId().isEmpty();
+    });
+
+    if (unsentMessage.files.isEmpty()) {
+        return;
+    }
+
+    const auto chatJid = QXmpp::Jid::fromString(message.chatJid);
+    if (!chatJid) {
+        return;
+    }
+
+    // The sources are attached to the stanza ID assigned by the group chat (XEP-0367), which is
+    // known once the message has been reflected. The files are encrypted like the message, also
+    // if the encryption of the chat has been changed in the meantime, and checked against the
+    // sizes and hashes sent with the message.
+    const bool groupChat = message.isGroupChatMessage();
+    const QXmpp::FileSharing::AttachTarget target{
+        .chat = *chatJid,
+        .groupChat = groupChat,
+        // After a correction, the IDs are the ones of the correction, but the recipients know the
+        // original message.
+        // TODO: Store the IDs of the original message separately from the ones of the correction.
+        .id = groupChat ? message.stanzaId : (!message.replaceId.isEmpty() ? message.replaceId : (message.originId.isEmpty() ? message.id : message.originId)),
+        .encryption = QXmpp::E2ee::fromMethod(message.encryption).toString(),
+        .files = transform(unsentMessage.files,
+                           [](const File &file) {
+                               return file.fileShare();
+                           }),
+    };
+    if (target.id.isEmpty()) {
+        return;
+    }
+
+    auto sending = m_manager->attachSources(target, filesToSend(unsentMessage.files));
+    trackSending(unsentMessage, sending, {});
+}
+
+QFuture<void> FileSharingController::attachPendingFiles()
+{
+    const auto messages = co_await withContext(MessageDb::instance()->fetchMessagesWithPendingUploads(m_accountSettings->jid()), this);
+    for (const auto &message : messages) {
+        attachSources(message);
+    }
+}
+
+QList<qint64> FileSharingController::automaticallyDownloadedFileIds(const QList<File> &files)
+{
+    QList<qint64> fileIds;
+    qint64 totalSize = 0;
+    for (const auto &file : files) {
+        // A file of unknown size can have the maximum size.
+        const auto size = qint64(file.metadata().size().value_or(MAX_AUTOMATIC_DOWNLOAD_SIZE));
+        if (!file.displayInline() || size < 0 || size > MAX_AUTOMATIC_DOWNLOAD_SIZE || totalSize + size > MAX_AUTOMATIC_DOWNLOAD_SIZE_PER_MESSAGE) {
+            continue;
+        }
+        if (fileIds.size() == MAX_AUTOMATIC_DOWNLOADS_PER_MESSAGE) {
+            break;
+        }
+        totalSize += size;
+        fileIds.append(file.id);
+    }
+    return fileIds;
+}
+
+QList<QXmpp::FileSharing::FileToSend> FileSharingController::filesToSend(const QList<File> &files)
+{
+    // Files uploaded before are uploaded again by QXmpp if they can not be used, e.g., since the
+    // chat has been encrypted in the meantime.
+    return transform(files, [](const File &file) {
+        return QXmpp::FileSharing::FileToSend{
+            .filePath = file.localFilePath,
+            .uploaded = file.hasSenderSources() ? std::optional(file.stored.uploaded) : std::nullopt,
+            .description = file.metadata().description(),
+            .id = file.externalId(),
+            .disposition = file.fileShare().dispositionOpt(),
+        };
+    });
+}
+
+QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSharing::Sending sending, MessageResultHandler handleMessageResult)
+{
+    const auto key = std::pair{message.chatJid, message.id};
+    const auto &[chatJid, messageId] = key;
+    const auto fileIds = transform(message.files, [](const File &file) {
+        return file.id;
+    });
+
+    // Files are done once their sources are sent. An error of an earlier attempt is not shown
+    // during the new one.
+    updateTransferStates(chatJid, messageId, fileIds, File::TransferState::Transferring);
+
+    m_sendings.emplace(key, Transfer{sending});
+
+    // The notifiers live as long as the coroutine, i.e., until the result is reported.
+    std::vector<QPropertyNotifier> notifiers;
+    const auto files = sending.files();
+    for (qsizetype i = 0; i < files.size(); i++) {
+        const auto fileId = fileIds.at(i);
+        const auto &file = files.at(i);
+
+        // A file is done as soon as its sources are sent, so they are not attached again after a
+        // restart while other files are still being uploaded.
+        notifiers.push_back(file.state().addNotifier([this, chatJid, messageId, fileId, file]() {
+            if (file.state().value() == QXmpp::FileSharing::SendingFile::State::Sent) {
+                updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
+            }
+        }));
+
+        if (!file.uploaded().value()) {
+            FileProgressCache::instance().add(fileId, {file.bytesTransferred(), file.bytesTotal()});
         }
 
-        return QtFuture::makeReadyValueFuture<bool>(file.transferState == File::TransferState::Done);
-    })).then([this, chatJid, messageId](const QList<bool> &filesUploaded) {
-        if (all_true(filesUploaded)) {
-            maybeSendPendingMessage(chatJid, messageId);
+        // Uploaded files are stored, so they are not uploaded again if they can not be sent. Files
+        // uploaded before are uploaded again if the chat has been encrypted in the meantime.
+        notifiers.push_back(file.uploaded().addNotifier([this, chatJid, messageId, fileId, file]() {
+            if (const auto uploaded = file.uploaded().value()) {
+                updateFiles(chatJid, messageId, {fileId}, [uploaded = *uploaded](File &file) {
+                    file.setUploadedFile(uploaded);
+                });
+                FileProgressCache::instance().remove(fileId);
+            } else {
+                FileProgressCache::instance().add(fileId, {file.bytesTransferred(), file.bytesTotal()});
+            }
+        }));
+    }
+
+    // Errors are reported with the result.
+    bool messageSent = !handleMessageResult;
+    if (!messageSent) {
+        if (auto sentMessage = co_await sending.sentMessage().withContext(this)) {
+            messageSent = true;
+            storeSentMetadata(chatJid, messageId, fileIds, sentMessage->message());
+            handleMessageResult(std::move(*sentMessage));
+        }
+    }
+
+    auto result = co_await sending.result().withContext(this);
+    const bool canceledByUser = m_sendings.at(key).canceledByUser;
+    m_sendings.erase(key);
+
+    for (const auto fileId : fileIds) {
+        FileProgressCache::instance().remove(fileId);
+    }
+
+    using SendingFile = QXmpp::FileSharing::SendingFile;
+    using TransferError = QXmpp::FileSharing::TransferError;
+
+    // Files whose sources are sent are already done. Uploaded files of a message that has not been
+    // sent are sent with it once it is sent again.
+    QList<qint64> uploadedFileIds;
+    QList<qint64> unsentFileIds;
+    // The errors why sources have not been sent: the error of the result if nothing has been sent,
+    // otherwise those of the files.
+    QList<TransferError> errors;
+    if (const auto *error = std::get_if<TransferError>(&result)) {
+        errors.append(*error);
+    }
+
+    for (qsizetype i = 0; i < files.size(); i++) {
+        const auto &file = files.at(i);
+        if (file.state().value() == SendingFile::State::Sent) {
+            continue;
+        }
+        (file.uploaded().value() && !messageSent ? uploadedFileIds : unsentFileIds).append(fileIds.at(i));
+        if (messageSent) {
+            if (auto error = file.error()) {
+                errors.append(std::move(*error));
+            }
+        }
+    }
+
+    updateTransferStates(chatJid, messageId, uploadedFileIds, File::TransferState::Done);
+
+    // Files are only canceled by canceling the sending, which is never retried.
+    if (canceledByUser) {
+        m_retryAttempts.erase(key);
+        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::CanceledByUser);
+        handleCanceledFiles(chatJid, messageId);
+        co_return;
+    }
+
+    // Sending stopped because the account has been disabled is continued once it is enabled again.
+    const bool canceled = std::holds_alternative<QXmpp::Cancelled>(result) || std::ranges::any_of(files, [](const SendingFile &file) {
+                              return file.state().value() == SendingFile::State::Cancelled;
+                          });
+    if (canceled) {
+        m_retryAttempts.erase(key);
+        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Pending);
+        co_return;
+    }
+
+    // Sending is retried unless it failed for a reason that does not go away by itself.
+    const bool retry = (!messageSent || !unsentFileIds.isEmpty()) && all_of(errors, &TransferError::isTemporary);
+    if (retry) {
+        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Pending);
+        qCDebug(KAIDAN_CORE_LOG) << "Sending files is retried:" << (errors.isEmpty() ? QString() : errors.constFirst().description);
+        retryLater(message, messageSent ? MessageResultHandler{} : std::move(handleMessageResult));
+        co_return;
+    }
+
+    m_retryAttempts.erase(key);
+
+    if (errors.isEmpty()) {
+        co_return;
+    }
+    const auto &error = errors.constFirst();
+
+    // If the message could not be sent, e.g., because there are no trusted devices, the message
+    // fails and can be sent again.
+    if (!messageSent && error.stage == TransferError::Stage::Message) {
+        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Pending);
+        handleMessageResult(QXmpp::Result<QXmpp::Messages::Sent>(QXmppError{error.description, error.details}));
+        co_return;
+    }
+
+    qCDebug(KAIDAN_CORE_LOG) << "Could not send files:" << error.description;
+    updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Failed, error.description);
+    Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Could not upload file: %1", "%1 is an error message").arg(error.description));
+}
+
+QFuture<void> FileSharingController::retryLater(Message original, MessageResultHandler handleMessageResult)
+{
+    const auto key = std::pair{original.chatJid, original.id};
+    const auto attempt = m_retryAttempts[key]++;
+
+    // 5 s, 10 s, 20 s and so on, up to 5 min
+    const auto delay = std::min<std::chrono::milliseconds>(5s * (1 << std::min(attempt, 6)), 5min);
+    co_await withContext(later(delay, this), this);
+
+    // Canceled, finished or replaced by another attempt, e.g., after reconnecting. Pending messages
+    // are sent again once connected.
+    if (const auto itr = m_retryAttempts.find(key);
+        itr == m_retryAttempts.end() || itr->second != attempt + 1 || m_connection->state() != Enums::ConnectionState::StateConnected) {
+        co_return;
+    }
+
+    auto message = co_await withContext(MessageDb::instance()->fetchMessage(m_accountSettings->jid(), key.first, key.second), this);
+    if (!message || message->retractionState != Message::RetractionState::None) {
+        co_return;
+    }
+
+    if (message->isSent()) {
+        attachSources(*message);
+    } else if (message->deliveryState == Enums::DeliveryState::Pending && handleMessageResult) {
+        // The stored files contain the uploads finished in the meantime.
+        message->encryption = original.encryption;
+        message->receiptRequested = original.receiptRequested;
+        sendMessageWithFiles(*message, message->createStanza(), std::move(handleMessageResult));
+    }
+}
+
+QFuture<void> FileSharingController::handleCanceledFiles(QString chatJid, QString messageId)
+{
+    const auto message = co_await withContext(MessageDb::instance()->fetchMessage(m_accountSettings->jid(), chatJid, messageId), this);
+    if (message && std::ranges::any_of(message->files, [](const File &file) {
+            return file.transferOutgoing && file.transferState == File::TransferState::CanceledByUser;
+        })) {
+        Q_EMIT allFilesCanceled(*message);
+    }
+}
+
+void FileSharingController::storeSentMetadata(const QString &chatJid, const QString &messageId, const QList<qint64> &fileIds, const QXmppMessage &sentMessage)
+{
+    // The recipients check the file with the sent hashes, so a file changed before its upload is
+    // continued after a restart must not be attached.
+    updateFiles(chatJid, messageId, fileIds, [sharedFiles = sentMessage.sharedFiles(), dataBlobs = sentMessage.bitsOfBinaryData()](File &file) {
+        const auto sharedFile = std::ranges::find_if(sharedFiles, [&](const QXmppFileShare &sharedFile) {
+            return !file.externalId().isEmpty() && sharedFile.id() == file.externalId();
+        });
+        if (sharedFile != sharedFiles.end()) {
+            file.setGeneratedMetadata(*sharedFile, dataBlobs);
         }
     });
 }
 
-void FileSharingController::sendFile(const QString &chatJid, const QString &messageId, const File &file, bool encrypt)
+void FileSharingController::downloadFile(const QString &chatJid, const QString &messageId, const File &file, bool localNetworkAllowed)
 {
-    if (file.transferState == File::TransferState::Done) {
-        maybeSendPendingMessage(chatJid, messageId);
-    } else {
-        sendFileTask(chatJid, messageId, file, encrypt).then([this, chatJid, messageId](bool ok) {
-            if (ok) {
-                maybeSendPendingMessage(chatJid, messageId);
-            }
-        });
-    }
+    startDownload(chatJid, messageId, file, false, localNetworkAllowed);
 }
 
-void FileSharingController::downloadFile(const QString &chatJid, const QString &messageId, const File &file)
+void FileSharingController::startDownload(const QString &chatJid, const QString &messageId, const File &file, bool automatic, bool localNetworkAllowed)
 {
-    const auto accountJid = m_accountSettings->jid();
-    const auto fileId = file.id;
-
-    // A file of a message received while connecting is also requested as a pending file.
-    if (FileProgressCache::instance().progress(fileId)) {
+    // The sources are attached by the sender after uploading the file. A file of a message
+    // received while connecting is also requested as a pending file.
+    if ((!file.hasSenderSources() && !file.hasThirdPartySources()) || m_downloads.contains(file.id)) {
         return;
     }
 
     if (m_connection->state() != Enums::ConnectionState::StateConnected) {
-        MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [fileId = file.id](Message &message) {
-            auto file = find_if(message.files, [fileId](const auto &file) {
-                return file.id == fileId;
-            });
-
-            if (file != message.files.end()) {
-                file->transferState = File::TransferState::Pending;
-            }
-        });
-
+        updateTransferStates(chatJid, messageId, {file.id}, File::TransferState::Pending);
         return;
     }
 
-    const auto fileShare = file.toQXmpp();
-    QString dirPath = SystemUtils::downloadDirectory();
+    updateTransferStates(chatJid, messageId, {file.id}, File::TransferState::Transferring);
+    download(chatJid, messageId, file, automatic, localNetworkAllowed);
+}
 
-    if (auto dir = QDir(dirPath); !dir.exists()) {
-        dir.mkpath(QStringLiteral("."));
-    }
+QFuture<void> FileSharingController::download(QString chatJid, QString messageId, File file, bool automatic, bool localNetworkAllowed)
+{
+    using TransferError = QXmpp::FileSharing::TransferError;
 
-    // Sanitize file name, if given
-    auto maybeFileName = andThen(fileShare.metadata().filename(), sanitizeFilename);
+    const auto fileId = file.id;
 
-    // Add fallback file name, so we always have a file name
-    auto fileName = [&]() {
-        if (maybeFileName) {
-            return maybeFileName->first;
-        }
-        return QDateTime::currentDateTime().toString();
-    }();
+    // The servers of sources attached by others learn the IP address of the user, so they are only
+    // used on request.
+    const auto options = automatic ? QXmpp::FileSharing::DownloadOptions{.maxSize = MAX_AUTOMATIC_DOWNLOAD_SIZE, .requireTls = true, .rejectLocalNetwork = true}
+                                   : QXmpp::FileSharing::DownloadOptions{
+                                         .maxSizeIfUnknown = MAX_DOWNLOAD_SIZE_WITHOUT_KNOWN_SIZE,
+                                         .rejectLocalNetwork = !localNetworkAllowed,
+                                         .useThirdPartySources = true,
+                                     };
+    auto download = m_manager->downloadFile(file.stored, SystemUtils::downloadDirectory(), options);
+    m_downloads.insert_or_assign(fileId, Transfer{download});
+    FileProgressCache::instance().add(fileId, {download.bytesTransferred(), download.bytesTotal()});
 
-    const auto fileExtension = [&]() {
-        auto extension = fileShare.metadata().mediaType()->preferredSuffix();
-        if (!extension.isEmpty()) {
-            return extension;
-        }
-        if (maybeFileName) {
-            return maybeFileName->second;
-        }
-        return QString();
-    }();
+    const auto result = co_await download.result().withContext(this);
 
-    const QString fileNameWithExtension = fileName + QLatin1Char('.') + fileExtension;
+    // The progress refers to the download, so it is removed first.
+    FileProgressCache::instance().remove(fileId);
+    const bool canceledByUser = m_downloads.at(fileId).canceledByUser;
+    m_downloads.erase(fileId);
 
-    // Ensure that the file name is locally unique.
-    const auto uniqueFileNameWithExtension = KFileUtils::suggestName(QUrl::fromLocalFile(dirPath), fileNameWithExtension);
-    const QString filePath = dirPath + QDir::separator() + uniqueFileNameWithExtension;
-
-    // Open the file at the resulting path
-    auto output = std::make_unique<QFile>(filePath);
-
-    if (!output->open(QIODevice::WriteOnly)) {
-        qCDebug(KAIDAN_CORE_LOG) << "Failed to open output file at" << filePath;
-        return;
-    }
-
-    MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [fileId](Message &message) {
-        auto file = find_if(message.files, [fileId](const auto &file) {
-            return file.id == fileId;
+    if (const auto *downloaded = std::get_if<QXmpp::FileSharing::Downloaded>(&result)) {
+        // TODO: generate possibly missing metadata, e.g., if the sender only used out of band URLs
+        updateFiles(chatJid, messageId, {fileId}, [filePath = downloaded->filePath](File &file) {
+            file.localFilePath = filePath;
+            file.transferState = File::TransferState::Done;
         });
+    } else if (const auto *error = std::get_if<TransferError>(&result)) {
+        using enum TransferError::Type;
 
-        if (file != message.files.end()) {
-            file->transferState = File::TransferState::Transferring;
+        qCDebug(KAIDAN_CORE_LOG) << "Could not download file:" << error->description;
+
+        if (automatic && (error->type == FileTooLarge || error->type == NoSupportedSource || error->type == LocalNetwork)) {
+            // like files that are known to be too large, it can still be downloaded by the user
+            updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
+        } else if (error->type == LocalNetwork) {
+            updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
+            const auto *url = std::any_cast<QUrl>(&error->details);
+            Q_EMIT MainController::instance()->localDownloadConfirmationRequested(this, chatJid, messageId, file, url ? url->host() : QString());
+        } else {
+            const auto description = error->type == FileTooLarge
+                ? tr("The file is larger than %1 and its size is unknown").arg(QLocale().formattedDataSize(MAX_DOWNLOAD_SIZE_WITHOUT_KNOWN_SIZE))
+                : error->description;
+            updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Failed, description);
+            Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Could not download file: %1").arg(description));
         }
-    });
-
-    auto download = m_manager->downloadFile(fileShare, std::move(output));
-    std::weak_ptr<QXmppFileDownload> downloadPtr = download;
-
-    FileProgressCache::instance().reportProgress(fileId,
-                                                 FileProgress{
-                                                     accountJid,
-                                                     0,
-                                                     download->bytesTotal(),
-                                                     0.0F,
-                                                     [downloadPtr]() {
-                                                         if (auto download = downloadPtr.lock()) {
-                                                             download->cancel();
-                                                         }
-                                                     },
-                                                 });
-
-    connect(download.get(), &QXmppFileDownload::progressChanged, this, [fileId, downloadPtr]() {
-        if (auto download = downloadPtr.lock()) {
-            auto progress = FileProgressCache::instance().progress(fileId);
-            Q_ASSERT(progress);
-
-            progress->bytesSent = download->bytesTransferred();
-            progress->bytesTotal = download->bytesTotal();
-            progress->progress = download->progress();
-
-            FileProgressCache::instance().reportProgress(fileId, *progress);
-        }
-    });
-
-    connect(download.get(), &QXmppFileDownload::finished, this, [this, accountJid, chatJid, messageId, fileId, filePath, download]() mutable {
-        auto result = download->result();
-        auto error = [&result]() -> std::optional<QXmppError> {
-            if (std::holds_alternative<QXmpp::Cancelled>(result)) {
-                return QXmppError{tr("Canceled"), QNetworkReply::OperationCanceledError};
-            } else if (std::holds_alternative<QXmppError>(result)) {
-                return std::get<QXmppError>(result);
-            }
-
-            return {};
-        }();
-
-        if (std::holds_alternative<QXmppFileDownload::Downloaded>(result)) {
-            MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [fileId, filePath](Message &message) {
-                auto file = find_if(message.files, [fileId](const auto &file) {
-                    return file.id == fileId;
-                });
-
-                if (file != message.files.end()) {
-                    file->localFilePath = filePath;
-                    file->transferState = File::TransferState::Done;
-                }
-
-                resetError(message);
-
-                // TODO: generate possibly missing metadata
-                // metadata may be missing if the sender only used out of band urls
-            });
-        } else if (error) {
-            auto progress = FileProgressCache::instance().progress(fileId);
-            Q_ASSERT(progress);
-
-            const auto errorText = error->description;
-
-            handleTransferError(chatJid, messageId, fileId, *progress, *error, [errorText]() {
-                Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Could not download file: %1").arg(errorText));
-            });
-
-            qCDebug(KAIDAN_CORE_LOG) << "Could not download file:" << errorText;
-
-            MediaUtils::deleteDownloadedFile(filePath);
-        }
-
-        FileProgressCache::instance().reportFinished(fileId);
-        // reduce ref count
-        download.reset();
-    });
+    } else {
+        // A download stopped because the account has been disabled is started again once it is
+        // enabled and connected.
+        updateTransferStates(chatJid, messageId, {fileId}, canceledByUser ? File::TransferState::CanceledByUser : File::TransferState::Pending);
+    }
 }
 
 void FileSharingController::cancelTransfer(const QString &chatJid, const QString &messageId, const File &file)
 {
-    auto progress = FileProgressCache::instance().progress(file.id);
+    // Sending all files of the message is canceled, also a retry waiting for its time.
+    m_retryAttempts.erase({chatJid, messageId});
 
-    if (progress && progress->cancel) {
-        progress->canceledByUser = true;
-        FileProgressCache::instance().reportProgress(file.id, *progress);
-
-        progress->cancel();
+    if (const auto itr = m_sendings.find({chatJid, messageId}); itr != m_sendings.end()) {
+        itr->second.cancel();
+    } else if (const auto itr = m_downloads.find(file.id); itr != m_downloads.end()) {
+        itr->second.cancel();
     } else {
-        MessageDb::instance()->updateMessage(m_accountSettings->jid(), chatJid, messageId, [fileId = file.id](Message &message) {
-            auto file = find_if(message.files, [fileId](const auto &file) {
-                return file.id == fileId;
-            });
+        // not running, e.g., while waiting for a retry
+        MessageDb::instance()->updateMessage(m_accountSettings->jid(),
+                                             chatJid,
+                                             messageId,
+                                             [fileId = file.id, outgoing = file.transferOutgoing](Message &message) {
+                                                 for (auto &file : message.files) {
+                                                     if (outgoing ? file.transferState != File::TransferState::Done : file.id == fileId) {
+                                                         file.transferState = File::TransferState::CanceledByUser;
+                                                     }
+                                                 }
+                                             });
 
-            if (file != message.files.end()) {
-                file->transferState = File::TransferState::CanceledByUser;
-            }
-        });
+        if (file.transferOutgoing) {
+            handleCanceledFiles(chatJid, messageId);
+        }
     }
 }
 
-QFuture<bool> FileSharingController::sendFileTask(const QString &chatJid, const QString &messageId, const File &file, bool encrypt)
+QFuture<void> FileSharingController::downloadPendingFiles()
 {
-    const auto updateMessageError = [accountJid = m_accountSettings->jid(), chatJid, messageId](const QString &text) {
-        MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [text](Message &message) {
-            message.errorText = text;
-        });
-    };
-
-    const auto accountJid = m_accountSettings->jid();
-    if (m_uploadServicesWatch.services().value().isEmpty()) {
-        using enum QXmppDiscoInfoWatch::State;
-        const auto state = m_uploadServicesWatch.state().value();
-        updateMessageError(state == Unknown || state == Loading ? tr("Media sharing support is unknown") : tr("Media sharing is unsupported"));
-        return QtFuture::makeReadyValueFuture(false);
+    const auto files = co_await withContext(MessageDb::instance()->fetchAutomaticallyDownloadableFiles(m_accountSettings->jid()), this);
+    for (const auto &[chatJid, messageId, file] : files) {
+        // Other files are only pending if the user requested them, see handleMessageAdded() and
+        // handleFileSourcesAttached().
+        const bool automatic = file.hasSenderSources() && file.displayInline() && file.metadata().size().value_or(0) <= MAX_AUTOMATIC_DOWNLOAD_SIZE;
+        startDownload(chatJid, messageId, file, automatic);
     }
-
-    auto promise = std::make_shared<QPromise<bool>>();
-
-    auto provider = encrypt ? std::static_pointer_cast<QXmppFileSharingProvider>(m_clientController->encryptedHttpFileSharingProvider())
-                            : std::static_pointer_cast<QXmppFileSharingProvider>(m_clientController->httpFileSharingProvider());
-
-    MessageDb::instance()->updateMessage(accountJid, chatJid, messageId, [fileId = file.id](Message &message) {
-        auto file = find_if(message.files, [fileId](const auto &file) {
-            return file.id == fileId;
-        });
-
-        if (file != message.files.end()) {
-            file->transferState = File::TransferState::Transferring;
-        }
-    });
-
-    auto upload = m_manager->uploadFile(provider, file.localFilePath, file.description);
-    std::weak_ptr<QXmppFileUpload> uploadPtr = upload;
-
-    FileProgressCache::instance().reportProgress(file.id,
-                                                 FileProgress{
-                                                     accountJid,
-                                                     0,
-                                                     upload->bytesTotal(),
-                                                     0.0F,
-                                                     [uploadPtr]() {
-                                                         if (auto upload = uploadPtr.lock()) {
-                                                             upload->cancel();
-                                                         }
-                                                     },
-                                                 });
-
-    connect(upload.get(), &QXmppFileUpload::progressChanged, this, [file, uploadPtr] {
-        if (auto upload = uploadPtr.lock()) {
-            auto progress = FileProgressCache::instance().progress(file.id);
-            Q_ASSERT(progress);
-
-            progress->bytesSent = upload->bytesTransferred();
-            progress->bytesTotal = upload->bytesTotal();
-            progress->progress = upload->progress();
-
-            FileProgressCache::instance().reportProgress(file.id, *progress);
-        }
-    });
-
-    auto handleUploadFinished = [this, accountJid, chatJid, messageId, file, upload, promise]() mutable {
-        auto result = upload->result();
-        auto error = [&result]() -> std::optional<QXmppError> {
-            if (std::holds_alternative<QXmpp::Cancelled>(result)) {
-                return QXmppError{tr("Canceled"), QNetworkReply::OperationCanceledError};
-            } else if (std::holds_alternative<QXmppError>(result)) {
-                return std::get<QXmppError>(result);
-            }
-
-            return std::nullopt;
-        }();
-
-        if (auto fileResult = std::get_if<QXmppFileUpload::FileResult>(&result)) {
-            MessageDb::instance()
-                ->updateMessage(accountJid,
-                                chatJid,
-                                messageId,
-                                [file, fileResult = *fileResult](Message &message) {
-                                    auto it = find_if(message.files, [file](const auto &f) {
-                                        return f.id == file.id;
-                                    });
-
-                                    if (it != message.files.end()) {
-                                        it->transferState = File::TransferState::Done;
-
-                                        if (!fileResult.dataBlobs.empty()) {
-                                            it->thumbnail = fileResult.dataBlobs.constFirst().data();
-                                        }
-
-                                        it->httpSources = transform(fileResult.fileShare.httpSources(), [&](const auto &s) {
-                                            return HttpSource{it->id, s.url()};
-                                        });
-
-                                        it->encryptedSources = transform(fileResult.fileShare.encryptedSources(), [&](const auto &s) {
-                                            QUrl sourceUrl;
-                                            if (!s.httpSources().empty()) {
-                                                sourceUrl = s.httpSources().first().url();
-                                            }
-
-                                            std::optional<qint64> encryptedDataId;
-                                            if (!s.hashes().empty()) {
-                                                encryptedDataId = MessageDb::instance()->newFileId();
-                                            }
-
-                                            return EncryptedSource{it->id,
-                                                                   sourceUrl,
-                                                                   s.cipher(),
-                                                                   s.key(),
-                                                                   s.iv(),
-                                                                   encryptedDataId,
-                                                                   transform(s.hashes(), [&](const auto &hash) {
-                                                                       return FileHash{encryptedDataId.value(), hash.algorithm(), hash.hash()};
-                                                                   })};
-                                        });
-
-                                        it->hashes = transform(fileResult.fileShare.metadata().hashes(), [&](const auto &hash) {
-                                            return FileHash{it->id, hash.algorithm(), hash.hash()};
-                                        });
-                                    }
-
-                                    resetError(message);
-                                })
-                .then([promise]() {
-                    promise->addResult(true);
-                    promise->finish();
-                });
-        } else if (error) {
-            auto progress = FileProgressCache::instance().progress(file.id);
-            Q_ASSERT(progress);
-
-            const auto errorText = error->description;
-
-            handleTransferError(chatJid, messageId, file.id, *progress, *error, [errorText]() {
-                Q_EMIT MainController::instance()->passiveNotificationRequested(tr("Could not upload file: %1", "%1 is an error message").arg(errorText));
-            }).then([promise]() {
-                promise->addResult(false);
-                promise->finish();
-            });
-
-            qCDebug(KAIDAN_CORE_LOG) << "Could not upload file:" << errorText;
-        }
-
-        FileProgressCache::instance().reportFinished(file.id);
-        // reduce ref count
-        upload.reset();
-    };
-
-    connect(upload.get(), &QXmppFileUpload::finished, this, handleUploadFinished);
-
-    if (upload->isFinished()) {
-        handleUploadFinished();
-    }
-
-    return promise->future();
-}
-
-void FileSharingController::maybeSendPendingMessage(const QString &chatJid, const QString &messageId)
-{
-    MessageDb::instance()->fetchMessage(m_accountSettings->jid(), chatJid, messageId).then([this](std::optional<Message> &&message) {
-        if (message) {
-            if (checkAllTransfersCompleted(*message)) {
-                Q_EMIT filesUploadedForPendingMessage(*message);
-            }
-        }
-    });
-}
-
-void FileSharingController::resetError(Message &message)
-{
-    if (checkAllTransfersCompleted(message)) {
-        message.errorText.clear();
-    }
-}
-
-bool FileSharingController::checkAllTransfersCompleted(const Message &message)
-{
-    return all_of(message.files, [](const auto &file) {
-        return file.transferState == File::TransferState::Done;
-    });
-}
-
-void FileSharingController::downloadPendingFiles()
-{
-    MessageDb::instance()->fetchAutomaticallyDownloadableFiles(m_accountSettings->jid()).then(this, [this](QList<MessageDb::DownloadableFile> &&files) {
-        for (const MessageDb::DownloadableFile &file : files) {
-            downloadFile(file.chatJid, file.messageId, file.file);
-        }
-    });
 }
 
 void FileSharingController::handleMessageAdded(const Message &message, MessageOrigin origin)
 {
-    if (origin != MessageOrigin::UserInput && message.accountJid == m_accountSettings->jid() && !message.files.isEmpty()) {
-        if (RosterModel::instance()->item(message.accountJid, message.chatJid)->automaticDownloadsEnabled()) {
-            for (const auto &file : message.files) {
-                if (file.localFilePath.isEmpty() || !QFile::exists(file.localFilePath)) {
-                    downloadFile(message.chatJid, message.id, file);
-                }
-            }
-        } else {
-            MessageDb::instance()->updateMessage(message.accountJid, message.chatJid, message.referenceId(), [](Message &message) {
-                for (auto &file : message.files) {
-                    file.transferState = File::TransferState::Done;
-                }
-            });
-        }
+    if (origin == MessageOrigin::UserInput || message.accountJid != m_accountSettings->jid() || message.files.isEmpty()) {
+        return;
     }
+
+    downloadReceivedFiles(message, message.files);
 }
 
-QFuture<void> FileSharingController::handleTransferError(const QString &chatJid,
-                                                         const QString &messageId,
-                                                         qint64 fileId,
-                                                         const FileProgress &progress,
-                                                         const QXmppError &error,
-                                                         std::function<void()> &&handleFailure)
+void FileSharingController::handleFileSourcesAttached(const Message &message, qint64 fileId)
 {
-    return MessageDb::instance()->updateMessage(
-        m_accountSettings->jid(),
+    if (message.accountJid != m_accountSettings->jid()) {
+        return;
+    }
+
+    const auto file = std::ranges::find(message.files, fileId, &File::id);
+    if (file == message.files.end() || file->transferOutgoing || file->locallyAvailable()) {
+        return;
+    }
+    // The file can be downloaded on request.
+    if (!file->hasSenderSources()) {
+        if (file->transferState == File::TransferState::Pending) {
+            updateTransferStates(message.chatJid, message.id, {fileId}, File::TransferState::Done);
+        }
+        return;
+    }
+    // The download may have failed with sources attached before. A file that has only had sources of
+    // others is done without having been downloaded.
+    if (file->transferState != File::TransferState::Pending && file->transferState != File::TransferState::Failed
+        && !(file->transferState == File::TransferState::Done && file->localFilePath.isEmpty())) {
+        return;
+    }
+
+    downloadReceivedFiles(message, {*file});
+}
+
+void FileSharingController::downloadReceivedFiles(const Message &message, const QList<File> &files)
+{
+    // The limits apply to all files of the message.
+    QList<qint64> automaticFileIds;
+    if (const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid); rosterItem && rosterItem->automaticDownloadsEnabled()) {
+        automaticFileIds = automaticallyDownloadedFileIds(message.files);
+    }
+
+    QList<qint64> skippedFileIds;
+    for (const auto &file : files) {
+        if (automaticFileIds.contains(file.id)) {
+            if (!file.locallyAvailable()) {
+                startDownload(message.chatJid, message.id, file, true);
+            }
+            continue;
+        }
+        if (file.transferState == File::TransferState::Pending) {
+            skippedFileIds.append(file.id);
+        }
+    }
+
+    // not downloaded by downloadPendingFiles() either
+    updateTransferStates(message.chatJid, message.referenceId(), skippedFileIds, File::TransferState::Done);
+}
+
+void FileSharingController::updateFiles(const QString &chatJid,
+                                        const QString &messageId,
+                                        const QList<qint64> &fileIds,
+                                        std::function<void(File &)> update,
+                                        const QString &error)
+{
+    if (fileIds.isEmpty()) {
+        return;
+    }
+
+    MessageDb::instance()->updateMessage(m_accountSettings->jid(), chatJid, messageId, [fileIds, update = std::move(update), error](Message &message) {
+        for (auto &file : message.files) {
+            if (fileIds.contains(file.id)) {
+                update(file);
+            }
+        }
+
+        if (!error.isEmpty()) {
+            message.errorText = tr("Transfer failed: %1", "%1 is an error message").arg(error);
+        } else if (std::ranges::none_of(message.files, [](const File &file) {
+                       return file.transferState == File::TransferState::Failed;
+                   })) {
+            // Canceling is no error but a normal action of the user.
+            message.errorText.clear();
+        }
+    });
+}
+
+void FileSharingController::updateTransferStates(const QString &chatJid,
+                                                 const QString &messageId,
+                                                 const QList<qint64> &fileIds,
+                                                 File::TransferState state,
+                                                 const QString &error)
+{
+    updateFiles(
         chatJid,
         messageId,
-        [fileId,
-         errorText = error.description,
-         canceled = error.isNetworkError() && error.value<QNetworkReply::NetworkError>() == QNetworkReply::OperationCanceledError,
-         canceledByUser = progress.canceledByUser,
-         handleFailure](Message &message) {
-            auto it = find_if(message.files, [fileId](const auto &file) {
-                return file.id == fileId;
-            });
+        fileIds,
+        [state](File &file) {
+            file.transferState = state;
+        },
+        error);
+}
 
-            if (it != message.files.end()) {
-                if (canceledByUser) {
-                    // Canceling is no error but a normal action of the user.
-                    it->transferState = File::TransferState::CanceledByUser;
+void FileSharingController::stopTransfers()
+{
+    // Nothing is transferred for a disabled account. The transfers are started again once it is
+    // enabled and connected. The maps are copied, since finished transfers are removed from them.
+    m_retryAttempts.clear();
 
-                    if (std::ranges::none_of(message.files, [](const File &file) {
-                            return file.transferState == File::TransferState::Failed;
-                        })) {
-                        message.errorText.clear();
-                    }
-                } else if (canceled) {
-                    // The file transfer is started again once connected to the server.
-                    it->transferState = File::TransferState::Pending;
-                } else {
-                    it->transferState = File::TransferState::Failed;
-                    message.errorText = tr("Transfer failed: %1", "%1 is an error message").arg(errorText);
-                    handleFailure();
-                }
-            }
-        });
+    for (auto [key, sending] : std::map(m_sendings)) {
+        sending.handle.cancel();
+    }
+    for (auto [fileId, download] : std::unordered_map(m_downloads)) {
+        download.handle.cancel();
+    }
 }
 
 #include "moc_FileSharingController.cpp"
