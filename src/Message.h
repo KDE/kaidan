@@ -126,10 +126,7 @@ public:
     {
         return mimeType.name();
     }
-    [[nodiscard]] QString mimeTypeIcon() const
-    {
-        return mimeType.genericIconName();
-    }
+    [[nodiscard]] QString mimeTypeIcon() const;
     [[nodiscard]] qint64 _size() const
     {
         return size.value_or(-1);

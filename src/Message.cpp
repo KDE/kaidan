@@ -155,6 +155,11 @@ QString File::details() const
     return QStringLiteral("%1, %2").arg(sizeText, dateTime);
 }
 
+QString File::mimeTypeIcon() const
+{
+    return MediaUtils::iconName(mimeType);
+}
+
 QString File::formattedSize() const
 {
     if (size) {

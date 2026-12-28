@@ -13,6 +13,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QImage>
 #include <QImageReader>
 #include <QMimeType>
@@ -80,11 +81,10 @@ static QList<QMimeType> mimeTypes(const QList<QMimeType> &types, const QString &
 
 static QString iconName(const QList<QMimeType> &types)
 {
-    if (!types.isEmpty()) {
-        for (const QMimeType &type : types) {
-            const QString name = type.genericIconName();
-
-            if (!name.isEmpty()) {
+    for (const QMimeType &type : types) {
+        // Not every icon theme has the generic icons (e.g., Breeze has no "application-x-generic").
+        for (const QString &name : {type.iconName(), type.genericIconName()}) {
+            if (QIcon::hasThemeIcon(name)) {
                 return name;
             }
         }
@@ -255,6 +255,11 @@ QMimeType MediaUtils::mimeType(const QUrl &url)
     }
 
     return mimeType(url.fileName());
+}
+
+QString MediaUtils::iconName(const QMimeType &mimeType)
+{
+    return ::iconName({mimeType});
 }
 
 QString MediaUtils::iconName(const QString &filePath)

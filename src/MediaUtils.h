@@ -64,6 +64,7 @@ public:
     Q_INVOKABLE static QMimeType mimeType(const QByteArray &data);
     Q_INVOKABLE static QMimeType mimeType(const QString &filePath);
     Q_INVOKABLE static QMimeType mimeType(const QUrl &url);
+    static QString iconName(const QMimeType &mimeType);
     Q_INVOKABLE static QString iconName(const QString &filePath);
     Q_INVOKABLE static QString iconName(const QUrl &url);
 
