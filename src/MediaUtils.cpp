@@ -43,7 +43,7 @@ QString fileNameTimestamp(const QDateTime &dateTime)
 
 QUrl newFileUrl(const QString &directoryPath, const QString &fileExtension)
 {
-    QDir().mkdir(directoryPath);
+    QDir().mkpath(directoryPath);
     return MediaUtils::localFileUrl(FILE_PATH.arg(directoryPath, fileNameTimestamp(QDateTime::currentDateTimeUtc()), fileExtension));
 }
 
