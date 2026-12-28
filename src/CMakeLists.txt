@@ -273,14 +273,6 @@ if(ANDROID OR WIN32 OR APPLE)
     target_sources(libkaidancore PRIVATE "${CMAKE_SOURCE_DIR}/data/images/images.qrc")
 endif()
 
-# Set app icon
-include(ECMAddAppIcon)
-file(GLOB ICONS_SRCS "${CMAKE_SOURCE_DIR}/misc/app-icons/*kaidan.png")
-message(STATUS ${ICONS_SRCS})
-ecm_add_app_icon(KAIDAN_ICNS ICONS ${ICONS_SRCS})
-message(STATUS ${KAIDAN_ICNS})
-target_sources(libkaidancore PRIVATE ${KAIDAN_ICNS})
-
 ecm_create_qm_loader(libkaidancore kaidan_qt)
 
 target_link_libraries(libkaidancore PUBLIC

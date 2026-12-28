@@ -7,6 +7,12 @@ target_sources(${PROJECT_NAME} PRIVATE main.cpp)
 target_link_libraries(${PROJECT_NAME} Kaidan::Core Kaidan::Qml KF6::CoreAddons)
 ecm_create_qm_loader(${PROJECT_NAME} kaidan_qt)
 
+# Set the app icon.
+# It must be part of the executable, resources of static libraries are not linked on Windows.
+include(ECMAddAppIcon)
+file(GLOB ICONS_SRCS "${CMAKE_SOURCE_DIR}/misc/app-icons/*kaidan.png")
+ecm_add_app_icon(${PROJECT_NAME} ICONS ${ICONS_SRCS})
+
 ecm_qt_declare_logging_category(
     ${PROJECT_NAME}
     HEADER KaidanLog.h
