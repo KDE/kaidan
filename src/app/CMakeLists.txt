@@ -36,7 +36,14 @@ if(APPLE)
     if(IOS)
         set_target_properties(${PROJECT_NAME} PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/misc/ios/Info.plist)
     else()
-        set_target_properties(${PROJECT_NAME} PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/misc/macos/Info.plist)
+        set_target_properties(${PROJECT_NAME} PROPERTIES
+            MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/misc/macos/Info.plist
+            MACOSX_BUNDLE_BUNDLE_NAME "${APPLICATION_DISPLAY_NAME}"
+            MACOSX_BUNDLE_BUNDLE_VERSION "${VERSION_STRING}"
+            MACOSX_BUNDLE_SHORT_VERSION_STRING "${VERSION_STRING}"
+            MACOSX_BUNDLE_LONG_VERSION_STRING "${VERSION_STRING}"
+            MACOSX_BUNDLE_INFO_STRING "${APPLICATION_DISPLAY_NAME} ${VERSION_STRING}"
+        )
     endif()
 endif()
 
