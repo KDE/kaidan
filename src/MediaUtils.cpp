@@ -21,6 +21,7 @@
 #include <QPixmap>
 #include <QRegularExpression>
 #include <QTime>
+#include <QTimer>
 #include <QUrl>
 // KDE
 #include <KFileItem>
@@ -321,12 +322,17 @@ QUrl MediaUtils::openFile()
 
 void MediaUtils::openFileInFolder(const QUrl &fileUrl)
 {
-    auto *job = KIO::highlightInFileManager({fileUrl});
+    // On Windows, the file manager is opened via a shell function that processes pending events.
+    // If this method was called directly by a QML signal handler, the calling QML object (e.g., a context menu being closed) could be destroyed while its
+    // handler is still running and that would crash the application.
+    QTimer::singleShot(0, qApp, [fileUrl]() {
+        auto *job = KIO::highlightInFileManager({fileUrl});
 
-    QObject::connect(job, &KJob::result, job, [](KJob *job) {
-        if (job->error()) {
-            qCWarning(KAIDAN_CORE_LOG) << "Could not open file in folder:" << job->errorString();
-        }
+        QObject::connect(job, &KJob::result, job, [](KJob *job) {
+            if (job->error()) {
+                qCWarning(KAIDAN_CORE_LOG) << "Could not open file in folder:" << job->errorString();
+            }
+        });
     });
 }
 
