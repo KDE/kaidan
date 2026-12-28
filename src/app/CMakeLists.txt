@@ -36,6 +36,9 @@ endif()
 if (WIN32 OR (APPLE AND NOT IOS))
     target_link_libraries(${PROJECT_NAME} KF6::IconThemes)
 endif()
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME} KF6::ColorScheme)
+endif()
 
 # Set a custom plist file for the app bundle
 if(APPLE)

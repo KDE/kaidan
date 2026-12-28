@@ -55,6 +55,9 @@
 #if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
 #include <KIconTheme>
 #endif
+#ifdef Q_OS_WIN
+#include <KColorSchemeManager>
+#endif
 #ifdef Q_OS_UNIX
 #include <KSignalHandler>
 #endif
@@ -224,6 +227,11 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     // Breeze accesses it in its constructor and the icon theme lookup needs the platform theme.
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     QApplication::setStyle(QStringLiteral("breeze"));
+#endif
+
+#ifdef Q_OS_WIN
+    // Follow the light/dark setting of the system while running.
+    KColorSchemeManager::instance();
 #endif
 
     // Set the default icon theme.
