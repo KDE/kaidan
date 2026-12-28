@@ -19,6 +19,7 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFile>
+#include <QFont>
 #include <QIcon>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -229,6 +230,14 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     if (QIcon::fallbackThemeName().isEmpty()) {
         QIcon::setFallbackThemeName(QStringLiteral("breeze"));
     }
+
+    // "emoji" is a fontconfig alias that does not exist on other platforms.
+    // Without it, characters with text presentation by default (e.g., "☺") would not be shown as emojis.
+#if defined(Q_OS_MACOS)
+    QFont::insertSubstitution(QStringLiteral("emoji"), QStringLiteral("Apple Color Emoji"));
+#elif defined(Q_OS_WIN)
+    QFont::insertSubstitution(QStringLiteral("emoji"), QStringLiteral("Segoe UI Emoji"));
+#endif
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     // Set the window icon for X11.
