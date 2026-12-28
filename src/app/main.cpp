@@ -301,6 +301,12 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     };
 
     if (!sapp.isPrimaryInstance()) {
+#ifdef Q_OS_WIN
+        // Windows allows only the process started by the user to bring a window to the front.
+        // Pass that permission on to the running instance.
+        AllowSetForegroundWindow(ASFW_ANY);
+#endif
+
 #ifdef NDEBUG
         qCDebug(KAIDAN_LOG) << "Another instance of" << APPLICATION_DISPLAY_NAME << "is already running!";
         sapp.sendMessage(generateSingleApplicationMessage());
@@ -341,6 +347,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
         }
 
         mainController.receiveMessage(arguments, message[QLatin1String("working_dir")].toString());
+        Q_EMIT mainController.raiseWindowRequested();
     });
 #endif // !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 

@@ -130,6 +130,7 @@ Kirigami.ApplicationWindow {
 
 		function onRaiseWindowRequested() {
 			if (!root.active) {
+				Utils.restoreMinimizedWindow(root)
 				root.raise()
 				root.requestActivate()
 			}
