@@ -15,6 +15,13 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QWindow>
+// Windows
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 // QXmpp
 #include <QXmppColorGeneration.h>
 #include <QXmppUri.h>
@@ -259,11 +266,35 @@ QString QmlUtils::osmUserAgent()
     return u"" APPLICATION_NAME + QChar(u'/') + u"" VERSION_STRING;
 }
 
-void QmlUtils::restoreMinimizedWindow(QWindow *window)
+void QmlUtils::bringWindowToFront(QWindow *window)
 {
     if (const auto states = window->windowStates(); states.testFlag(Qt::WindowMinimized)) {
         window->setWindowStates(states & ~Qt::WindowStates(Qt::WindowMinimized));
     }
+
+#ifdef Q_OS_WIN
+    // Windows only lets the process that received the last user input bring a window to the front.
+    // Clicks on notifications are received by another process and would only make the taskbar entry blink.
+    // That is avoided by temporarily sharing the input state with the foreground window.
+    const auto currentThread = GetCurrentThreadId();
+    const auto foregroundThread = GetWindowThreadProcessId(GetForegroundWindow(), nullptr);
+    const bool attached = foregroundThread && foregroundThread != currentThread && AttachThreadInput(foregroundThread, currentThread, TRUE);
+
+    if (attached) {
+        const auto handle = reinterpret_cast<HWND>(window->winId());
+        SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetWindowPos(handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+#endif
+
+    window->raise();
+    window->requestActivate();
+
+#ifdef Q_OS_WIN
+    if (attached) {
+        AttachThreadInput(foregroundThread, currentThread, FALSE);
+    }
+#endif
 }
 
 QString QmlUtils::geoUri(const QGeoCoordinate &coordinate)
