@@ -7,7 +7,6 @@
 // Qt
 #include <QBuffer>
 #include <QClipboard>
-#include <QDir>
 #include <QFuture>
 #include <QGuiApplication>
 #include <QIcon>
@@ -211,8 +210,7 @@ QFuture<std::optional<QXmppFileSharingManager::MetadataThumbnail>> ImageProvider
 
 QUrl ImageProvider::generatedLocalFileImageUrl(const QString &localFilePath)
 {
-    // Backslashes would be percent-encoded within the URL and not be decoded for loading the image.
-    return generatedImageUrl(LOCAL_FILE_PATH_SEGMENT, QDir::fromNativeSeparators(localFilePath));
+    return generatedImageUrl(LOCAL_FILE_PATH_SEGMENT, QString::fromLatin1(QUrl::toPercentEncoding(localFilePath, "/:")));
 }
 
 QUrl ImageProvider::generatedIconImageUrl(const QString &name)
@@ -267,11 +265,13 @@ QFuture<QImage> ImageProvider::generateImage(const QString &id, const QSize &req
     const QString value = id.section(SEPARATOR, 1);
 
     if (key == LOCAL_FILE_PATH_SEGMENT) {
-        if (isImageOrVideo(value)) {
-            return generateLocalFileImage(value, std::max(requestedEdgePixelCount, VIDEO_THUMBNAIL_EDGE_PIXEL_COUNT), devicePixelRatio, context);
+        const auto localFilePath = QUrl::fromPercentEncoding(value.toUtf8());
+
+        if (isImageOrVideo(localFilePath)) {
+            return generateLocalFileImage(localFilePath, std::max(requestedEdgePixelCount, VIDEO_THUMBNAIL_EDGE_PIXEL_COUNT), devicePixelRatio, context);
         }
 
-        return generateIconImage(MediaUtils::iconName(value), requestedEdgePixelCount, devicePixelRatio);
+        return generateIconImage(MediaUtils::iconName(localFilePath), requestedEdgePixelCount, devicePixelRatio);
     } else if (key == BASE64_PATH_SEGMENT) {
         return generateBase64Image(value.toLatin1());
     } else if (key == ICON_PATH_SEGMENT) {
