@@ -15,6 +15,7 @@ class QJSEngine;
 class QQmlEngine;
 
 class QGeoCoordinate;
+class QWindow;
 
 const auto MESSAGE_BUBBLE_PADDING_CHARACTER = u'⠀';
 
@@ -61,6 +62,11 @@ public:
     static QChar groupChatUserMentionSeparator();
 
     Q_INVOKABLE static QString systemCountryCode();
+
+    /**
+     * Restores a minimized window to its previous state (e.g., maximized).
+     */
+    Q_INVOKABLE static void restoreMinimizedWindow(QWindow *window);
 
     /**
      * Returns a URL to a given resource file name

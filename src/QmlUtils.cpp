@@ -14,6 +14,7 @@
 #include <QImage>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QWindow>
 // QXmpp
 #include <QXmppColorGeneration.h>
 #include <QXmppUri.h>
@@ -256,6 +257,13 @@ QColor QmlUtils::userColor(const QString &id, const QString &name)
 QString QmlUtils::osmUserAgent()
 {
     return u"" APPLICATION_NAME + QChar(u'/') + u"" VERSION_STRING;
+}
+
+void QmlUtils::restoreMinimizedWindow(QWindow *window)
+{
+    if (const auto states = window->windowStates(); states.testFlag(Qt::WindowMinimized)) {
+        window->setWindowStates(states & ~Qt::WindowStates(Qt::WindowMinimized));
+    }
 }
 
 QString QmlUtils::geoUri(const QGeoCoordinate &coordinate)
