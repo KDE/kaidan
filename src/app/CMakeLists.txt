@@ -36,7 +36,7 @@ endif()
 if (WIN32 OR (APPLE AND NOT IOS))
     target_link_libraries(${PROJECT_NAME} KF6::IconThemes)
 endif()
-if (WIN32)
+if (WIN32 OR (APPLE AND NOT IOS))
     target_link_libraries(${PROJECT_NAME} KF6::ColorScheme)
 endif()
 

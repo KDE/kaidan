@@ -29,6 +29,7 @@
 #include <QQmlExtensionPlugin>
 #include <QQuickStyle>
 #include <QRegularExpression>
+#include <QStyleHints>
 #include <QTranslator>
 #include <QWindow>
 #include <QtLogging>
@@ -55,7 +56,7 @@
 #if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
 #include <KIconTheme>
 #endif
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
 #include <KColorSchemeManager>
 #endif
 #ifdef Q_OS_UNIX
@@ -229,9 +230,25 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     QApplication::setStyle(QStringLiteral("breeze"));
 #endif
 
-#ifdef Q_OS_WIN
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     // Follow the light/dark setting of the system while running.
     KColorSchemeManager::instance();
+
+    // KColorSchemeManager takes the KDE_COLOR_SCHEME_PATH set by itself on
+    // startup for a scheme of the platform theme. Thus, it does not apply
+    // the dark scheme on changes but only resets the palette.
+    // Reapply the automatic scheme after its own handler until
+    // frameworks/kcolorscheme!78 is available.
+    QObject::connect(
+        app.styleHints(),
+        &QStyleHints::colorSchemeChanged,
+        &app,
+        [] {
+            qApp->setProperty("KDE_COLOR_SCHEME_PATH", QString());
+            KColorSchemeManager::instance()->setAutosaveChanges(false);
+            KColorSchemeManager::instance()->activateSchemeId({});
+        },
+        Qt::QueuedConnection);
 #endif
 
     // Set the default icon theme.

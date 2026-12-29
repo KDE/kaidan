@@ -63,7 +63,7 @@ if (WIN32 OR (APPLE AND NOT IOS))
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS IconThemes)
 endif()
 # KColorScheme switches between the light and dark Breeze colors.
-if (WIN32)
+if (WIN32 OR (APPLE AND NOT IOS))
     find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS ColorScheme)
 endif()
 if (NOT ANDROID)
