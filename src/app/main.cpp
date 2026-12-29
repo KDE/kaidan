@@ -53,10 +53,10 @@
 #if __has_include("KWindowSystem")
 #include <KWindowSystem>
 #endif
-#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 #include <KIconTheme>
 #endif
-#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
 #include <KColorSchemeManager>
 #endif
 #ifdef Q_OS_UNIX
@@ -196,8 +196,11 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     Q_INIT_RESOURCE(images);
 #endif
 
-#if defined(Q_OS_WINDOWS) || defined(Q_OS_MACOS)
-    // Use the bundled Breeze icons since there is no system icon theme.
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    // Use the Breeze icons recolored for the current palette.
+    // That is needed on Windows and macOS since there is no system icon theme
+    // and on other platforms if the KDE platform theme is not used.
+    // With the KDE platform theme, nothing is changed.
     KIconTheme::initTheme();
 #endif
 
@@ -230,8 +233,12 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     QApplication::setStyle(QStringLiteral("breeze"));
 #endif
 
-#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     // Follow the light/dark setting of the system while running.
+    // Without the KDE platform theme, Kirigami would otherwise use the light
+    // Breeze colors while Qt's palette follows the system.
+    // The manager does nothing if the KDE platform theme is used.
+    const bool platformThemeScheme = !app.property("KDE_COLOR_SCHEME_PATH").toString().isEmpty();
     KColorSchemeManager::instance();
 
     // KColorSchemeManager takes the KDE_COLOR_SCHEME_PATH set by itself on
@@ -239,16 +246,18 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     // the dark scheme on changes but only resets the palette.
     // Reapply the automatic scheme after its own handler until
     // frameworks/kcolorscheme!78 is available.
-    QObject::connect(
-        app.styleHints(),
-        &QStyleHints::colorSchemeChanged,
-        &app,
-        [] {
-            qApp->setProperty("KDE_COLOR_SCHEME_PATH", QString());
-            KColorSchemeManager::instance()->setAutosaveChanges(false);
-            KColorSchemeManager::instance()->activateSchemeId({});
-        },
-        Qt::QueuedConnection);
+    if (!platformThemeScheme) {
+        QObject::connect(
+            app.styleHints(),
+            &QStyleHints::colorSchemeChanged,
+            &app,
+            [] {
+                qApp->setProperty("KDE_COLOR_SCHEME_PATH", QString());
+                KColorSchemeManager::instance()->setAutosaveChanges(false);
+                KColorSchemeManager::instance()->activateSchemeId({});
+            },
+            Qt::QueuedConnection);
+    }
 #endif
 
     // Set the default icon theme.

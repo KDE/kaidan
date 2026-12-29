@@ -58,13 +58,11 @@ if(NOT WIN32 AND NOT APPLE)
 endif()
 
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons KIO Kirigami ItemModels Prison)
-# KIconThemes provides the bundled Breeze icon theme on platforms without a system icon theme.
-if (WIN32 OR (APPLE AND NOT IOS))
-    find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS IconThemes)
-endif()
-# KColorScheme switches between the light and dark Breeze colors.
-if (WIN32 OR (APPLE AND NOT IOS))
-    find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS ColorScheme)
+# KIconThemes provides the Breeze icon theme recolored for the current palette
+# and KColorScheme switches between the light and dark Breeze colors.
+# Both are needed without the KDE platform theme.
+if (NOT ANDROID AND NOT IOS)
+    find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS IconThemes ColorScheme)
 endif()
 if (NOT ANDROID)
    find_package(KF6 ${KF_MIN_VERSION} OPTIONAL_COMPONENTS Crash)
