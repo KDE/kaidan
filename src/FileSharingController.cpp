@@ -189,7 +189,7 @@ QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSh
     // during the new one.
     updateTransferStates(chatJid, messageId, fileIds, File::TransferState::Transferring);
 
-    m_sendings.emplace(key, Transfer{sending});
+    m_sendings.emplace(key, SendingTransfer{sending, fileIds, {}});
 
     // The notifiers live as long as the coroutine, i.e., until the result is reported.
     std::vector<QPropertyNotifier> notifiers;
@@ -226,16 +226,22 @@ QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSh
 
     // Errors are reported with the result.
     bool messageSent = !handleMessageResult;
+    // unset if the message had already been sent with all files
+    std::optional<QXmppMessage> sentStanza;
     if (!messageSent) {
         if (auto sentMessage = co_await sending.sentMessage().withContext(this)) {
             messageSent = true;
-            storeSentMetadata(chatJid, messageId, fileIds, sentMessage->message());
+            sentStanza = sentMessage->message();
+            storeSentMetadata(chatJid, messageId, fileIds, *sentStanza);
             handleMessageResult(std::move(*sentMessage));
+        } else if (const auto unconfirmedMessage = sending.unconfirmedMessage()) {
+            // The recipients may have received the message.
+            storeSentMetadata(chatJid, messageId, fileIds, *unconfirmedMessage);
         }
     }
 
     auto result = co_await sending.result().withContext(this);
-    const bool canceledByUser = m_sendings.at(key).canceledByUser;
+    const auto canceledFileIds = m_sendings.at(key).canceledFileIds;
     m_sendings.erase(key);
 
     for (const auto fileId : fileIds) {
@@ -245,10 +251,6 @@ QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSh
     using SendingFile = QXmpp::FileSharing::SendingFile;
     using TransferError = QXmpp::FileSharing::TransferError;
 
-    // Files whose sources are sent are already done. Uploaded files of a message that has not been
-    // sent are sent with it once it is sent again.
-    QList<qint64> uploadedFileIds;
-    QList<qint64> unsentFileIds;
     // The errors why sources have not been sent: the error of the result if nothing has been sent,
     // otherwise those of the files.
     QList<TransferError> errors;
@@ -256,42 +258,48 @@ QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSh
         errors.append(*error);
     }
 
+    // Files whose sources are sent are already done. Uploaded files of a message that has not been
+    // sent are sent with it once it is sent again.
+    QList<qint64> uploadedFileIds;
+    QList<qint64> unsentFileIds;
+    QList<qint64> storedCanceledFileIds;
+    // canceled files that are not contained in the sent message
+    QList<qint64> unknownFileIds;
+    // Sending stopped because the account has been disabled is continued once it is enabled again.
+    bool stopped = std::holds_alternative<QXmpp::Cancelled>(result);
+
     for (qsizetype i = 0; i < files.size(); i++) {
         const auto &file = files.at(i);
-        if (file.state().value() == SendingFile::State::Sent) {
+        const auto fileId = fileIds.at(i);
+        const auto state = file.state().value();
+
+        if (state == SendingFile::State::Sent) {
             continue;
         }
-        (file.uploaded().value() && !messageSent ? uploadedFileIds : unsentFileIds).append(fileIds.at(i));
-        if (messageSent) {
-            if (auto error = file.error()) {
-                errors.append(std::move(*error));
+        if (state == SendingFile::State::Cancelled) {
+            if (canceledFileIds.contains(fileId)) {
+                storedCanceledFileIds.append(fileId);
+                if (sentStanza && !std::ranges::contains(sentStanza->sharedFiles(), file.id(), &QXmppFileShare::id)) {
+                    unknownFileIds.append(fileId);
+                }
+                continue;
             }
+            stopped = true;
+        }
+
+        (file.uploaded().value() && !messageSent ? uploadedFileIds : unsentFileIds).append(fileId);
+        if (auto error = file.error(); error && messageSent) {
+            errors.append(std::move(*error));
         }
     }
 
     updateTransferStates(chatJid, messageId, uploadedFileIds, File::TransferState::Done);
-
-    // Files are only canceled by canceling the sending, which is never retried.
-    if (canceledByUser) {
-        m_retryAttempts.erase(key);
-        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::CanceledByUser);
-        handleCanceledFiles(chatJid, messageId);
-        co_return;
-    }
-
-    // Sending stopped because the account has been disabled is continued once it is enabled again.
-    const bool canceled = std::holds_alternative<QXmpp::Cancelled>(result) || std::ranges::any_of(files, [](const SendingFile &file) {
-                              return file.state().value() == SendingFile::State::Cancelled;
-                          });
-    if (canceled) {
-        m_retryAttempts.erase(key);
-        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Pending);
-        co_return;
+    if (!storedCanceledFileIds.isEmpty()) {
+        storeCanceledFiles(chatJid, messageId, storedCanceledFileIds, unknownFileIds);
     }
 
     // Sending is retried unless it failed for a reason that does not go away by itself.
-    const bool retry = (!messageSent || !unsentFileIds.isEmpty()) && all_of(errors, &TransferError::isTemporary);
-    if (retry) {
+    if (!stopped && (!messageSent || !unsentFileIds.isEmpty()) && all_of(errors, &TransferError::isTemporary)) {
         updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Pending);
         qCDebug(KAIDAN_CORE_LOG) << "Sending files is retried:" << (errors.isEmpty() ? QString() : errors.constFirst().description);
         retryLater(message, messageSent ? MessageResultHandler{} : std::move(handleMessageResult));
@@ -300,6 +308,10 @@ QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSh
 
     m_retryAttempts.erase(key);
 
+    if (stopped) {
+        updateTransferStates(chatJid, messageId, unsentFileIds, File::TransferState::Pending);
+        co_return;
+    }
     if (errors.isEmpty()) {
         co_return;
     }
@@ -339,22 +351,51 @@ QFuture<void> FileSharingController::retryLater(Message original, MessageResultH
         co_return;
     }
 
+    // canceled while waiting
+    message->files.removeIf([](const File &file) {
+        return file.transferState == File::TransferState::CanceledByUser;
+    });
+
     if (message->isSent()) {
         attachSources(*message);
     } else if (message->deliveryState == Enums::DeliveryState::Pending && handleMessageResult) {
         // The stored files contain the uploads finished in the meantime.
         message->encryption = original.encryption;
         message->receiptRequested = original.receiptRequested;
-        sendMessageWithFiles(*message, message->createStanza(), std::move(handleMessageResult));
+        if (message->files.isEmpty()) {
+            m_clientController->xmppClient()->sendMessage(message->createStanza()).then(this, std::move(handleMessageResult));
+        } else {
+            sendMessageWithFiles(*message, message->createStanza(), std::move(handleMessageResult));
+        }
     }
 }
 
-QFuture<void> FileSharingController::handleCanceledFiles(QString chatJid, QString messageId)
+QFuture<void> FileSharingController::storeCanceledFiles(QString chatJid, QString messageId, QList<qint64> fileIds, QList<qint64> unsentFileIds)
 {
+    auto isCanceled = [](const File &file) {
+        return file.transferOutgoing && file.transferState == File::TransferState::CanceledByUser;
+    };
+    // The message has no content anymore. Its recipients would wait for files that are never sent.
+    auto isEmpty = [isCanceled](const Message &message) {
+        return message.body().isEmpty() && !message.files.isEmpty() && all_of(message.files, isCanceled);
+    };
+
+    MessageDb::instance()->updateMessage(m_accountSettings->jid(), chatJid, messageId, [fileIds, unsentFileIds, isEmpty](Message &message) {
+        for (auto &file : message.files) {
+            if (fileIds.contains(file.id)) {
+                file.transferState = File::TransferState::CanceledByUser;
+            }
+        }
+        // An empty message is removed as a whole.
+        if (!isEmpty(message)) {
+            message.files.removeIf([&, isSent = message.isSent()](const File &file) {
+                return isSent ? unsentFileIds.contains(file.id) : fileIds.contains(file.id);
+            });
+        }
+    });
+
     const auto message = co_await withContext(MessageDb::instance()->fetchMessage(m_accountSettings->jid(), chatJid, messageId), this);
-    if (message && std::ranges::any_of(message->files, [](const File &file) {
-            return file.transferOutgoing && file.transferState == File::TransferState::CanceledByUser;
-        })) {
+    if (message && isEmpty(*message)) {
         Q_EMIT allFilesCanceled(*message);
     }
 }
@@ -410,7 +451,7 @@ QFuture<void> FileSharingController::download(QString chatJid, QString messageId
                                          .useThirdPartySources = true,
                                      };
     auto download = m_manager->downloadFile(file.stored, SystemUtils::downloadDirectory(), options);
-    m_downloads.insert_or_assign(fileId, Transfer{download});
+    m_downloads.insert_or_assign(fileId, DownloadTransfer{download});
     FileProgressCache::instance().add(fileId, {download.bytesTransferred(), download.bytesTotal()});
 
     const auto result = co_await download.result().withContext(this);
@@ -454,29 +495,55 @@ QFuture<void> FileSharingController::download(QString chatJid, QString messageId
 
 void FileSharingController::cancelTransfer(const QString &chatJid, const QString &messageId, const File &file)
 {
-    // Sending all files of the message is canceled, also a retry waiting for its time.
-    m_retryAttempts.erase({chatJid, messageId});
-
-    if (const auto itr = m_sendings.find({chatJid, messageId}); itr != m_sendings.end()) {
-        itr->second.cancel();
+    if (m_sendings.contains({chatJid, messageId})) {
+        cancelSending(chatJid, messageId, file.id);
     } else if (const auto itr = m_downloads.find(file.id); itr != m_downloads.end()) {
-        itr->second.cancel();
-    } else {
+        // The handle is copied, since the download may be removed while it is canceled.
+        auto handle = itr->second.handle;
+        itr->second.canceledByUser = true;
+        handle.cancel();
+    } else if (file.transferOutgoing) {
         // not running, e.g., while waiting for a retry
-        MessageDb::instance()->updateMessage(m_accountSettings->jid(),
-                                             chatJid,
-                                             messageId,
-                                             [fileId = file.id, outgoing = file.transferOutgoing](Message &message) {
-                                                 for (auto &file : message.files) {
-                                                     if (outgoing ? file.transferState != File::TransferState::Done : file.id == fileId) {
-                                                         file.transferState = File::TransferState::CanceledByUser;
-                                                     }
-                                                 }
-                                             });
+        storeCanceledFiles(chatJid, messageId, {file.id});
+    } else {
+        updateTransferStates(chatJid, messageId, {file.id}, File::TransferState::CanceledByUser);
+    }
+}
 
-        if (file.transferOutgoing) {
-            handleCanceledFiles(chatJid, messageId);
-        }
+void FileSharingController::cancelSending(const QString &chatJid, const QString &messageId, qint64 fileId)
+{
+    using State = QXmpp::FileSharing::SendingFile::State;
+
+    const auto key = std::pair{chatJid, messageId};
+    auto &transfer = m_sendings.at(key);
+    const auto index = transfer.fileIds.indexOf(fileId);
+    if (index < 0) {
+        return;
+    }
+
+    // The handle is copied, since the transfer may be removed while it is canceled.
+    auto sending = transfer.handle;
+    const auto files = sending.files();
+    auto file = files.at(index);
+    const auto previouslyCanceledFileIds = transfer.canceledFileIds;
+    transfer.canceledFileIds.append(fileId);
+
+    bool canceled = file.cancel();
+    // The only file left of a message without a text can not be canceled on its own.
+    if (!canceled && file.state().value() != State::Cancelled
+        && std::ranges::count_if(files,
+                                 [](const auto &other) {
+                                     return other.state().value() != State::Cancelled;
+                                 })
+            == 1) {
+        canceled = sending.cancel();
+    }
+
+    if (canceled) {
+        updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::CanceledByUser);
+    } else if (const auto itr = m_sendings.find(key); itr != m_sendings.end()) {
+        // e.g., because the sources are already being sent
+        itr->second.canceledFileIds = previouslyCanceledFileIds;
     }
 }
 

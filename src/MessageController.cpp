@@ -386,8 +386,7 @@ void MessageController::handleAllFilesCanceled(const Message &message)
         return;
     }
 
-    // The whole message is removed, as its text is only meaningful with its files and the
-    // recipients would wait for files that are never sent otherwise.
+    // The message has no text. The recipients would wait for files that are never sent otherwise.
     if (message.isSent()) {
         retractMessage(message);
     } else {

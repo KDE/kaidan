@@ -45,7 +45,7 @@ public:
     QFuture<void> attachPendingFiles();
     // Uploads the files of a sent message that have not been sent yet.
     void attachSources(const Message &message);
-    // Emitted after the user canceled sending all files of a message.
+    // Emitted after the user canceled sending all files of a message without a text.
     Q_SIGNAL void allFilesCanceled(const Message &message);
 
     // Returns the IDs of the files of a message that are downloaded without a request by the user.
@@ -61,7 +61,10 @@ private:
     // Coroutines take their parameters by value, since references would dangle after co_await.
     QFuture<void> trackSending(Message message, QXmpp::FileSharing::Sending sending, MessageResultHandler handleMessageResult);
     QFuture<void> retryLater(Message original, MessageResultHandler handleMessageResult);
-    QFuture<void> handleCanceledFiles(QString chatJid, QString messageId);
+    void cancelSending(const QString &chatJid, const QString &messageId, qint64 fileId);
+    // Stores that the user canceled sending files. Files that are not contained in the sent message
+    // are removed from it. unsentFileIds are such files if the message has already been sent.
+    QFuture<void> storeCanceledFiles(QString chatJid, QString messageId, QList<qint64> fileIds, QList<qint64> unsentFileIds = {});
     // An automatic download is not started by the user, so its size is limited.
     void startDownload(const QString &chatJid, const QString &messageId, const File &file, bool automatic, bool localNetworkAllowed = false);
     QFuture<void> download(QString chatJid, QString messageId, File file, bool automatic, bool localNetworkAllowed);
@@ -81,23 +84,16 @@ private:
     // Downloads those of the received files that are downloaded automatically.
     void downloadReceivedFiles(const Message &message, const QList<File> &files);
 
-    // Transfer of a message's files or of a downloaded file.
-    template<typename Handle>
-    struct Transfer {
-        Handle handle;
+    struct DownloadTransfer {
+        QXmpp::FileSharing::Download handle;
         bool canceledByUser = false;
+    };
 
-        void cancel()
-        {
-            canceledByUser = true;
-            // The handle is copied, since the transfer may be removed while it is canceled.
-            auto copiedHandle = handle;
-            if (!copiedHandle.cancel()) {
-                // Nothing has been canceled and the transfer is not removed, e.g., because the
-                // message is already being sent.
-                canceledByUser = false;
-            }
-        }
+    struct SendingTransfer {
+        QXmpp::FileSharing::Sending handle;
+        // in the order of the files of the handle
+        QList<qint64> fileIds;
+        QList<qint64> canceledFileIds;
     };
 
     AccountSettings *const m_accountSettings;
@@ -108,9 +104,9 @@ private:
     QXmpp::Disco::ServicesWatch<QXmppHttpUploadService> m_uploadServicesWatch;
     QPropertyNotifier m_uploadServicesNotifier;
     // by chat JID and message ID
-    std::map<std::pair<QString, QString>, Transfer<QXmpp::FileSharing::Sending>> m_sendings;
+    std::map<std::pair<QString, QString>, SendingTransfer> m_sendings;
     // number of the last attempt to send the files of a message again
     std::map<std::pair<QString, QString>, int> m_retryAttempts;
     // by file ID
-    std::unordered_map<qint64, Transfer<QXmpp::FileSharing::Download>> m_downloads;
+    std::unordered_map<qint64, DownloadTransfer> m_downloads;
 };
