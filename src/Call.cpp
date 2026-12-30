@@ -279,14 +279,20 @@ void Call::setUpVideoStream(QXmppCallStream *stream)
     stream->setReceivePadCallback([this, pipeline](GstPad *receivePad) {
         QQuickWindow *rootObject = static_cast<QQuickWindow *>(QGuiApplication::topLevelWindows().first());
 
-        // The video item is missing if the GStreamer plugin qml6glsink providing its QML module is not installed.
+        // The video item is missing if the GStreamer plugin providing its QML module is not installed.
         auto *contactVideoItem = rootObject->findChild<QQuickItem *>("callPageContactCameraArea");
         if (!contactVideoItem) {
             qCWarning(KAIDAN_CORE_LOG) << "Could not set up video playback: Video item is not available";
             return;
         }
 
-        GstElement *output = gst_parse_bin_from_description("videoconvert ! glupload ! qml6glsink name=contactVideoSink", true, nullptr);
+#ifdef Q_OS_WIN
+        // Qt Quick renders with Direct3D 11 on Windows while qml6glsink needs OpenGL.
+        constexpr auto videoSinkDescription = "videoconvert ! qml6d3d11sink name=contactVideoSink";
+#else
+        constexpr auto videoSinkDescription = "videoconvert ! glupload ! qml6glsink name=contactVideoSink";
+#endif
+        GstElement *output = gst_parse_bin_from_description(videoSinkDescription, true, nullptr);
         if (!output) {
             qCWarning(KAIDAN_CORE_LOG) << "Could not set up video playback: GStreamer elements are not available";
             return;

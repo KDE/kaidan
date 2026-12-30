@@ -64,6 +64,7 @@ set(KAIDAN_QML_FILES
     elements/BusyIndicatorFormButton.qml
     elements/Button.qml
     elements/CallVideoItem.qml
+    elements/CallVideoItemD3D11.qml
     elements/CameraArea.qml
     elements/CameraStatus.qml
     elements/CenteredAdaptiveButton.qml

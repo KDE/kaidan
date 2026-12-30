@@ -413,9 +413,14 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
         qputenv("GST_PLUGIN_SYSTEM_PATH_1_0", QFile::encodeName(path));
     }
 
-    // Allow importing org.freedesktop.gstreamer.Qt6GLVideoItem and using GstGLQt6VideoItem in QML.
     gst_init(&argc, &argv);
+#ifdef Q_OS_WIN
+    // Allow importing org.freedesktop.gstreamer.Qt6D3D11VideoItem and using GstD3D11Qt6VideoItem in QML.
+    gst_element_factory_make("qml6d3d11sink", NULL);
+#else
+    // Allow importing org.freedesktop.gstreamer.Qt6GLVideoItem and using GstGLQt6VideoItem in QML.
     gst_element_factory_make("qml6glsink", NULL);
+#endif
 
     engine.loadFromModule(APPLICATION_ID, u"Main");
     if (engine.rootObjects().isEmpty()) {

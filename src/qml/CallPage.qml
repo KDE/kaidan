@@ -54,7 +54,7 @@ Kirigami.Page {
 	// In that case, only video playback is unavailable.
 	Loader {
 		id: contactCameraArea
-		source: "elements/CallVideoItem.qml"
+		source: Qt.platform.os === "windows" ? "elements/CallVideoItemD3D11.qml" : "elements/CallVideoItem.qml"
 		visible: status === Loader.Ready && MainController.activeCall && MainController.activeCall.videoPlaybackActive
 		anchors.fill: parent
 	}
