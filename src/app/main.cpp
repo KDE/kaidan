@@ -205,7 +205,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
 #endif
 
     // name, display name, description
-    QGuiApplication::setApplicationName(QStringLiteral(APPLICATION_NAME));
+    QGuiApplication::setApplicationName(QStringLiteral(APPLICATION_NAME) + qEnvironmentVariable("KAIDAN_TEST_PROFILE"));
     QGuiApplication::setApplicationDisplayName(QStringLiteral(APPLICATION_DISPLAY_NAME));
     QGuiApplication::setApplicationVersion(QStringLiteral(VERSION_STRING));
     QGuiApplication::setDesktopFileName(QStringLiteral(APPLICATION_ID));
