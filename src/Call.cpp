@@ -230,7 +230,14 @@ void Call::setUpAudioStream(QXmppCallStream *stream)
 
     // Output receiving audio.
     stream->setReceivePadCallback([pipeline](GstPad *receivePad) {
-        GstElement *output = gst_parse_bin_from_description("audioresample ! audioconvert ! autoaudiosink", true, nullptr);
+        GstElement *output =
+            gst_parse_bin_from_description(qEnvironmentVariableIsSet("KAIDAN_TEST_AUDIO_OUT")
+                                               ? QByteArray("audioresample ! audioconvert ! audio/x-raw,format=S16LE,rate=48000,channels=1 ! filesink location="
+                                                            + qgetenv("KAIDAN_TEST_AUDIO_OUT"))
+                                                     .constData()
+                                               : "audioresample ! audioconvert ! autoaudiosink",
+                                           true,
+                                           nullptr);
 
         if (!gst_bin_add(GST_BIN(pipeline), output)) {
             qCFatal(KAIDAN_CORE_LOG) << "Could not add audio playback to pipeline";
@@ -248,7 +255,13 @@ void Call::setUpAudioStream(QXmppCallStream *stream)
 
     // Record and send microphone input.
     stream->setSendPadCallback([pipeline](GstPad *sendPad) {
-        GstElement *output = gst_parse_bin_from_description("autoaudiosrc ! audioconvert ! audioresample ! queue max-size-time=1000000", true, nullptr);
+        GstElement *output = gst_parse_bin_from_description(
+            qEnvironmentVariableIsSet("KAIDAN_TEST_FREQ")
+                ? QByteArray("audiotestsrc is-live=true freq=" + qgetenv("KAIDAN_TEST_FREQ") + " ! audioconvert ! audioresample ! queue max-size-time=1000000")
+                      .constData()
+                : "autoaudiosrc ! audioconvert ! audioresample ! queue max-size-time=1000000",
+            true,
+            nullptr);
 
         if (!gst_bin_add(GST_BIN(pipeline), output)) {
             qCFatal(KAIDAN_CORE_LOG) << "Could not add audio recorder to pipeline";
@@ -328,7 +341,13 @@ void Call::setUpVideoStream(QXmppCallStream *stream)
 #else
         constexpr auto videoSourceDescription = "v4l2src ! videoconvert";
 #endif
-        GstElement *input = gst_parse_bin_from_description(videoSourceDescription, true, nullptr);
+        GstElement *input = gst_parse_bin_from_description(qEnvironmentVariableIsSet("KAIDAN_TEST_PATTERN")
+                                                               ? QByteArray("videotestsrc is-live=true pattern=" + qgetenv("KAIDAN_TEST_PATTERN")
+                                                                            + " ! video/x-raw,width=640,height=480,framerate=30/1 ! videoconvert")
+                                                                     .constData()
+                                                               : videoSourceDescription,
+                                                           true,
+                                                           nullptr);
         if (!input) {
             qCWarning(KAIDAN_CORE_LOG) << "Could not set up video recording: GStreamer elements are not available";
             return;

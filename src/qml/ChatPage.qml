@@ -122,7 +122,7 @@ SearchBarPage {
 			text: MainController.activeCall ? qsTr("Open audio call") : qsTr("Start audio call")
 			icon.source: "call-start-symbolic"
 			visible: {
-				if (!root.searchField.visible && root.chatController.account.connection.state === Enums.StateConnected && mediaDevices.audioInputs.length) {
+				if (!root.searchField.visible && root.chatController.account.connection.state === Enums.StateConnected && true) {
 					if (MainController.activeCall) {
 						return MainController.activeCall.audioOnly
 					}
@@ -145,7 +145,7 @@ SearchBarPage {
 			text: MainController.activeCall ? qsTr("Open video call") : qsTr("Start video call")
 			icon.source: "camera-video-symbolic"
 			visible: {
-				if (!root.searchField.visible && root.chatController.account.connection.state === Enums.StateConnected && mediaDevices.videoInputs.length) {
+				if (!root.searchField.visible && root.chatController.account.connection.state === Enums.StateConnected && true) {
 					if (MainController.activeCall) {
 						return !MainController.activeCall.audioOnly
 					}
