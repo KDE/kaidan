@@ -495,7 +495,7 @@ QFuture<void> FileSharingController::download(QString chatJid, QString messageId
             }
         } else if (error->type == LocalNetwork) {
             updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
-            const auto *url = std::any_cast<QUrl>(&error->details);
+            const auto url = error->value<QUrl>();
             Q_EMIT MainController::instance()->localDownloadConfirmationRequested(this, chatJid, messageId, file, url ? url->host() : QString());
         } else {
             const auto description = error->type == FileTooLarge
