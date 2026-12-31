@@ -50,6 +50,8 @@ public:
 
     // Returns the IDs of the files of a message that are downloaded without a request by the user.
     static QList<qint64> automaticallyDownloadedFileIds(const QList<File> &files);
+    // Returns the IDs of the other files of a message whose size is fetched for the user.
+    static QList<qint64> fileIdsForFetchingSize(const QList<File> &files);
     // Requests to devices within the local network could trigger actions on them. If the file is stored
     // on such a device, the user is asked via MainController::localDownloadConfirmationRequested()
     // unless localNetworkAllowed is set or the server of the account is within the local network, too.
@@ -68,6 +70,9 @@ private:
     // An automatic download is not started by the user, so its size is limited.
     void startDownload(const QString &chatJid, const QString &messageId, const File &file, bool automatic, bool localNetworkAllowed = false);
     QFuture<void> download(QString chatJid, QString messageId, File file, bool automatic, bool localNetworkAllowed);
+    // Fetches the size of a file that is not downloaded automatically and stores it. The server is
+    // chosen by the sender, so it must only be used if automatic downloads are allowed.
+    QFuture<void> fetchSize(QString chatJid, QString messageId, File file);
     // Stores the metadata generated for the files of a sent message.
     void storeSentMetadata(const QString &chatJid, const QString &messageId, const QList<qint64> &fileIds, const QXmppMessage &sentMessage);
     // Updates the files of a message and its error, which is cleared if no file failed.
@@ -81,7 +86,8 @@ private:
 
     void handleMessageAdded(const Message &message, MessageOrigin origin);
     void handleFileSourcesAttached(const Message &message, qint64 fileId);
-    // Downloads those of the received files that are downloaded automatically.
+    // Downloads those of the received files that are downloaded automatically and fetches the
+    // missing sizes of the others.
     void downloadReceivedFiles(const Message &message, const QList<File> &files);
 
     struct DownloadTransfer {

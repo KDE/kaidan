@@ -5,7 +5,10 @@
 // std
 #include <numeric>
 // Qt
+#include <QTemporaryFile>
 #include <QTest>
+// QXmpp
+#include <QXmppHttpFileSource.h>
 // Kaidan
 #include "FileSharingController.h"
 #include "Message.h"
@@ -36,6 +39,7 @@ private:
     Q_SLOT void automaticDownloads_data();
     Q_SLOT void automaticDownloads();
     Q_SLOT void automaticDownloadsOfAttachments();
+    Q_SLOT void fetchingSize();
 };
 
 void FileSharingControllerTest::automaticDownloads_data()
@@ -69,6 +73,33 @@ void FileSharingControllerTest::automaticDownloadsOfAttachments()
     auto files = createFiles({1, 1});
     files.first().stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
     QCOMPARE(FileSharingController::automaticallyDownloadedFileIds(files), QList<qint64>{2});
+}
+
+void FileSharingControllerTest::fetchingSize()
+{
+    // downloaded automatically, attachment, attachment with a size, attachment without sources,
+    // downloaded attachment
+    auto files = createFiles({std::nullopt, std::nullopt, 1, std::nullopt, std::nullopt});
+    QTemporaryFile localFile;
+    QVERIFY(localFile.open());
+    files[4].localFilePath = localFile.fileName();
+    for (auto &file : files) {
+        if (file.id != 1) {
+            file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
+        }
+        if (file.id != 4) {
+            file.stored.uploaded.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
+        }
+    }
+    QCOMPARE(FileSharingController::fileIdsForFetchingSize(files), QList<qint64>{2});
+
+    // The number of requests triggered by a message is limited.
+    files = createFiles(QList<std::optional<qint64>>(100, std::nullopt));
+    for (auto &file : files) {
+        file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
+        file.stored.uploaded.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
+    }
+    QCOMPARE(FileSharingController::fileIdsForFetchingSize(files).size(), 20);
 }
 
 QTEST_GUILESS_MAIN(FileSharingControllerTest)

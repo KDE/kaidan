@@ -162,6 +162,21 @@ QList<qint64> FileSharingController::automaticallyDownloadedFileIds(const QList<
     return fileIds;
 }
 
+QList<qint64> FileSharingController::fileIdsForFetchingSize(const QList<File> &files)
+{
+    const auto automaticFileIds = automaticallyDownloadedFileIds(files);
+    QList<qint64> fileIds;
+    for (const auto &file : files) {
+        if (fileIds.size() == MAX_AUTOMATIC_DOWNLOADS_PER_MESSAGE) {
+            break;
+        }
+        if (!file.metadata().size() && file.hasSenderSources() && !file.locallyAvailable() && !automaticFileIds.contains(file.id)) {
+            fileIds.append(file.id);
+        }
+    }
+    return fileIds;
+}
+
 QList<QXmpp::FileSharing::FileToSend> FileSharingController::filesToSend(const QList<File> &files)
 {
     // Files uploaded before are uploaded again by QXmpp if they can not be used, e.g., since the
@@ -475,6 +490,9 @@ QFuture<void> FileSharingController::download(QString chatJid, QString messageId
         if (automatic && (error->type == FileTooLarge || error->type == NoSupportedSource || error->type == LocalNetwork)) {
             // like files that are known to be too large, it can still be downloaded by the user
             updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
+            if (error->type == FileTooLarge && !file.metadata().size()) {
+                fetchSize(chatJid, messageId, file);
+            }
         } else if (error->type == LocalNetwork) {
             updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
             const auto *url = std::any_cast<QUrl>(&error->details);
@@ -490,6 +508,22 @@ QFuture<void> FileSharingController::download(QString chatJid, QString messageId
         // A download stopped because the account has been disabled is started again once it is
         // enabled and connected.
         updateTransferStates(chatJid, messageId, {fileId}, canceledByUser ? File::TransferState::CanceledByUser : File::TransferState::Pending);
+    }
+}
+
+QFuture<void> FileSharingController::fetchSize(QString chatJid, QString messageId, File file)
+{
+    const auto result = co_await m_manager->fetchSize(file.fileShare(), {.requireTls = true, .rejectLocalNetwork = true}).withContext(this);
+
+    // Some servers do not support requests for the size and answer them with an empty response.
+    if (const auto *size = std::get_if<quint64>(&result); size && *size > 0) {
+        updateFiles(chatJid, messageId, {file.id}, [size = *size](File &file) {
+            if (!file.metadata().size()) {
+                file.updateMetadata([size](QXmppFileMetadata &metadata) {
+                    metadata.setSize(size);
+                });
+            }
+        });
     }
 }
 
@@ -598,8 +632,10 @@ void FileSharingController::downloadReceivedFiles(const Message &message, const 
 {
     // The limits apply to all files of the message.
     QList<qint64> automaticFileIds;
+    QList<qint64> fileIdsWithoutSize;
     if (const auto rosterItem = RosterModel::instance()->item(message.accountJid, message.chatJid); rosterItem && rosterItem->automaticDownloadsEnabled()) {
         automaticFileIds = automaticallyDownloadedFileIds(message.files);
+        fileIdsWithoutSize = fileIdsForFetchingSize(message.files);
     }
 
     QList<qint64> skippedFileIds;
@@ -612,6 +648,9 @@ void FileSharingController::downloadReceivedFiles(const Message &message, const 
         }
         if (file.transferState == File::TransferState::Pending) {
             skippedFileIds.append(file.id);
+        }
+        if (fileIdsWithoutSize.contains(file.id)) {
+            fetchSize(message.chatJid, message.id, file);
         }
     }
 
