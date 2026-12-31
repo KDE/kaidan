@@ -975,19 +975,23 @@ bool MessageController::handleFileSourcesAttachments(const QXmpp::Messages::Cont
     // encrypted content may have been added by a server.
     const auto attachments = QXmpp::FileSharing::receivedFiles(context).attachedSources;
     const auto senderId = !groupChatSenderId.isEmpty() ? groupChatSenderId : (isOwn ? m_accountSettings->jid() : chatJid);
+    // The message is retracted together with the one containing the files (XEP-0424), in group
+    // chats via the stanza ID assigned by the group chat.
+    const bool groupChat = message.type() == QXmppMessage::GroupChat;
+    QString sourcesMessageId = message.originId().isEmpty() ? message.id() : message.originId();
+    if (groupChat) {
+        const auto stanzaIds = message.stanzaIds();
+        const auto stanzaId = std::ranges::find(stanzaIds, chatJid, &QXmppStanzaId::by);
+        sourcesMessageId = stanzaId == stanzaIds.end() ? QString() : stanzaId->id;
+    }
     for (const auto &attachment : attachments) {
         auto acceptSources = [attachment, isOwn, groupChatSenderId, encryption](const Message &message, const File &file) {
             const bool sameSender = message.isOwn == isOwn && message.groupChatSenderId == groupChatSenderId;
             return QXmpp::FileSharing::acceptedSources(attachment, encryption, {file.metadata().hashes(), sameSender, message.isEncrypted()});
         };
 
-        MessageDb::instance()->attachFileSources(m_accountSettings->jid(),
-                                                 chatJid,
-                                                 message.attachId(),
-                                                 message.type() == QXmppMessage::GroupChat,
-                                                 attachment.id(),
-                                                 senderId,
-                                                 acceptSources);
+        MessageDb::instance()
+            ->attachFileSources(m_accountSettings->jid(), chatJid, message.attachId(), groupChat, attachment.id(), senderId, acceptSources, sourcesMessageId);
     }
     return !message.fileSourcesAttachments().empty();
 }
@@ -1340,26 +1344,34 @@ void MessageController::sendMessageRetraction(const Message &message)
 
 void MessageController::sendMessageRetractionWithinLimits(const Message &message)
 {
-    const auto chatJid = message.chatJid;
-    const auto messageId = message.referenceId();
+    auto createRetraction = [this, &message](const QString &retractedId) {
+        QXmppMessage retraction;
 
-    QXmppMessage retraction;
+        if (message.isGroupChatMessage()) {
+            retraction.setType(QXmppMessage::GroupChat);
+        }
 
-    if (message.isGroupChatMessage()) {
-        retraction.setType(QXmppMessage::GroupChat);
+        retraction.setId(QXmppUtils::generateStanzaUuid());
+        retraction.setTo(message.chatJid);
+        retraction.setStamp(QDateTime::currentDateTimeUtc());
+        retraction.setRetraction(QXmppMessageRetraction{retractedId});
+
+        // Add a fallback body for clients without retraction support.
+        retraction.setBody(tr("This person attempted to retract a message. But it is not supported by your app."));
+        retraction.setFallbackMarkers({QXmppFallback{namespaceUri(Namespace::MessageRetract1), {QXmppFallback::Reference{QXmppFallback::Body, {}}}}});
+        return retraction;
+    };
+
+    // The messages attaching sources to the files are retracted as well, since their fallback
+    // bodies contain the URLs of the files.
+    for (const auto &file : message.files) {
+        for (const auto &sourcesMessageId : file.stored.sourcesMessageIds) {
+            send(createRetraction(sourcesMessageId));
+        }
     }
 
-    retraction.setId(QXmppUtils::generateStanzaUuid());
-    retraction.setTo(chatJid);
-    retraction.setStamp(QDateTime::currentDateTimeUtc());
-    retraction.setRetraction(QXmppMessageRetraction{messageId});
-
-    // Add a fallback body for clients without retraction support.
-    retraction.setBody(tr("This person attempted to retract a message. But it is not supported by your app."));
-    retraction.setFallbackMarkers({QXmppFallback{namespaceUri(Namespace::MessageRetract1), {QXmppFallback::Reference{QXmppFallback::Body, {}}}}});
-
     // The message itself is updated or removed instead of any message with the same ID.
-    send(std::move(retraction)).then(this, [this, message](QXmpp::SendResult &&result) {
+    send(createRetraction(message.referenceId())).then(this, [this, message](QXmpp::SendResult &&result) {
         if (const auto error = std::get_if<QXmppError>(&result)) {
             handleMessageRetractionError(message, error->description);
         } else {

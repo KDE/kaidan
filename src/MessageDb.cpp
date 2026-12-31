@@ -1024,10 +1024,12 @@ QFuture<void> MessageDb::attachFileSources(const QString &accountJid,
                                            bool groupChat,
                                            const QString &externalFileId,
                                            const QString &senderId,
-                                           const AcceptSources &acceptSources)
+                                           const AcceptSources &acceptSources,
+                                           const QString &sourcesMessageId)
 {
     return run([=, this] {
-        FileSourcesAttachment attachment{accountJid, chatJid, messageId, groupChat, externalFileId, senderId, acceptSources, QDateTime::currentDateTimeUtc()};
+        FileSourcesAttachment
+            attachment{accountJid, chatJid, messageId, groupChat, externalFileId, senderId, acceptSources, QDateTime::currentDateTimeUtc(), sourcesMessageId};
         if (_attachFileSources(attachment)) {
             return;
         }
@@ -1080,7 +1082,7 @@ bool MessageDb::_attachFileSources(const FileSourcesAttachment &attachment)
         qCDebug(KAIDAN_CORE_LOG) << "Ignoring file sources for message with ID" << messageId << "that may not be used";
         return true;
     }
-    file.stored.addSources(*sources, attachment.senderId, {});
+    file.stored.addSources(*sources, attachment.senderId, attachment.sourcesMessageId);
 
     Q_EMIT messageUpdated(message);
 

@@ -217,6 +217,14 @@ QFuture<void> FileSharingController::trackSending(Message message, QXmpp::FileSh
         // restart while other files are still being uploaded.
         notifiers.push_back(file.state().addNotifier([this, chatJid, messageId, fileId, file]() {
             if (file.state().value() == QXmpp::FileSharing::SendingFile::State::Sent) {
+                // The message attaching the sources is retracted together with the message.
+                if (const auto sourcesMessageId = file.sourcesMessageId(); !sourcesMessageId.isEmpty()) {
+                    updateFiles(chatJid, messageId, {fileId}, [sourcesMessageId](File &file) {
+                        if (!file.stored.sourcesMessageIds.contains(sourcesMessageId)) {
+                            file.stored.sourcesMessageIds.append(sourcesMessageId);
+                        }
+                    });
+                }
                 updateTransferStates(chatJid, messageId, {fileId}, File::TransferState::Done);
             }
         }));

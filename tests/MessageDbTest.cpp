@@ -647,9 +647,18 @@ void MessageDbTest::testAttachFileSourcesOfOtherSenders()
         sources.sources.setEncryptedSources({encryptedSource});
         sources.fromThirdParty = senderId != s_chatJid;
 
-        wait(messageDb->attachFileSources(s_accountJid, s_chatJid, message.id, false, QStringLiteral("file-1"), senderId, [&](const Message &, const File &) {
-            return std::optional(sources);
-        }));
+        const auto sourcesMessageId = senderId + QStringLiteral("-") + QString::fromUtf8(key.left(8));
+        wait(messageDb->attachFileSources(
+            s_accountJid,
+            s_chatJid,
+            message.id,
+            false,
+            QStringLiteral("file-1"),
+            senderId,
+            [&](const Message &, const File &) {
+                return std::optional(sources);
+            },
+            sourcesMessageId));
         return wait(messageDb->fetchMessage(s_accountJid, s_chatJid, message.id))->files.constFirst();
     };
 
@@ -666,12 +675,15 @@ void MessageDbTest::testAttachFileSourcesOfOtherSenders()
     QCOMPARE(thirdPartySources.constFirst().sources.encryptedSources().constFirst().key(), testKey("other"));
     // They are not sent as own ones.
     QVERIFY(file.fileShare().httpSources().isEmpty());
+    // Only the messages of the sender are retracted with the message.
+    QVERIFY(file.stored.sourcesMessageIds.isEmpty());
 
     file = attach(url, testKey("sender"), s_chatJid);
     QCOMPARE(file.fileShare().httpSources(), QList<QXmppHttpFileSource>{QUrl(url)});
     QCOMPARE(file.fileShare().encryptedSources().size(), 1);
     QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), testKey("sender"));
     QVERIFY(file.hasThirdPartySources());
+    QCOMPARE(file.stored.sourcesMessageIds.size(), 1);
 
     // The sender replaces the source of someone else.
     file = attach(otherUrl, testKey("sender"), s_chatJid);

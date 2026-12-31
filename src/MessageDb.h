@@ -316,7 +316,8 @@ public:
                                     bool groupChat,
                                     const QString &fileId,
                                     const QString &senderId,
-                                    const AcceptSources &acceptSources);
+                                    const AcceptSources &acceptSources,
+                                    const QString &sourcesMessageId = {});
     Q_SIGNAL void fileSourcesAttached(const Message &message, qint64 fileId);
 
     /**
@@ -404,6 +405,8 @@ private:
         QString senderId;
         AcceptSources acceptSources;
         QDateTime received;
+        // the ID of the message attaching the sources, for retracting it with the message
+        QString sourcesMessageId;
     };
 
     // Returns whether the message has been found.
