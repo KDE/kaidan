@@ -40,10 +40,11 @@ ChatController::ChatController(QObject *parent)
     connect(m_chatEncryptionWatcher, &EncryptionWatcher::jidsChanged, this, &ChatController::isEncryptionUsableChanged);
 
     for (auto *watcher : {m_accountEncryptionWatcher, m_chatEncryptionWatcher}) {
-        connect(watcher, &EncryptionWatcher::isLoadingChanged, this, &ChatController::isEncryptionUsableChanged);
-        connect(watcher, &EncryptionWatcher::hasDevicesChanged, this, &ChatController::isEncryptionUsableChanged);
-        connect(watcher, &EncryptionWatcher::hasUsableDevicesChanged, this, &ChatController::isEncryptionUsableChanged);
-        connect(watcher, &EncryptionWatcher::hasUsableOmemo2DevicesChanged, this, &ChatController::isEncryptionUsableChanged);
+        for (auto property : {watcher->isLoading(), watcher->hasDevices(), watcher->hasUsableDevices(), watcher->hasUsableOmemo2Devices()}) {
+            m_encryptionWatcherNotifiers.push_back(property.addNotifier([this] {
+                Q_EMIT isEncryptionUsableChanged();
+            }));
+        }
     }
     connect(this, &ChatController::groupChatUserJidsChanged, this, &ChatController::isEncryptionUsableChanged);
 
@@ -175,22 +176,22 @@ ChatController::EncryptionIssue ChatController::encryptionIssue() const
     const auto isNotesOrEmptyGroupChat = isGroupChat ? m_chatEncryptionWatcher->jids().isEmpty() : m_account->settings()->jid() == m_jid;
     const auto *watcher = isNotesOrEmptyGroupChat ? m_accountEncryptionWatcher : m_chatEncryptionWatcher;
 
-    if (watcher->isLoading()) {
+    if (watcher->isLoading().value()) {
         return EncryptionIssue::None;
     }
 
     // Devices supporting only OMEMO 0 are only encrypted for if the rule includes it.
     const auto isOmemo2Only = rosterItem().effectiveEncryptionRule() == RosterItem::EncryptionRule::Omemo2;
 
-    if (isOmemo2Only ? watcher->hasUsableOmemo2Devices() : watcher->hasUsableDevices()) {
+    if (isOmemo2Only ? watcher->hasUsableOmemo2Devices().value() : watcher->hasUsableDevices().value()) {
         return EncryptionIssue::None;
     }
 
-    if (isOmemo2Only && watcher->hasUsableDevices()) {
+    if (isOmemo2Only && watcher->hasUsableDevices().value()) {
         return EncryptionIssue::OnlyOmemo0;
     }
 
-    if (!watcher->hasDevices()) {
+    if (!watcher->hasDevices().value()) {
         return isNotesOrEmptyGroupChat ? EncryptionIssue::NoOtherOwnDevices : EncryptionIssue::NoDevices;
     }
 

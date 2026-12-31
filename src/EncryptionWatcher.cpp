@@ -85,39 +85,39 @@ void EncryptionWatcher::setJids(const QList<QString> &newJids)
     }
 }
 
-bool EncryptionWatcher::isLoading() const
+QBindable<bool> EncryptionWatcher::isLoading() const
 {
-    return m_isLoading;
+    return &m_isLoading;
 }
 
-bool EncryptionWatcher::hasDevices() const
+QBindable<bool> EncryptionWatcher::hasDevices() const
 {
-    return m_hasDevices;
+    return &m_hasDevices;
 }
 
-bool EncryptionWatcher::hasDistrustedDevices() const
+QBindable<bool> EncryptionWatcher::hasDistrustedDevices() const
 {
-    return m_hasDistrustedDevices;
+    return &m_hasDistrustedDevices;
 }
 
-bool EncryptionWatcher::hasUsableDevices() const
+QBindable<bool> EncryptionWatcher::hasUsableDevices() const
 {
-    return m_hasUsableDevices;
+    return &m_hasUsableDevices;
 }
 
-bool EncryptionWatcher::hasUsableOmemo2Devices() const
+QBindable<bool> EncryptionWatcher::hasUsableOmemo2Devices() const
 {
-    return m_hasUsableOmemo2Devices;
+    return &m_hasUsableOmemo2Devices;
 }
 
-bool EncryptionWatcher::hasAuthenticatableDevices() const
+QBindable<bool> EncryptionWatcher::hasAuthenticatableDevices() const
 {
-    return m_hasAuthenticatableDevices;
+    return &m_hasAuthenticatableDevices;
 }
 
-bool EncryptionWatcher::hasAuthenticatableDistrustedDevices() const
+QBindable<bool> EncryptionWatcher::hasAuthenticatableDistrustedDevices() const
 {
-    return m_hasAuthenticatableDistrustedDevices;
+    return &m_hasAuthenticatableDistrustedDevices;
 }
 
 void EncryptionWatcher::setUp()

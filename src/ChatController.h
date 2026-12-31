@@ -11,6 +11,7 @@
 #pragma once
 
 // Qt
+#include <QProperty>
 #include <QtQml/qqmlregistration.h>
 
 // Kaidan
@@ -146,6 +147,7 @@ private:
 
     EncryptionWatcher *const m_accountEncryptionWatcher;
     EncryptionWatcher *const m_chatEncryptionWatcher;
+    std::vector<QPropertyNotifier> m_encryptionWatcherNotifiers;
 
     ChatHintModel *m_chatHintModel = nullptr;
     MessageModel *m_messageModel = nullptr;
