@@ -288,9 +288,9 @@ void Call::setUpVideoStream(QXmppCallStream *stream)
 
 #ifdef Q_OS_WIN
         // Qt Quick renders with Direct3D 11 on Windows while qml6glsink needs OpenGL.
-        constexpr auto videoSinkDescription = "videoconvert ! qml6d3d11sink name=contactVideoSink";
+        constexpr auto videoSinkDescription = "d3d11upload ! d3d11colorconvert ! qml6d3d11sink name=contactVideoSink";
 #else
-        constexpr auto videoSinkDescription = "videoconvert ! glupload ! qml6glsink name=contactVideoSink";
+        constexpr auto videoSinkDescription = "glupload ! glcolorconvert ! qml6glsink name=contactVideoSink";
 #endif
         GstElement *output = gst_parse_bin_from_description(videoSinkDescription, true, nullptr);
         if (!output) {
