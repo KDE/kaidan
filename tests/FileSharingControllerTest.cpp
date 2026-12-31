@@ -5,13 +5,16 @@
 // std
 #include <numeric>
 // Qt
+#include <QDir>
 #include <QTemporaryFile>
 #include <QTest>
 // QXmpp
 #include <QXmppHttpFileSource.h>
 // Kaidan
 #include "FileSharingController.h"
+#include "MediaUtils.h"
 #include "Message.h"
+#include "SystemUtils.h"
 #include "Test.h"
 
 constexpr qint64 MIB = 1024 * 1024;
@@ -40,6 +43,7 @@ private:
     Q_SLOT void automaticDownloads();
     Q_SLOT void automaticDownloadsOfAttachments();
     Q_SLOT void fetchingSize();
+    Q_SLOT void deletingDownloadedFiles();
 };
 
 void FileSharingControllerTest::automaticDownloads_data()
@@ -100,6 +104,28 @@ void FileSharingControllerTest::fetchingSize()
         file.stored.uploaded.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
     }
     QCOMPARE(FileSharingController::fileIdsForFetchingSize(files).size(), 20);
+}
+
+void FileSharingControllerTest::deletingDownloadedFiles()
+{
+    const auto directory = SystemUtils::downloadDirectory();
+    QVERIFY(QDir().mkpath(directory));
+    const auto createFile = [](const QString &path) {
+        QFile file(path);
+        return file.open(QIODevice::WriteOnly);
+    };
+
+    const auto downloadedFile = directory + QStringLiteral("/a.png");
+    QVERIFY(createFile(downloadedFile));
+    MediaUtils::deleteDownloadedFile(downloadedFile);
+    QVERIFY(!QFile::exists(downloadedFile));
+
+    // outside of the directory
+    const auto otherFile = directory + QStringLiteral(".png");
+    QVERIFY(createFile(otherFile));
+    MediaUtils::deleteDownloadedFile(otherFile);
+    QVERIFY(QFile::exists(otherFile));
+    QVERIFY(QFile::remove(otherFile));
 }
 
 QTEST_GUILESS_MAIN(FileSharingControllerTest)

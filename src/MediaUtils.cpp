@@ -205,7 +205,11 @@ void MediaUtils::deleteFile(const QUrl &url)
 
 void MediaUtils::deleteDownloadedFile(const QString &filePath)
 {
-    if (filePath.startsWith(SystemUtils::downloadDirectory()) || filePath.startsWith(SystemUtils::legacyDownloadDirectory())) {
+    // Files chosen by the user for sending them must not be deleted, e.g., "Downloads/Kaidan.png".
+    const auto isWithin = [&filePath](const QString &directory) {
+        return QDir::fromNativeSeparators(filePath).startsWith(QDir::fromNativeSeparators(directory) + u'/');
+    };
+    if (isWithin(SystemUtils::downloadDirectory()) || isWithin(SystemUtils::legacyDownloadDirectory())) {
         QFile::remove(filePath);
     }
 }
