@@ -622,6 +622,12 @@ void MessageDbTest::testAttachFileSources()
     QCOMPARE(attach(true).fileShare().httpSources().size(), 1);
 }
 
+// Keys must have the size required by the cipher to be stored.
+static QByteArray testKey(const char *name)
+{
+    return QByteArray(name).leftJustified(32, '-');
+}
+
 // The sources of the sender and those of others are stored separately. A source of someone else is
 // replaced if the sender attaches it as well.
 void MessageDbTest::testAttachFileSourcesOfOtherSenders()
@@ -634,7 +640,7 @@ void MessageDbTest::testAttachFileSourcesOfOtherSenders()
         QXmppEncryptedFileSource encryptedSource;
         encryptedSource.setCipher(QXmpp::Aes256CbcPkcs7);
         encryptedSource.setKey(key);
-        encryptedSource.setIv(QByteArrayLiteral("iv"));
+        encryptedSource.setIv(QByteArray(16, 'i'));
         encryptedSource.setHttpSources({httpSource});
         QXmpp::FileSharing::AcceptedSources sources;
         sources.sources.setHttpSources({httpSource});
@@ -650,33 +656,33 @@ void MessageDbTest::testAttachFileSourcesOfOtherSenders()
     const auto url = QStringLiteral("https://upload.example.org/file");
     const auto otherUrl = QStringLiteral("https://upload.example.com/file");
 
-    auto file = attach(otherUrl, QByteArrayLiteral("other"), QStringLiteral("other"));
+    auto file = attach(otherUrl, testKey("other"), QStringLiteral("other"));
     QVERIFY(!file.hasSenderSources());
     QVERIFY(file.hasThirdPartySources());
     QVERIFY(!file.awaitingSources());
     const auto thirdPartySources = file.stored.thirdPartySources;
     QCOMPARE(thirdPartySources.size(), 1);
     QCOMPARE(thirdPartySources.constFirst().senderId, QStringLiteral("other"));
-    QCOMPARE(thirdPartySources.constFirst().sources.encryptedSources().constFirst().key(), QByteArrayLiteral("other"));
+    QCOMPARE(thirdPartySources.constFirst().sources.encryptedSources().constFirst().key(), testKey("other"));
     // They are not sent as own ones.
     QVERIFY(file.fileShare().httpSources().isEmpty());
 
-    file = attach(url, QByteArrayLiteral("sender"), s_chatJid);
+    file = attach(url, testKey("sender"), s_chatJid);
     QCOMPARE(file.fileShare().httpSources(), QList<QXmppHttpFileSource>{QUrl(url)});
     QCOMPARE(file.fileShare().encryptedSources().size(), 1);
-    QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), QByteArrayLiteral("sender"));
+    QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), testKey("sender"));
     QVERIFY(file.hasThirdPartySources());
 
     // The sender replaces the source of someone else.
-    file = attach(otherUrl, QByteArrayLiteral("sender"), s_chatJid);
+    file = attach(otherUrl, testKey("sender"), s_chatJid);
     QCOMPARE(file.fileShare().httpSources().size(), 2);
-    QCOMPARE(file.fileShare().encryptedSources().constLast().key(), QByteArrayLiteral("sender"));
+    QCOMPARE(file.fileShare().encryptedSources().constLast().key(), testKey("sender"));
     QVERIFY(!file.hasThirdPartySources());
 
     // Others can not replace a source of the sender.
-    file = attach(url, QByteArrayLiteral("other"), QStringLiteral("other"));
+    file = attach(url, testKey("other"), QStringLiteral("other"));
     QCOMPARE(file.fileShare().encryptedSources().size(), 2);
-    QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), QByteArrayLiteral("sender"));
+    QCOMPARE(file.fileShare().encryptedSources().constFirst().key(), testKey("sender"));
     QVERIFY(!file.hasThirdPartySources());
 }
 

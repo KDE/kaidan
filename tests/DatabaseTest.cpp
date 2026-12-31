@@ -279,7 +279,9 @@ void DatabaseTest::fileDataMigration()
     execQuery(query, QStringLiteral("INSERT INTO fileHashes VALUES (1, %1, 'hash'), (3, %1, 'encrypted')").arg(sha256));
     execQuery(query, QStringLiteral("INSERT INTO fileHttpSources VALUES (1, 'https://example.org/a%20b')"));
     execQuery(query,
-              QStringLiteral("INSERT INTO fileEncryptedSources VALUES (1, 'https://example.org/c', %1, 'key', 'iv', 3)").arg(int(QXmpp::Aes256CbcPkcs7)));
+              QStringLiteral("INSERT INTO fileEncryptedSources VALUES (1, 'https://example.org/c', %1, '%2', '%3', 3)")
+                  .arg(int(QXmpp::Aes256CbcPkcs7))
+                  .arg(QString(32, u'k'), QString(16, u'i')));
 
     const auto migration = std::ranges::find(Database::migrations(), 68, &Database::Migration::version);
     QVERIFY(migration != Database::migrations().end());
@@ -317,8 +319,8 @@ void DatabaseTest::fileDataMigration()
     const auto &source = file.fileShare().encryptedSources().first();
     QCOMPARE(source.httpSources(), QList<QXmppHttpFileSource>{QUrl(QStringLiteral("https://example.org/c"))});
     QCOMPARE(source.cipher(), QXmpp::Aes256CbcPkcs7);
-    QCOMPARE(source.key(), QByteArrayLiteral("key"));
-    QCOMPARE(source.iv(), QByteArrayLiteral("iv"));
+    QCOMPARE(source.key(), QByteArray(32, 'k'));
+    QCOMPARE(source.iv(), QByteArray(16, 'i'));
     QCOMPARE(source.hashes().size(), 1);
     QCOMPARE(source.hashes().first().hash(), QByteArrayLiteral("encrypted"));
 
