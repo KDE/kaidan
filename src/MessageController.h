@@ -149,7 +149,7 @@ private:
      */
     static bool isUnsupportedFallbackOnly(const QXmppMessage &message);
 
-    static void parseSharedFiles(const QList<QXmppFileShare> &sharedFiles, const QXmppBitsOfBinaryDataList &dataBlobs, Message &messageToEdit);
+    static void parseSharedFiles(const QList<QXmpp::FileSharing::StoredFile> &sharedFiles, Message &messageToEdit);
 
     void sendPendingMessages();
     void sendHeldMessages(const QString &chatJid);

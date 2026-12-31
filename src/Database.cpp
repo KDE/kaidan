@@ -2007,7 +2007,7 @@ std::span<const Database::Migration> Database::migrations()
                      metadata.setHashes(hashes[id]);
                  });
                  file.setThumbnail(query.value(8).toByteArray());
-                 auto &fileShare = file.stored.uploaded.fileShare;
+                 auto &fileShare = file.stored.file.fileShare;
                  if (const auto disposition = variantToOptional<QXmppFileShare::Disposition>(query.value(7))) {
                      fileShare.setDisposition(*disposition);
                  }

@@ -195,7 +195,7 @@ void MessageComposition::send(const QString &customBody)
             file.fileGroupId = *message.fileGroupId;
             file.id = MessageDb::instance()->newFileId();
             // needed for attaching the sources after a restart
-            file.stored.uploaded.fileShare.setId(QXmppUtils::generateStanzaUuid());
+            file.stored.file.fileShare.setId(QXmppUtils::generateStanzaUuid());
             file.updateMetadata([&](QXmppFileMetadata &metadata) {
                 metadata.setFilename(QUrl::fromLocalFile(file.localFilePath).fileName());
             });
@@ -563,7 +563,7 @@ void FileSelectionModel::addVoiceMessageFile(const QUrl &localFileUrl)
         metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForFile(localPath));
         metadata.setSize(fileInfo.size());
     });
-    file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Disposition::Inline);
+    file.stored.file.fileShare.setDisposition(QXmppFileShare::Disposition::Inline);
     file.transferOutgoing = true;
 
     insertFile(file);
@@ -603,7 +603,7 @@ void FileSelectionModel::addFile(const QUrl &localFileUrl, bool isNew)
             metadata.setHeight(dimensions.height());
         }
     });
-    file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Disposition::Attachment);
+    file.stored.file.fileShare.setDisposition(QXmppFileShare::Disposition::Attachment);
     file.isNew = isNew;
     file.transferOutgoing = true;
 

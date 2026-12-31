@@ -1080,7 +1080,7 @@ bool MessageDb::_attachFileSources(const FileSourcesAttachment &attachment)
         qCDebug(KAIDAN_CORE_LOG) << "Ignoring file sources for message with ID" << messageId << "that may not be used";
         return true;
     }
-    file.stored.addSources(*sources, attachment.senderId);
+    file.stored.addSources(*sources, attachment.senderId, {});
 
     Q_EMIT messageUpdated(message);
 

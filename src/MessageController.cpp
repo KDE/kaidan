@@ -751,7 +751,7 @@ void MessageController::handleMessage(const QXmpp::Messages::Context &context, M
         message.senderKey = e2eeMetadata->senderKey();
     }
 
-    parseSharedFiles(receivedFiles.files, msg.bitsOfBinaryData(), message);
+    parseSharedFiles(receivedFiles.files, message);
 
     if (decryptionState != DecryptionState::NotEncrypted && decryptionState != DecryptionState::Decrypted) {
         // The encryption is not announced by the message itself (e.g., via Explicit Message
@@ -1020,7 +1020,7 @@ static void applyCorrectedFiles(Message &storedMessage, const Message &correctio
         QXmpp::FileSharing::AcceptedSources sources;
         sources.sources.setHttpSources(file.fileShare().httpSources());
         sources.sources.setEncryptedSources(file.fileShare().encryptedSources());
-        keptFile.stored.addSources(sources, {});
+        keptFile.stored.addSources(sources, {}, {});
 
         return keptFile;
     });
@@ -1186,24 +1186,24 @@ bool MessageController::isUnsupportedFallbackOnly(const QXmppMessage &message)
     return unsupportedFallbackFound && message.readFallbackRemovedText(QXmppFallback::Body, fallbackNamespaces).trimmed().isEmpty();
 }
 
-void MessageController::parseSharedFiles(const QList<QXmppFileShare> &sharedFiles, const QXmppBitsOfBinaryDataList &dataBlobs, Message &messageToEdit)
+void MessageController::parseSharedFiles(const QList<QXmpp::FileSharing::StoredFile> &sharedFiles, Message &messageToEdit)
 {
     if (!sharedFiles.empty()) {
         messageToEdit.fileGroupId = MessageDb::instance()->newFileGroupId();
-        messageToEdit.files = transform(sharedFiles, [&dataBlobs, fgid = messageToEdit.fileGroupId](const QXmppFileShare &fileShare) {
+        messageToEdit.files = transform(sharedFiles, [fgid = messageToEdit.fileGroupId](const QXmpp::FileSharing::StoredFile &stored) {
             auto fileId = MessageDb::instance()->newFileId();
+            const auto &[fileShare, dataBlobs] = stored.file;
 
             File file;
 
             file.id = fileId;
             file.fileGroupId = fgid.value();
-            file.stored.uploaded.fileShare = fileShare;
+            file.stored = stored;
             if (!fileShare.metadata().mediaType()) {
                 file.updateMetadata([](QXmppFileMetadata &metadata) {
                     metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("application/octet-stream")));
                 });
             }
-            // only the data of this file
             file.setThumbnail(fileShare.thumbnailData(dataBlobs).value_or(QByteArray()));
 
             return file;

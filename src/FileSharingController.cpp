@@ -184,7 +184,7 @@ QList<QXmpp::FileSharing::FileToSend> FileSharingController::filesToSend(const Q
     return transform(files, [](const File &file) {
         return QXmpp::FileSharing::FileToSend{
             .filePath = file.localFilePath,
-            .uploaded = file.hasSenderSources() ? std::optional(file.stored.uploaded) : std::nullopt,
+            .uploaded = file.hasSenderSources() ? std::optional(file.stored.file) : std::nullopt,
             .description = file.metadata().description(),
             .id = file.externalId(),
             .disposition = file.fileShare().dispositionOpt(),

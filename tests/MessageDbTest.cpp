@@ -567,7 +567,7 @@ static Message createFileMessage(const QString &id, bool isOwn, File::TransferSt
     File file;
     file.id = MessageDb::instance()->newFileId();
     file.fileGroupId = *message.fileGroupId;
-    file.stored.uploaded.fileShare.setId(QStringLiteral("file-1"));
+    file.stored.file.fileShare.setId(QStringLiteral("file-1"));
     file.updateMetadata([&](QXmppFileMetadata &metadata) {
         metadata.setMediaType(MediaUtils::mimeDatabase().mimeTypeForName(QStringLiteral("text/plain")));
     });
@@ -739,7 +739,7 @@ void MessageDbTest::testFetchPendingUploads()
     addMessage(createFileMessage(QStringLiteral("download-pending"), false, File::TransferState::Pending));
 
     auto messageWithoutFileId = createFileMessage(QStringLiteral("upload-without-id"), true, File::TransferState::Pending);
-    messageWithoutFileId.files.first().stored.uploaded.fileShare.setId({});
+    messageWithoutFileId.files.first().stored.file.fileShare.setId({});
     addMessage(messageWithoutFileId);
 
     auto pendingMessage = createFileMessage(QStringLiteral("message-pending"), true, File::TransferState::Pending);
@@ -785,7 +785,7 @@ void MessageDbTest::testStoredUpload()
     QVERIFY(itr != messages.end());
     QCOMPARE(itr->files.size(), 1);
 
-    const auto [storedFileShare, storedDataBlobs] = itr->files.first().stored.uploaded;
+    const auto [storedFileShare, storedDataBlobs] = itr->files.first().stored.file;
     QCOMPARE(storedFileShare.metadata().length(), 42000u);
     QCOMPARE(storedFileShare.metadata().width(), 1920u);
     QCOMPARE(storedFileShare.httpSources().size(), 1);
@@ -820,7 +820,7 @@ void MessageDbTest::testStoredSentMetadata()
 
     const auto stored = wait(messageDb->fetchMessage(s_accountJid, message.chatJid, message.id));
     QVERIFY(stored);
-    const auto [storedFileShare, storedDataBlobs] = stored->files.first().stored.uploaded;
+    const auto [storedFileShare, storedDataBlobs] = stored->files.first().stored.file;
     QCOMPARE(storedFileShare.metadata().hashes().size(), 1);
     QCOMPARE(storedFileShare.metadata().hashes().first().hash(), hash.hash());
     QCOMPARE(storedFileShare.metadata().width(), 1920u);
@@ -829,11 +829,11 @@ void MessageDbTest::testStoredSentMetadata()
 
     // sources that can not be downloaded are ignored
     File file;
-    file.stored.uploaded.fileShare.setEncryptedSources({QXmppEncryptedFileSource()});
+    file.stored.file.fileShare.setEncryptedSources({QXmppEncryptedFileSource()});
     QVERIFY(!file.hasSenderSources());
     QXmppEncryptedFileSource source;
     source.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("https://upload.example.org/a")))});
-    file.stored.uploaded.fileShare.setEncryptedSources({QXmppEncryptedFileSource(), source});
+    file.stored.file.fileShare.setEncryptedSources({QXmppEncryptedFileSource(), source});
     QVERIFY(file.hasSenderSources());
 }
 

@@ -78,7 +78,7 @@ public:
 
     [[nodiscard]] const QXmppFileShare &fileShare() const
     {
-        return stored.uploaded.fileShare;
+        return stored.file.fileShare;
     }
     [[nodiscard]] const QXmppFileMetadata &metadata() const;
     // Calls update with the metadata as a reference.

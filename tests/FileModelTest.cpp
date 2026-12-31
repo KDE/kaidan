@@ -243,7 +243,7 @@ private:
             metadata.setLastModified(fileInfo.lastModified());
         });
         file.localFilePath = local ? fileInfo.filePath() : QString();
-        file.stored.uploaded.fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("http://kaidan.im/colors/%1").arg(fileInfo.fileName())))});
+        file.stored.file.fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("http://kaidan.im/colors/%1").arg(fileInfo.fileName())))});
 
         return file;
     }
@@ -266,7 +266,7 @@ private:
             metadata.setLastModified(fileInfo.lastModified());
         });
         file.localFilePath = local ? fileInfo.filePath() : QString();
-        file.stored.uploaded.fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("http://kaidan.im/texts/%1").arg(fileInfo.fileName())))});
+        file.stored.file.fileShare.setHttpSources({QXmppHttpFileSource(QUrl(QStringLiteral("http://kaidan.im/texts/%1").arg(fileInfo.fileName())))});
 
         return file;
     }

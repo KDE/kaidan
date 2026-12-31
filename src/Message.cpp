@@ -68,7 +68,7 @@ void File::updateMetadata(const std::function<void(QXmppFileMetadata &)> &update
 {
     auto metadata = fileShare().metadata();
     update(metadata);
-    stored.uploaded.fileShare.setMetadata(metadata);
+    stored.file.fileShare.setMetadata(metadata);
 }
 
 void File::setThumbnail(const QByteArray &data)
@@ -76,17 +76,17 @@ void File::setThumbnail(const QByteArray &data)
     updateMetadata([](QXmppFileMetadata &metadata) {
         metadata.setThumbnails({});
     });
-    stored.uploaded.dataBlobs.clear();
+    stored.file.dataBlobs.clear();
 
     if (!data.isEmpty()) {
-        stored.uploaded.addThumbnail(data, MediaUtils::mimeDatabase().mimeTypeForData(data), QImage::fromData(data).size());
+        stored.file.addThumbnail(data, MediaUtils::mimeDatabase().mimeTypeForData(data), QImage::fromData(data).size());
     }
 }
 
 void File::setUploadedFile(const QXmpp::FileSharing::Uploaded &uploaded)
 {
     const auto previousMetadata = metadata();
-    stored.uploaded = uploaded;
+    stored.file = uploaded;
 
     // chosen by the user
     updateMetadata([&](QXmppFileMetadata &metadata) {
@@ -174,7 +174,7 @@ bool File::awaitingSources() const
 
 QByteArray File::thumbnail() const
 {
-    return fileShare().thumbnailData(stored.uploaded.dataBlobs).value_or(QByteArray());
+    return fileShare().thumbnailData(stored.file.dataBlobs).value_or(QByteArray());
 }
 
 bool File::hasThumbnail() const
@@ -310,7 +310,7 @@ void Message::addFiles(QXmppMessage &stanza) const
     QList<QXmppFileShare> sharedFiles;
     QXmppBitsOfBinaryDataList thumbnails;
     for (const auto &file : files) {
-        auto [fileShare, dataBlobs] = file.stored.uploaded;
+        auto [fileShare, dataBlobs] = file.stored.file;
         sharedFiles.append(fileShare);
         thumbnails.append(dataBlobs);
     }

@@ -28,7 +28,7 @@ static QList<File> createFiles(const QList<std::optional<qint64>> &sizes)
         file.updateMetadata([&](QXmppFileMetadata &metadata) {
             metadata.setSize(size);
         });
-        file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Inline);
+        file.stored.file.fileShare.setDisposition(QXmppFileShare::Inline);
         files.append(file);
     }
     return files;
@@ -75,7 +75,7 @@ void FileSharingControllerTest::automaticDownloads()
 void FileSharingControllerTest::automaticDownloadsOfAttachments()
 {
     auto files = createFiles({1, 1});
-    files.first().stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
+    files.first().stored.file.fileShare.setDisposition(QXmppFileShare::Attachment);
     QCOMPARE(FileSharingController::automaticallyDownloadedFileIds(files), QList<qint64>{2});
 }
 
@@ -89,10 +89,10 @@ void FileSharingControllerTest::fetchingSize()
     files[4].localFilePath = localFile.fileName();
     for (auto &file : files) {
         if (file.id != 1) {
-            file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
+            file.stored.file.fileShare.setDisposition(QXmppFileShare::Attachment);
         }
         if (file.id != 4) {
-            file.stored.uploaded.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
+            file.stored.file.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
         }
     }
     QCOMPARE(FileSharingController::fileIdsForFetchingSize(files), QList<qint64>{2});
@@ -100,8 +100,8 @@ void FileSharingControllerTest::fetchingSize()
     // The number of requests triggered by a message is limited.
     files = createFiles(QList<std::optional<qint64>>(100, std::nullopt));
     for (auto &file : files) {
-        file.stored.uploaded.fileShare.setDisposition(QXmppFileShare::Attachment);
-        file.stored.uploaded.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
+        file.stored.file.fileShare.setDisposition(QXmppFileShare::Attachment);
+        file.stored.file.fileShare.setHttpSources({QUrl(QStringLiteral("https://example.org/a"))});
     }
     QCOMPARE(FileSharingController::fileIdsForFetchingSize(files).size(), 20);
 }
