@@ -8,6 +8,7 @@
 
 // Kaidan
 #include "Algorithms.h"
+#include "FutureUtils.h"
 
 OmemoController::OmemoController(EncryptionController *encryptionController, QXmpp::OmemoManager *manager, QObject *parent)
     : QObject(parent)
@@ -25,8 +26,7 @@ OmemoController::OmemoController(EncryptionController *encryptionController, QXm
 QList<QXmpp::Omemo::DeviceWatch> OmemoController::watchDevices(const QList<QString> &jids)
 {
     return transform(jids, [this](const QString &jid) {
-        // A null JID would make QXmpp request the device lists of the own account for it.
-        if (const auto parsedJid = QXmpp::Jid::fromString(jid); parsedJid && !parsedJid->isNull()) {
+        if (const auto parsedJid = QXmpp::Jid::fromString(jid)) {
             return m_manager->watchDevices(*parsedJid);
         }
         qWarning() << "Could not watch the OMEMO devices of the invalid JID" << jid;
@@ -41,7 +41,9 @@ EncryptionController::OwnDevice OmemoController::ownDevice()
 
 void OmemoController::removeContactDevices(const QString &jid)
 {
-    m_manager->removeContactDevices(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()));
+    if (const auto parsedJid = QXmpp::Jid::fromString(jid)) {
+        m_manager->removeContactDevices(*parsedJid);
+    }
 }
 
 bool OmemoController::isAuthenticationUri(const QXmppUri &uri)
@@ -56,12 +58,15 @@ void OmemoController::authenticateKeys(const QXmppUri &uri)
 
 void OmemoController::authenticateKey(const QString &jid, const QByteArray &keyId)
 {
-    m_manager->authenticate(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()), {keyId});
+    if (const auto parsedJid = QXmpp::Jid::fromString(jid)) {
+        m_manager->authenticate(*parsedJid, {keyId});
+    }
 }
 
 QXmppTask<int> OmemoController::replaceSessions(const QString &jid)
 {
-    return m_manager->replaceSessions(QXmpp::Jid::fromString(jid).value_or(QXmpp::Jid()));
+    const auto parsedJid = QXmpp::Jid::fromString(jid);
+    return parsedJid ? m_manager->replaceSessions(*parsedJid) : makeReadyTask(0);
 }
 
 QFuture<void> OmemoController::reset()

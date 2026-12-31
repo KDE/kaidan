@@ -184,6 +184,12 @@ void reportFinishedResult(QPromise<T> &promise, const T &result)
     promise.finish();
 }
 
+template<typename T>
+QXmppTask<T> makeReadyTask(T value)
+{
+    co_return value;
+}
+
 // Runs a function on targetObject's thread and reports the result via QFuture.
 template<typename Function>
 auto runAsync(QObject *targetObject, Function function)
