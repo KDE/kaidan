@@ -701,22 +701,22 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "Nie można wysłać '%1', bo jest większy niż %2"
 
-#: src/MessageController.cpp:292
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:293
+#: src/MessageController.cpp:294
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Nie można wysłać wiadomości."
 
-#: src/MessageController.cpp:676
+#: src/MessageController.cpp:683
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:683
+#: src/MessageController.cpp:690
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "This message is encrypted with %1 but could not be decrypted"
@@ -725,7 +725,7 @@ msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr ""
 "Ta wiadomość jest zaszyfrowana za pomocą %1, ale nie można jej odszyfrować"
 
-#: src/MessageController.cpp:1167
+#: src/MessageController.cpp:1174
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Reaction could not be sent: %1"
@@ -733,19 +733,19 @@ msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Nie można wysłać reakcji: %1"
 
-#: src/MessageController.cpp:1251
+#: src/MessageController.cpp:1258
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr ""
 
-#: src/MessageController.cpp:1273
+#: src/MessageController.cpp:1280
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr ""
 
-#: src/MessageController.cpp:1295
+#: src/MessageController.cpp:1302
 #, fuzzy, qt-format
 #| msgctxt "MessageController|"
 #| msgid "Message could not be sent."

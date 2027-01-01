@@ -634,39 +634,39 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "'%1' ni mogoče poslati, ker je večji kot %2"
 
-#: src/MessageController.cpp:292
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr "Sporočila ni bilo mogoče šifrirati, saj ni zaupanja vrednih naprav."
 
-#: src/MessageController.cpp:293
+#: src/MessageController.cpp:294
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Sporočila ni bilo mogoče poslati."
 
-#: src/MessageController.cpp:676
+#: src/MessageController.cpp:683
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr "zapuščina OMEMO"
 
-#: src/MessageController.cpp:683
+#: src/MessageController.cpp:690
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "To sporočilo je šifrirano s %1, a ga ni bilo mogoče dešifrirati"
 
-#: src/MessageController.cpp:1167
+#: src/MessageController.cpp:1174
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Odziva ni bilo mogoče poslati: %1"
 
-#: src/MessageController.cpp:1251
+#: src/MessageController.cpp:1258
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "Prestar, da bi ga odstranili za vse"
 
-#: src/MessageController.cpp:1273
+#: src/MessageController.cpp:1280
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
@@ -675,7 +675,7 @@ msgstr ""
 "Ta oseba je poskusila preklicati sporočilo, vendar vaša aplikacija tega ne "
 "podpira."
 
-#: src/MessageController.cpp:1295
+#: src/MessageController.cpp:1302
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"

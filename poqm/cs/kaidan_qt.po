@@ -626,41 +626,41 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "'%1' nelze odeslat, protože je větší než %2"
 
-#: src/MessageController.cpp:292
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 "Zprávu nebylo možné zašifrovat, protože nejsou k dispozici žádná důvěryhodná "
 "zařízení."
 
-#: src/MessageController.cpp:293
+#: src/MessageController.cpp:294
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "Zprávu se nepodařilo odeslat."
 
-#: src/MessageController.cpp:676
+#: src/MessageController.cpp:683
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr "starší verze OMEMO"
 
-#: src/MessageController.cpp:683
+#: src/MessageController.cpp:690
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "Tato zpráva je šifrovaná pomocí %1 ale nelze ji dešifrovat"
 
-#: src/MessageController.cpp:1167
+#: src/MessageController.cpp:1174
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "Reakci nelze odeslat: %1"
 
-#: src/MessageController.cpp:1251
+#: src/MessageController.cpp:1258
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "Příliš staré, aby to bylo odstraněno pro všechny"
 
-#: src/MessageController.cpp:1273
+#: src/MessageController.cpp:1280
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
@@ -669,7 +669,7 @@ msgstr ""
 "Tato osoba se pokusila odvolat zprávu. Vaše aplikace však tuto funkci "
 "nepodporuje."
 
-#: src/MessageController.cpp:1295
+#: src/MessageController.cpp:1302
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"

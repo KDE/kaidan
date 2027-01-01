@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "POT-Creation-Date: \n"
-"PO-Revision-Date: 2026-12-17 09:29+0200\n"
+"PO-Revision-Date: 2026-12-31 09:49+0200\n"
 "Last-Translator: Yaron Shahrabani <sh.yaron@gmail.com>\n"
 "Language-Team: Hebrew <kde-l10n-he@kde.org>\n"
 "Language: he\n"
@@ -14,7 +14,7 @@ msgstr ""
 "n % 10 == 0) ? 2 : 3));\n"
 "X-Language: he\n"
 "X-Qt-Contexts: true\n"
-"X-Generator: Lokalize 26.08.3\n"
+"X-Generator: Lokalize 26.12.0\n"
 
 #: src/Account.cpp:462
 msgctxt "Connection|"
@@ -265,12 +265,12 @@ msgstr ""
 #: src/ChatHintModel.cpp:388
 msgctxt "ChatHintModel|"
 msgid "Allow legacy OMEMO"
-msgstr ""
+msgstr "לאפשר OMEMO מיושן"
 
 #: src/ChatHintModel.cpp:390
 msgctxt "ChatHintModel|"
 msgid "Changing encryption…"
-msgstr ""
+msgstr "ההצפנה מתחלפת…"
 
 #: src/ChatHintModel.cpp:394
 #, qt-format
@@ -284,7 +284,7 @@ msgstr ""
 #: src/ChatHintModel.cpp:416
 msgctxt "ChatHintModel|"
 msgid "Disabling encryption…"
-msgstr ""
+msgstr "ההצפנה מושבתת…"
 
 #: src/ChatHintModel.cpp:401
 #, qt-format
@@ -327,12 +327,10 @@ msgid "Messages from %1 and your other devices could not be decrypted"
 msgstr "ההודעה הזאת מוצפנת עם %1 אבל לא ניתן לפענח אותה"
 
 #: src/ChatHintModel.cpp:444
-#, fuzzy, qt-format
-#| msgctxt "MessageController|"
-#| msgid "Message could not be sent"
+#, qt-format
 msgctxt "ChatHintModel|%1 is a list of names"
 msgid "Messages from %1 could not be decrypted"
-msgstr "לא ניתן לשלוח את ההודעה"
+msgstr "לא ניתן לפענח הודעות מאת %1"
 
 #: src/ChatHintModel.cpp:449
 msgctxt "ChatHintModel|"
@@ -622,46 +620,46 @@ msgctxt ""
 msgid "'%1' cannot be sent because it is larger than %2"
 msgstr "לא ניתן לשלוח את ‚%1’ כיוון שגודלו עולה על %2"
 
-#: src/MessageController.cpp:292
+#: src/MessageController.cpp:293
 msgctxt "MessageController|"
 msgid "Message could not be encrypted because there are no trusted devices."
 msgstr ""
 
-#: src/MessageController.cpp:293
+#: src/MessageController.cpp:294
 msgctxt "MessageController|"
 msgid "Message could not be sent."
 msgstr "לא ניתן לשלוח את ההודעה."
 
-#: src/MessageController.cpp:676
+#: src/MessageController.cpp:683
 msgctxt "MessageController|"
 msgid "legacy OMEMO"
 msgstr ""
 
-#: src/MessageController.cpp:683
+#: src/MessageController.cpp:690
 #, qt-format
 msgctxt "MessageController|%1 is the name of an encryption method"
 msgid "This message is encrypted with %1 but could not be decrypted"
 msgstr "ההודעה הזאת מוצפנת עם %1 אבל לא ניתן לפענח אותה"
 
-#: src/MessageController.cpp:1167
+#: src/MessageController.cpp:1174
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Reaction could not be sent: %1"
 msgstr "לא ניתן לשלוח את התגובה: %1"
 
-#: src/MessageController.cpp:1251
+#: src/MessageController.cpp:1258
 msgctxt "MessageController|"
 msgid "Too old to be removed for everyone"
 msgstr "ישן מכדי שיוסר לכולם"
 
-#: src/MessageController.cpp:1273
+#: src/MessageController.cpp:1280
 msgctxt "MessageController|"
 msgid ""
 "This person attempted to retract a message. But it is not supported by your "
 "app."
 msgstr "האדם הזה ניסה למשוך הודעה חזרה. אבל היישום שלך לא תומך בזה."
 
-#: src/MessageController.cpp:1295
+#: src/MessageController.cpp:1302
 #, qt-format
 msgctxt "MessageController|%1 is an error message"
 msgid "Message could not be removed: %1"
@@ -1591,20 +1589,14 @@ msgid "You have no other trusted device to encrypt for"
 msgstr "אין לך מכשירים מאומתים נוספים להצפין עבורם"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:52
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have other devices that do not use OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have other devices that do not use OMEMO"
-msgstr "יש לך מכשירים נוספים שלא משתמשים ב־OMEMO 2"
+msgstr "יש לך מכשירים נוספים שלא משתמשים ב־OMEMO"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:54
-#, fuzzy
-#| msgctxt "AccountKeyAuthenticationButton|"
-#| msgid "You have no known other device using OMEMO 2"
 msgctxt "AccountKeyAuthenticationButton|"
 msgid "You have no known other device using OMEMO"
-msgstr "אין לך אף מכשיר מוכר נוסף שמשתמש ב־OMEMO 2"
+msgstr "אין לך אף מכשיר מוכר נוסף שמשתמש ב־OMEMO"
 
 #: src/qml/details/AccountKeyAuthenticationButton.qml:56
 msgctxt "AccountKeyAuthenticationButton|"
@@ -1831,12 +1823,9 @@ msgid "Your contact has no trusted device to encrypt for"
 msgstr "לאיש הקשר שלך אין מכשירים אמינים להצפין עבורם"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "ContactKeyAuthenticationButton|"
-#| msgid "Your contact has no known device using OMEMO 2"
 msgctxt "ContactKeyAuthenticationButton|"
 msgid "Your contact has no known device using OMEMO"
-msgstr "לאיש הקשר שלך אין מכשיר מוכר שמשתמש ב־OMEMO 2"
+msgstr "לאיש הקשר שלך אין מכשיר מוכר שמשתמש ב־OMEMO"
 
 #: src/qml/details/ContactKeyAuthenticationButton.qml:27
 msgctxt "ContactKeyAuthenticationButton|"
@@ -2140,12 +2129,9 @@ msgid "No participant has a trusted device to encrypt for"
 msgstr "לאף אחד או אחת מהמשתתפים אין מכשיר אמין להצפין עבורו"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:25
-#, fuzzy
-#| msgctxt "GroupChatUserKeyAuthenticationButton|"
-#| msgid "No participant has a known device using OMEMO 2"
 msgctxt "GroupChatUserKeyAuthenticationButton|"
 msgid "No participant has a known device using OMEMO"
-msgstr "לאף אחד או אחת מהמשתתפים אין מכשיר מוכר שמשתמש ב־OMEMO 2"
+msgstr "לאף אחד או אחת מהמשתתפים אין מכשיר מוכר שמשתמש ב־OMEMO"
 
 #: src/qml/details/GroupChatUserKeyAuthenticationButton.qml:27
 msgctxt "GroupChatUserKeyAuthenticationButton|"
@@ -2285,20 +2271,14 @@ msgid "Always"
 msgstr "תמיד"
 
 #: src/qml/details/RosterItemDetailsContent.qml:49
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Encryption"
 msgstr "הצפנה"
 
 #: src/qml/details/RosterItemDetailsContent.qml:53
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "Selected encryption"
-msgstr "הצפנה"
+msgstr "הצפנה נבחרת"
 
 #: src/qml/details/RosterItemDetailsContent.qml:54
 msgctxt "RosterItemDetailsContent|"
@@ -2311,9 +2291,6 @@ msgid ""
 msgstr ""
 
 #: src/qml/details/RosterItemDetailsContent.qml:61
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "OMEMO 2"
 msgctxt "RosterItemDetailsContent|"
 msgid "OMEMO 2"
 msgstr "OMEMO 2"
@@ -2324,12 +2301,9 @@ msgid "OMEMO 2 and legacy OMEMO"
 msgstr ""
 
 #: src/qml/details/RosterItemDetailsContent.qml:69
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Encryption"
 msgctxt "RosterItemDetailsContent|"
 msgid "No encryption"
-msgstr "הצפנה"
+msgstr "אין הצפנה"
 
 #: src/qml/details/RosterItemDetailsContent.qml:97
 msgctxt "RosterItemDetailsContent|"
@@ -2498,12 +2472,9 @@ msgid "Show hidden message part"
 msgstr "הצגת חלק נסתר בהודעה"
 
 #: src/qml/elements/ChatMessage.qml:302
-#, fuzzy
-#| msgctxt "AccountDetailsContent|"
-#| msgid "Open support chat"
 msgctxt "ChatMessage|"
 msgid "Unsupported content"
-msgstr "פתיחת שיחת תמיכה"
+msgstr "תוכן לא נתמך"
 
 #: src/qml/elements/ChatMessage.qml:533
 msgctxt "ChatMessage|"
@@ -2532,12 +2503,9 @@ msgid "Retry removal"
 msgstr "לנסות להסיר שוב"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:93
-#, fuzzy
-#| msgctxt "MessageBackground|"
-#| msgid "Unencrypted"
 msgctxt "ChatMessageContextMenu|"
 msgid "Resend unencrypted"
-msgstr "לא מוצפן"
+msgstr "שליחה מחדש ללא הצפנה"
 
 #: src/qml/elements/ChatMessageContextMenu.qml:96
 msgctxt "ChatMessageContextMenu|"
