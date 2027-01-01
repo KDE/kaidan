@@ -11,7 +11,10 @@
 
 // QXmpp
 class QXmppMixManager;
-class QXmppMucManagerV2;
+namespace QXmpp
+{
+class MucManager;
+}
 class QXmppPepBookmarkManager;
 // Kaidan
 class AccountSettings;
@@ -44,7 +47,7 @@ public:
     GroupChatController(AccountSettings *accountSettings,
                         MessageController *messageController,
                         QXmppMixManager *mixManager,
-                        QXmppMucManagerV2 *mucManager,
+                        QXmpp::MucManager *mucManager,
                         QXmppPepBookmarkManager *bookmarkManager,
                         QObject *parent = nullptr);
 

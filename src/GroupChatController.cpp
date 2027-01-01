@@ -18,7 +18,7 @@
 GroupChatController::GroupChatController(AccountSettings *accountSettings,
                                          MessageController *messageController,
                                          QXmppMixManager *mixManager,
-                                         QXmppMucManagerV2 *mucManager,
+                                         QXmpp::MucManager *mucManager,
                                          QXmppPepBookmarkManager *bookmarkManager,
                                          QObject *parent)
     : QObject(parent)

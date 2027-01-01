@@ -92,7 +92,7 @@ ClientController::ClientController(AccountSettings *accountSettings, QObject *pa
     }())
     , m_mixManager(m_client->addNewExtension<QXmppMixManager>())
     , m_movedManager(m_client->addNewExtension<QXmppMovedManager>())
-    , m_mucManager(m_client->addNewExtension<QXmppMucManagerV2>())
+    , m_mucManager(m_client->addNewExtension<QXmpp::MucManager>())
     , m_omemoManager(m_client->addNewExtension<QXmpp::OmemoManager>(std::make_shared<OmemoDb>(m_accountSettings)))
     , m_registrationManager(m_client->addNewExtension<QXmppRegistrationManager>())
     , m_uploadManager(m_client->addNewExtension<QXmppHttpUploadManager>(m_networkAccessManager))

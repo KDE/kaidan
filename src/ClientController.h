@@ -33,7 +33,6 @@ class QXmppMamManager;
 class QXmppMessageReceiptManager;
 class QXmppMixManager;
 class QXmppMovedManager;
-class QXmppMucManagerV2;
 class QXmppPepBookmarkManager;
 class QXmppRegistrationManager;
 class QXmppRosterManager;
@@ -42,6 +41,7 @@ class QXmppVersionManager;
 
 namespace QXmpp
 {
+class MucManager;
 class OmemoManager;
 }
 // Kaidan
@@ -141,7 +141,7 @@ public:
         return m_movedManager;
     }
 
-    QXmppMucManagerV2 *mucManager() const
+    QXmpp::MucManager *mucManager() const
     {
         return m_mucManager;
     }
@@ -274,7 +274,7 @@ private:
     QXmppRosterManager *const m_rosterManager;
     QXmppMixManager *const m_mixManager;
     QXmppMovedManager *const m_movedManager;
-    QXmppMucManagerV2 *const m_mucManager;
+    QXmpp::MucManager *const m_mucManager;
     QXmpp::OmemoManager *const m_omemoManager;
     QXmppRegistrationManager *const m_registrationManager;
     QXmppHttpUploadManager *const m_uploadManager;

@@ -22,7 +22,7 @@
 MucController::MucController(AccountSettings *accountSettings,
                              GroupChatController *groupChatController,
                              MessageController *messageController,
-                             QXmppMucManagerV2 *mucManager,
+                             QXmpp::MucManager *mucManager,
                              QXmppPepBookmarkManager *bookmarkManager,
                              QObject *parent)
     : QObject(parent)
